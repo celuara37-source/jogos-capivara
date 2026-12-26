@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Corrida do Fuscão Preto</title>
+<script>
+(async function(){
+  var html='';
+  for (var i=0;i<2;i++){
+    var r=await fetch('part'+i+'.html');
+    html+=await r.text();
+  }
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</head>
+<body>Carregando o jogo…</body>
+</html>
