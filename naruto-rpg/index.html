@@ -666,7 +666,7 @@ H('fuguki','Fuguki Suikazan','Kiri','Água','Defesa',4,1480,174,122,94,'shield',
 H('toroi','Toroi de Kumo','Kumo','Raio','Controle',3,1140,160,90,118,'stun','Estilo Magnético de Toroi','Shurikens Magnéticas de Toroi','#cfd6e8','#3a4a5a',5,'#26304d'),
 H('chukichi','Chukichi de Kiri','Kiri','Água','Suporte',3,1100,146,92,112,'cleanse','Sensor de Chukichi','Névoa Curativa de Chukichi','#7ac8e8','#2a5a7a',5,'#26304d'),
 H('sasuke-hebi','Sasuke Hebi','Konoha','Raio','Controle',5,1380,210,102,136,'stun','Chidori Nagashi','Kirin: Dragão de Raio','#23283d','#e8e0f0',5,'#e83a30'),
-H('shibai-final','Shibai Forma Final','Otsutsuki','Vento','Controle',5,1780,246,128,132,'freeze','Reflexo Divino Final','Meio-Dia Supremo • v23: Onipotência Absoluta','#e8e8f0','#f5e6a8',1,'#b46bff')
+H('shibai-final','Shibai Forma Final','Otsutsuki','Vento','Controle',5,1780,246,128,132,'freeze','Reflexo Divino Final','Meio-Dia Supremo • v23.1: Onipotência Absoluta','#e8e8f0','#f5e6a8',1,'#b46bff')
 ];
 var HERO_BY_ID={}; HEROES.forEach(function(h){HERO_BY_ID[h.id]=h;});
 var VILLAGE_SYMBOL={'Konoha':'渦','Suna':'砂','Akatsuki':'暁','Kumo':'雲','Kiri':'霧','Iwa':'岩','Otogakure':'音','Uchiha':'扇','Otsutsuki':'月','Amegakure':'雨','Takigakure':'滝','Tetsu':'鉄','Kara':'殻','Shinju':'樹'};
@@ -11739,6 +11739,9 @@ function yieldFrame(){return new Promise(function(r){requestAnimationFrame(r);})
    por isso não há variação por vila nesta versão (exigiria mudar a assinatura).
    Assinatura e retorno preservados. */
 async function buildArenaScene(gfx){
+  /* v23.1 BUG-AR-2: geracao da build — se stopBattle3D() disparar durante um
+     await yieldFrame(), a build aborta limpa (null), nunca TypeError. */
+  var buildGen=gen3d;
   var hi=(gfx==='high'||gfx==='ultra');
   var scene=new THREE.Scene();
   scene.fog=new THREE.Fog(0x2a2a5e,24,62);
@@ -11853,6 +11856,7 @@ async function buildArenaScene(gfx){
     }
   }
   await yieldFrame();
+  if(buildGen!==gen3d)return null; /* v23.1 BUG-AR-2: build cancelada no meio */
   for(var m=0;m<7;m++){
     var mount=mesh(new THREE.ConeGeometry(rand(5.5,8.5),rand(7.5,12),8),mat('#22305c',{flat:true}),-27+m*9,3.2,-27-rand(0,6));
     mount.castShadow=false;scene.add(mount);
@@ -11861,6 +11865,7 @@ async function buildArenaScene(gfx){
   }
   ambient3d=new THREE.Group();scene.add(ambient3d);
   await yieldFrame();
+  if(buildGen!==gen3d)return null; /* v23.1 BUG-AR-2: build cancelada no meio */
   var cloudCount=gfx==='low'?4:gfx==='ultra'?12:8;
   for(var ci=0;ci<cloudCount;ci++){
     var cloud=new THREE.Group();
@@ -11914,6 +11919,7 @@ async function buildArenaScene(gfx){
   });
   /* tufos de grama e flores (alto/muito alto) */
   await yieldFrame();
+  if(buildGen!==gen3d)return null; /* v23.1 BUG-AR-2: build cancelada no meio */
   if(gfx==='high'||gfx==='ultra'){
     for(var gi=0;gi<(gfx==='ultra'?110:70);gi++){
       var ga=rand(0,Math.PI*2),gd=rand(10.8,16);
@@ -12836,7 +12842,25 @@ function AR_KON_isKonoha(cfg){
     var st=(typeof STAGES!=='undefined'&&STAGES[cfg.stageId||0])?STAGES[cfg.stageId||0]:null;
     return !!(st&&AR_KON_ARCS.indexOf(st.arc)>=0);
   }
-  return cfg.mode==='training'||cfg.mode==='arena'||cfg.mode==='tourney'||cfg.mode==='clanwar'||cfg.mode==='rank';
+  if(cfg.mode==='training'||cfg.mode==='arena'||cfg.mode==='tourney'||cfg.mode==='clanwar'||cfg.mode==='rank'){
+    /* v23.1 BUG-AR-1: fora da Historia a vila e a do heroi inimigo/aliado — se
+       outra vila reivindica a luta, nao e Konoha. Sem isto o despachante (que
+       testa Konoha antes de Suna/Kiri/Kumo) decorava tudo de Konoha. */
+    try{
+      var spK=null;
+      if(typeof AR_SPE_resolveArena==='function')spK=AR_SPE_resolveArena();
+      if(spK&&spK!=='exame-chunin')return false; /* especial (vale/juubi/akatsuki) nao e Konoha; exame-chunin e */
+      if(typeof AR_IWA_resolveVillage==='function'&&typeof B!=='undefined'&&B){
+        var ivK=AR_IWA_resolveVillage(B);
+        if(ivK==='iwa'||ivK==='ame')return false;
+      }
+      if(typeof AR_SUN_villageForCfg==='function'&&AR_SUN_villageForCfg(cfg)==='suna')return false;
+      if(typeof AR_KIR_isKiriBattle==='function'&&AR_KIR_isKiriBattle())return false;
+      if(typeof AR_KUM_isKumoBattle==='function'&&AR_KUM_isKumoBattle())return false;
+    }catch(e){}
+    return true;
+  }
+  return false;
 }
 /* Entrada principal: monta o Group da vila e adiciona à cena. Baixo não recebe nada.
    Retorna o Group, ou null quando não há nada a montar. Não aloca nada por frame. */
@@ -15750,6 +15774,7 @@ async function initBattle3D(){
       else stopBattle3D();
     });
     scene3d=await buildArenaScene(gfx);
+    if(!scene3d||gen!==gen3d)return; /* v23.1 BUG-AR-2: build abortada — nao monta cena morta */
     /* === AT_PAR-HOOK === */ if(typeof AT_PAR_init==='function')AT_PAR_init(scene3d,gfx);
     /* === W2-ATMOS-PAR-HOOK === */ if(typeof W2_ATMOS_init==='function')W2_ATMOS_init(scene3d,gfx);
     camera3d=new THREE.PerspectiveCamera(44,w/h,0.1,160);
