@@ -1531,13 +1531,13 @@ var CHEFES=[
 ];
 var CHEFE_POR_ID={};CHEFES.forEach(function(c){CHEFES&& (CHEFE_POR_ID[c.id]=c)});
 var ARENAS={
- terra:{nome:"Planície da Terra",idCanonico:"terra-planicie",ceu:"#35b6ff",ceu2:"#bdeaff",chao:"#4fae4a",rocha:"#8a7a66",neblina:"#bdeaff",poeira:"#b8a88a"},
- namek:{nome:"Planeta Namekusei",idCanonico:"namekusei",ceu:"#7ad98a",ceu2:"#d8ffd0",chao:"#2e8b8b",rocha:"#3fae5a",neblina:"#c9ffd8",poeira:"#7ab87a"},
- torneio:{nome:"Torneio de Artes Marciais",idCanonico:"torneio-artes-marciais",ceu:"#35b6ff",ceu2:"#ffe9a8",chao:"#e8dcc0",rocha:"#b8a888",neblina:"#ffe9a8",poeira:"#d8c890"},
- kaioh:{nome:"Planeta do Kaioh do Norte",idCanonico:"planeta-kaioh",ceu:"#1c2a6e",ceu2:"#5e7bff",chao:"#57c96e",rocha:"#8a7a66",neblina:"#3a4a9e",poeira:"#b8a88a",noturna:true},
- poder:{nome:"Arena do Torneio do Poder",idCanonico:"torneio-do-poder",ceu:"#12082e",ceu2:"#3a1c7a",chao:"#4a3a6e",rocha:"#6e5a9e",neblina:"#24124e",poeira:"#999999",noturna:true},
- destruida:{nome:"Terra destruída",idCanonico:"terra-destruida",ceu:"#2a0a12",ceu2:"#6e1c2a",chao:"#4a3a3a",rocha:"#6e5a5a",neblina:"#3a1218",poeira:"#999999",noturna:true},
- nave:{nome:"Nave do Cooler em órbita",idCanonico:"terra-destruida",ceu:"#04081e",ceu2:"#0b3d91",chao:"#3a4a6e",rocha:"#8a9ab8",neblina:"#0a1a3a",poeira:"#999999",noturna:true}
+ terra:{nome:"Planície da Terra",idCanonico:"terra-planicie",ceu:"#35b6ff",ceu2:"#bdeaff",chao:"#4fae4a",rocha:"#8a7a66",neblina:"#bdeaff",poeira:"#b8a88a",sol:"#fff2d0",solInt:2.1,solPos:[7,13,7],hemiCeu:"#cfeaff",hemiChao:"#3a5a2e",hemiInt:0.95,rim:"#7ae2ff"},
+ namek:{nome:"Planeta Namekusei",idCanonico:"namekusei",ceu:"#7ad98a",ceu2:"#d8ffd0",chao:"#2e8b8b",rocha:"#3fae5a",neblina:"#c9ffd8",poeira:"#7ab87a",sol:"#fff8dc",solInt:2.0,solPos:[8,12,6],hemiCeu:"#d8ffd0",hemiChao:"#1c5a3a",hemiInt:0.95,rim:"#a5ffcb"},
+ torneio:{nome:"Torneio de Artes Marciais",idCanonico:"torneio-artes-marciais",ceu:"#35b6ff",ceu2:"#ffe9a8",chao:"#e8dcc0",rocha:"#b8a888",neblina:"#ffe9a8",poeira:"#d8c890",porSol:true,sol:"#ff9a3c",solInt:2.4,solPos:[10,4.5,6],hemiCeu:"#ffd9a8",hemiChao:"#5a3a2e",hemiInt:0.9,rim:"#ff9a5c"},
+ kaioh:{nome:"Planeta do Kaioh do Norte",idCanonico:"planeta-kaioh",ceu:"#1c2a6e",ceu2:"#5e7bff",chao:"#57c96e",rocha:"#8a7a66",neblina:"#3a4a9e",poeira:"#b8a88a",noturna:true,sol:"#9db8ff",solInt:1.1,solPos:[-6,12,-5],hemiCeu:"#9db8ff",hemiChao:"#1c2a4e",hemiInt:0.6,rim:"#7aa5ff"},
+ poder:{nome:"Arena do Torneio do Poder",idCanonico:"torneio-do-poder",ceu:"#12082e",ceu2:"#3a1c7a",chao:"#4a3a6e",rocha:"#6e5a9e",neblina:"#24124e",poeira:"#999999",noturna:true,sol:"#b9a5ff",solInt:1.5,solPos:[6,12,-6],hemiCeu:"#b9a5ff",hemiChao:"#24124e",hemiInt:0.65,rim:"#b9a5ff"},
+ destruida:{nome:"Terra destruída",idCanonico:"terra-destruida",ceu:"#2a0a12",ceu2:"#6e1c2a",chao:"#4a3a3a",rocha:"#6e5a5a",neblina:"#3a1218",poeira:"#999999",noturna:true,porSol:true,sol:"#ff6a3c",solInt:1.9,solPos:[9,5,-7],hemiCeu:"#ff9a7a",hemiChao:"#2a1218",hemiInt:0.7,rim:"#ff7a5c"},
+ nave:{nome:"Nave do Cooler em órbita",idCanonico:"terra-destruida",ceu:"#04081e",ceu2:"#0b3d91",chao:"#3a4a6e",rocha:"#8a9ab8",neblina:"#0a1a3a",poeira:"#999999",noturna:true,sol:"#cfe4ff",solInt:1.6,solPos:[5,14,4],hemiCeu:"#8fb8ff",hemiChao:"#0a1a3a",hemiInt:0.55,rim:"#8fb8ff"}
 };
 
 
@@ -1545,14 +1545,15 @@ var ARENAS={
    Lite 2D manual | Baixo | Medio | Alto | Muito Alto (maximo do navegador).
    Padrao visual: PS2 / Budokai — 3D estilizado, nunca fotorrealismo.
    Edit 9 (arquivos grandes): tex = resolucao das texturas procedurais
-   (Alto 1024, Muito Alto 2048 — detalhe visivel de perto, no close);
+   (Alto 2048, Muito Alto 4096 — detalhe visivel de perto, no close);
+   v24 performance: sombra SO em Alto/Muito Alto; Medio sem sombra.
    Lite/Baixo mantem textura leve e o Baixo mantem 30 FPS. */
 var NIVEIS_GRAF={
  lite:{res:[480,270],dpr:1,detalhe:0,sombra:0,luzesSombra:0,partAmb:0,bloom:0,tex:0,
   faiscas:8,explosao:20,poeira:10,confete:30,choqueFaiscas:10,marcas:5,tetoPart:40,anel:0},
- baixo:{res:[540,300],dpr:1,detalhe:0,sombra:0,luzesSombra:0,partAmb:20,bloom:0.15,tex:128,
+ baixo:{res:[540,300],dpr:1,detalhe:0,sombra:0,luzesSombra:0,partAmb:20,bloom:0.15,tex:256,
   faiscas:20,explosao:60,poeira:25,confete:80,choqueFaiscas:30,marcas:8,tetoPart:120,anel:3},
- medio:{res:[720,405],dpr:1.3,detalhe:1,sombra:512,luzesSombra:1,partAmb:50,bloom:0.4,tex:512,
+ medio:{res:[720,405],dpr:1.3,detalhe:1,sombra:0,luzesSombra:0,partAmb:50,bloom:0.4,tex:512,
   faiscas:50,explosao:150,poeira:60,confete:200,choqueFaiscas:80,marcas:12,tetoPart:200,anel:6},
  alto:{res:[1600,900],dpr:1.8,detalhe:2,sombra:1024,luzesSombra:2,partAmb:120,bloom:0.8,tex:2048,
   faiscas:120,explosao:400,poeira:150,confete:400,choqueFaiscas:200,marcas:16,tetoPart:260,anel:6},
@@ -1560,6 +1561,25 @@ var NIVEIS_GRAF={
   faiscas:300,explosao:900,poeira:350,confete:800,choqueFaiscas:400,marcas:24,tetoPart:300,anel:6}
 };
 function nivelGraf(g){return NIVEIS_GRAF[g]||NIVEIS_GRAF.medio}
+/* ===== v24 performance: orcamentos canonicos por nivel =====
+   dprMax = teto de pixelRatio efetivo (via tamanhoRender; o renderer
+   fica em setPixelRatio(1) e a resolucao interna vem daqui).
+   texMax = teto da textura procedural (tamanhoTex; 0 = sem textura).
+   sombra = sombras ligadas (SO Alto/Muito Alto).
+   partSimult = teto de particulas simultaneas (DOM 2D e pontos 3D).
+   fpsMin = piso de FPS que o guarda tenta manter no nivel.
+   Alto/Muito Alto NAO foram reduzidos: os tetos deles sao os atuais. */
+var ORCAMENTO_PERF={
+ lite:{dprMax:1,texMax:0,sombra:false,partSimult:40,fpsMin:30},
+ baixo:{dprMax:1,texMax:256,sombra:false,partSimult:120,fpsMin:30},
+ medio:{dprMax:1.3,texMax:512,sombra:false,partSimult:200,fpsMin:30},
+ alto:{dprMax:1.8,texMax:2048,sombra:true,partSimult:260,fpsMin:30},
+ muitoalto:{dprMax:2,texMax:4096,sombra:true,partSimult:300,fpsMin:30}
+};
+function orcamentoPerf(g){return ORCAMENTO_PERF[g]||ORCAMENTO_PERF.medio}
+/* fator de efeitos: 1 normal, 0.5 quando o guarda de FPS atuou
+   (modoLeve no Baixo) ou na emergencia (<20 FPS). */
+function fatorEfeitos(){try{if(typeof B!=="undefined"&&B&&(B.modoLeve||B.emergencia))return 0.5}catch(e){}return 1}
 /* resolucao interna por nivel, mantendo o aspecto da tela */
 function tamanhoRender(graf,w,h){
  var nv=nivelGraf(graf);
@@ -1821,7 +1841,7 @@ var NARRADOR_GRUPOS=DADOS5.grupos;
 /* Edit 10: +120 falas novas do narrador gaúcho (12 por gatilho, todas com
    {nome}, sem repetir as existentes) — começo, durante, combo, transformação,
    vida baixa, vitória, derrota, invocação, loja e eventos. */
-var NARRADOR_MAIS={"inicio": ["O apito soou, {nome}! Dois guerreiros, uma arena, e só um sai de pé!", "Poeira no ar, {nome}! Quando a poeira baixa, só fica quem lutou de verdade!", "O sol tá em cima da arena, {nome}! Luta boa não precisa de sombra!", "Primeiro passo na arena, {nome}! Põe o pé firme que o chão é teu!", "O rival já tá na tua frente, {nome}! Olho no olho e punho fechado!", "Silêncio na plateia, {nome}! Todo mundo esperando o teu primeiro soco!", "As luzes acenderam, {nome}! A arena tá pronta e o teu nome tá no alto!", "Coração batendo forte, {nome}? Isso aí é o corpo pedindo luta!", "Ninguém aqui veio pra empatar, {nome}! Vai com tudo desde o primeiro segundo!", "O chão da arena tá quente, {nome}! É o teu ki esquentando o lugar!", "Respira, {nome}! A luta começa agora e o pampa tá do teu lado!", "Olha o tamanho dessa arena, {nome}! Grande o bastante pra tua vitória!"], "durante": ["Que troca de socos, {nome}! Ninguém aqui tá segurando nada!", "O soco passou raspando, {nome}! Por um dedo não pegou em cheio!", "Olha o bloqueio, {nome}! Parede não segura tanto quanto tu!", "Ele recuou, {nome}! Quando o inimigo recua, é hora de apertar!", "Que esquiva, {nome}! O golpe passou e nem encostou em ti!", "A luta tá pegando fogo, {nome}! Nem o vento do pampa apaga isso!", "Soco, chute, soco de novo, {nome}! Tu tá ditando o ritmo da luta!", "O inimigo tá cansando, {nome}! O fôlego dele não aguenta o teu ritmo!", "Que defesa, {nome}! O golpe bateu e voltou que nem bumerangue!", "A arena inteira tá em pé, {nome}! Ninguém consegue ficar sentado vendo isso!", "Meio da luta e tu tá inteiro, {nome}! Isso que é guerreiro de verdade!", "O relógio tá correndo, {nome}! Cada segundo é teu se tu quiser!"], "combo": ["Dois golpes seguidos, {nome}! O combo tá começando a esquentar!", "Três na sequência, {nome}! O inimigo nem sabe de onde vem o próximo!", "Quatro golpes sem parar, {nome}! Isso aí é chuva de soco!", "Cinco hits, {nome}! O contador subiu e o inimigo desceu!", "Seis em seguida, {nome}! Nem o chão aguenta tanta porrada!", "Sete golpes, {nome}! O combo tá virando lenda na arena!", "Oito na conta, {nome}! O adversário tá procurando o chão!", "Nove seguidos, {nome}! Quem conta os golpes perde a conta da surra!", "Dez golpes, {nome}! O combo estourou e a plateia explodiu junto!", "Combo sem fim, {nome}! O inimigo tá girando que nem pião!", "Cada golpe emenda no outro, {nome}! Isso aí é combo de mestre!", "O combo não para, {nome}! O adversário já nem levanta a guarda!"], "transformacao": ["O corpo dele tá brilhando, {nome}! Alguma coisa grande tá pra nascer!", "A luz subiu do chão, {nome}! Isso não é aura comum, é poder novo!", "O vento mudou na arena, {nome}! Quando o vento muda, o poder muda junto!", "O cabelo dele disparou pra cima, {nome}! A transformação já tá no meio do caminho!", "O grito ecoou, {nome}! A arena inteira ouviu o poder subindo!", "O chão rachou em volta dele, {nome}! Ninguém segura essa transformação!", "A aura mudou de cor, {nome}! O guerreiro de antes ficou pra trás!", "O poder dobrou na hora, {nome}! O medidor nem pisca mais, explodiu!", "Ele tá maior, mais forte, {nome}! A transformação chegou pra ficar!", "O brilho tomou a arena, {nome}! Nem o sol compete com essa aura!", "A forma nova chegou, {nome}! Agora a luta muda de figura!", "O guerreiro renasceu, {nome}! Outra forma, outra força, outra luta!"], "vidaBaixa": ["A vida tá no finzinho, {nome}! Respira e acha o fôlego da virada!", "Pouca vida, {nome}, mas o coração tá inteiro! Luta não acaba no vermelho!", "O HP tá baixo, {nome}! É agora que o guerreiro mostra do que é feito!", "Tá por um fio, {nome}! Um fio de guerreiro segura mais que corda de outro!", "Vida baixa não é derrota, {nome}! É convite pra virada!", "O inimigo acha que ganhou, {nome}! Mostra pra ele que o jogo vira!", "Segura firme, {nome}! A vida tá curta, mas a garra tá comprida!", "No vermelho e de pé, {nome}! Guerreiro que fica de pé não cai!", "Falta pouco pra acabar, {nome}! Ou a luta, ou a vida dele — escolhe tu!", "A barra piscando, {nome}! É o sinal da virada mais bonita da noite!", "Quase no fim da vida, {nome}! Mas o fim da luta ainda é teu!", "O corpo tá pedindo socorro, {nome}! E o coração tá pedindo revanche!"], "vitoria": ["O último golpe entrou, {nome}! A arena é tua e a vitória também!", "Ele caiu, {nome}! E tu segue de pé, firme que nem rocha!", "Vitória suada, {nome}! Cada gota de suor virou ouro hoje!", "O adversário pediu água, {nome}! Vitória limpa, sem discussão!", "Fim de luta, {nome}! O teu nome ecoa na arena inteira!", "Que final de tirar o fôlego, {nome}! Até eu fiquei sem palavra!", "Vitória com o punho erguido, {nome}! O pampa inteiro viu!", "O troféu já tá brilhando, {nome}! E é teu, ninguém tira!", "Ganhou com garra, {nome}! Vitória de quem nunca abaixa a cabeça!", "A luta acabou e o vencedor tá na tua frente, {nome}! É tu!", "Vitória de virada, {nome}! Quando tudo parecia perdido, tu achou o caminho!", "O sino da vitória tocou, {nome}! E tocou pro teu lado!"], "derrota": ["Bah, {nome}... a luta escapou por pouco. Respira e volta pra revanche!", "Não deu hoje, {nome}. Mas guerreiro bom perde uma e ganha dez depois!", "O chão te pegou dessa vez, {nome}. Levanta, que a revanche já é tua!", "Derrota amarga, {nome}... mas o gosto da revanche é mais doce!", "Bah, {nome}... o inimigo riu por último hoje. Amanhã a risada é tua!", "Caiu, {nome}, mas caiu de pé por dentro. Levanta que a próxima é tua!", "Não foi hoje, {nome}. O pampa espera, e a vitória também!", "A peleia escapou, {nome}... mas o guerreiro não escapa da próxima!", "Bah, {nome}... até os maiores já caíram. Levanta!", "Perdeu essa, {nome}. Mas quem perde lutando já tá treinando pra ganhar!", "O adversário levou essa, {nome}... mas não levou tua garra!", "A luta foi dele hoje, {nome}. Amanhã ela é tua — treina!"], "invocacao": ["O portal abriu de novo, {nome}! O que será que o destino guardou pra ti?", "As luzes giraram, {nome}! A invocação de hoje promete surpresa!", "Segura a respiração, {nome}! A carta tá saindo do portal agora!", "O dragão deu uma espiada, {nome}! Ele aprovou essa invocação!", "Brilho no portal, {nome}! Quando brilha assim, vem coisa boa!", "Invocação na conta, {nome}! O teu time pode crescer hoje!", "O portal tá cantando, {nome}! É sinal de guerreiro novo chegando!", "Abre logo, {nome}! A curiosidade tá maior que o portal!", "O destino girou a roleta, {nome}! E parou no teu nome!", "Que luz é essa, {nome}?! O portal nunca brilhou tanto assim!", "Mais um guerreiro a caminho, {nome}! O time agradece!", "O portal fechou, {nome}! E deixou um presente na tua mão!"], "loja": ["A loja tá aberta, {nome}! O que tu vai levar pra ficar mais forte?", "Olha essa oferta, {nome}! Preço bom não aparece duas vezes!", "Zeni no bolso, {nome}! Gasta com sabedoria que a loja agradece!", "Pacote novo na prateleira, {nome}! Será que é hoje que a sorte sorri?", "O vendedor separou uma oferta pra ti, {nome}! Dá uma espiada!", "Compra feita, {nome}! O item já tá no teu bolso, tchê!", "Pedras do dragão guardadas, {nome}! Na hora certa elas valem ouro!", "A prateleira tá cheia, {nome}! Escolhe com calma que a luta espera!", "Oferta relâmpago, {nome}! Corre que o tempo tá contando!", "Um Senzu na mochila, {nome}, e a luta fica mais tranquila!", "A loja fechou negócio, {nome}! Boa compra, guerreiro!", "Economizou bem, {nome}! Zeni guardado é vitória guardada!"], "evento": ["Natal chegou na arena, {nome}! Até o Shenlong pendurou meia na chaminé!", "Papai Noel passou por aqui, {nome}! E deixou prêmio no teu pé de meia!", "O ano tá acabando, {nome}! Fecha ele com uma vitória de presente!", "Contagem regressiva, {nome}! O ano novo chega lutando junto contigo!", "Carnaval na arena, {nome}! Até o ringue virou avenida hoje!", "Confete no ar, {nome}! E o teu soco é a bateria da festa!", "Festa Junina no ar, {nome}! O quentão tá quente e o ki tá fervendo!", "O arraiá tá montado, {nome}! Pipoca, fogueira e soco no meio!", "Evento rolando, {nome}! Hoje cada vitória vale um prêmio a mais!", "A arena vestiu roupa de festa, {nome}! E tu é o convidado de honra!", "Prêmio de evento te esperando, {nome}! Luta, ganha e leva pra casa!", "O calendário marcou festa, {nome}! E festa boa tem luta no meio!"]};
+var NARRADOR_MAIS={"inicio": ["O apito soou, {nome}! Dois guerreiros, uma arena, e só um sai de pé!", "Poeira no ar, {nome}! Quando a poeira baixa, só fica quem lutou de verdade!", "O sol tá em cima da arena, {nome}! Luta boa não precisa de sombra!", "Primeiro passo na arena, {nome}! Põe o pé firme que o chão é teu!", "O rival já tá na tua frente, {nome}! Olho no olho e punho fechado!", "Silêncio na plateia, {nome}! Todo mundo esperando o teu primeiro soco!", "As luzes acenderam, {nome}! A arena tá pronta e o teu nome tá no alto!", "Coração batendo forte, {nome}? Isso aí é o corpo pedindo luta!", "Ninguém aqui veio pra empatar, {nome}! Vai com tudo desde o primeiro segundo!", "O chão da arena tá quente, {nome}! É o teu ki esquentando o lugar!", "Respira, {nome}! A luta começa agora e o pampa tá do teu lado!", "Olha o tamanho dessa arena, {nome}! Grande o bastante pra tua vitória!"], "durante": ["Que troca de socos, {nome}! Ninguém aqui tá segurando nada!", "O soco passou raspando, {nome}! Por um dedo não pegou em cheio!", "Olha o bloqueio, {nome}! Parede não segura tanto quanto tu!", "Ele recuou, {nome}! Quando o inimigo recua, é hora de apertar!", "Que esquiva, {nome}! O golpe passou e nem encostou em ti!", "A luta tá pegando fogo, {nome}! Nem o vento do pampa apaga isso!", "Soco, chute, soco de novo, {nome}! Tu tá ditando o ritmo da luta!", "O inimigo tá cansando, {nome}! O fôlego dele não aguenta o teu ritmo!", "Que defesa, {nome}! O golpe bateu e voltou que nem bumerangue!", "A arena inteira tá em pé, {nome}! Ninguém consegue ficar sentado vendo isso!", "Meio da luta e tu tá inteiro, {nome}! Isso que é guerreiro de verdade!", "O relógio tá correndo, {nome}! Cada segundo é teu se tu quiser!"], "combo": ["Dois golpes seguidos, {nome}! O combo tá começando a esquentar!", "Três na sequência, {nome}! O inimigo nem sabe de onde vem o próximo!", "Quatro golpes sem parar, {nome}! Isso aí é chuva de soco!", "Cinco hits, {nome}! O contador subiu e o inimigo desceu!", "Seis em seguida, {nome}! Nem o chão aguenta tanta porrada!", "Sete golpes, {nome}! O combo tá virando lenda na arena!", "Oito na conta, {nome}! O adversário tá procurando o chão!", "Nove seguidos, {nome}! Quem conta os golpes perde a conta da surra!", "Dez golpes, {nome}! O combo estourou e a plateia explodiu junto!", "Combo sem fim, {nome}! O inimigo tá girando que nem pião!", "Cada golpe emenda no outro, {nome}! Isso aí é combo de mestre!", "O combo não para, {nome}! O adversário já nem levanta a guarda!"], "transformacao": ["O corpo dele tá brilhando, {nome}! Alguma coisa grande tá pra nascer!", "A luz subiu do chão, {nome}! Isso não é aura comum, é poder novo!", "O vento mudou na arena, {nome}! Quando o vento muda, o poder muda junto!", "O cabelo dele disparou pra cima, {nome}! A transformação já tá no meio do caminho!", "O grito ecoou, {nome}! A arena inteira ouviu o poder subindo!", "O chão rachou em volta dele, {nome}! Ninguém segura essa transformação!", "A aura mudou de cor, {nome}! O guerreiro de antes ficou pra trás!", "O poder dobrou na hora, {nome}! O medidor nem pisca mais, explodiu!", "Ele tá maior, mais forte, {nome}! A transformação chegou pra ficar!", "O brilho tomou a arena, {nome}! Nem o sol compete com essa aura!", "A forma nova chegou, {nome}! Agora a luta muda de figura!", "O guerreiro renasceu, {nome}! Outra forma, outra força, outra luta!"], "vidaBaixa": ["A vida tá no finzinho, {nome}! Respira e acha o fôlego da virada!", "Pouca vida, {nome}, mas o coração tá inteiro! Luta não acaba no vermelho!", "O HP tá baixo, {nome}! É agora que o guerreiro mostra do que é feito!", "Tá por um fio, {nome}! Um fio de guerreiro segura mais que corda de outro!", "Vida baixa não é derrota, {nome}! É convite pra virada!", "O inimigo acha que ganhou, {nome}! Mostra pra ele que o jogo vira!", "Segura firme, {nome}! A vida tá curta, mas a garra tá comprida!", "No vermelho e de pé, {nome}! Guerreiro que fica de pé não cai!", "Falta pouco pra acabar, {nome}! Ou a luta, ou a vida dele — escolhe tu!", "A barra piscando, {nome}! É o sinal da virada mais bonita da noite!", "Quase no fim da vida, {nome}! Mas o fim da luta ainda é teu!", "O corpo tá pedindo socorro, {nome}! E o coração tá pedindo revanche!"], "vitoria": ["O último golpe entrou, {nome}! A arena é tua e a vitória também!", "Ele caiu, {nome}! E tu segue de pé, firme que nem rocha!", "Vitória suada, {nome}! Cada gota de suor virou ouro hoje!", "O adversário pediu água, {nome}! Vitória limpa, sem discussão!", "Fim de luta, {nome}! O teu nome ecoa na arena inteira!", "Que final de tirar o fôlego, {nome}! Até eu fiquei sem palavra!", "Vitória com o punho erguido, {nome}! O pampa inteiro viu!", "O troféu já tá brilhando, {nome}! E é teu, ninguém tira!", "Ganhou com garra, {nome}! Vitória de quem nunca abaixa a cabeça!", "A luta acabou e o vencedor tá na tua frente, {nome}! É tu!", "Vitória de virada, {nome}! Quando tudo parecia perdido, tu achou o caminho!", "O sino da vitória tocou, {nome}! E tocou pro teu lado!"], "derrota": ["Bah, {nome}... a luta escapou por pouco. Respira e volta pra revanche!", "Não deu hoje, {nome}. Mas guerreiro bom perde uma e ganha dez depois!", "O chão te pegou dessa vez, {nome}. Levanta, que a revanche já é tua!", "Derrota amarga, {nome}... mas o gosto da revanche é mais doce!", "Bah, {nome}... o inimigo riu por último hoje. Amanhã a risada é tua!", "Caiu, {nome}, mas caiu de pé por dentro. Levanta que a próxima é tua!", "Não foi hoje, {nome}. O pampa espera, e a vitória também!", "A peleia escapou, {nome}... mas o guerreiro não escapa da próxima!", "Bah, {nome}... até os maiores já caíram. Levanta!", "Perdeu essa, {nome}. Mas quem perde lutando já tá treinando pra ganhar!", "O adversário levou essa, {nome}... mas não levou tua garra!", "A luta foi dele hoje, {nome}. Amanhã ela é tua — treina!"], "invocacao": ["O portal abriu de novo, {nome}! O que será que o destino guardou pra ti?", "As luzes giraram, {nome}! A invocação de hoje promete surpresa!", "Segura a respiração, {nome}! A carta tá saindo do portal agora!", "O dragão deu uma espiada, {nome}! Ele aprovou essa invocação!", "Brilho no portal, {nome}! Quando brilha assim, vem coisa boa!", "Invocação na conta, {nome}! O teu time pode crescer hoje!", "O portal tá cantando, {nome}! É sinal de guerreiro novo chegando!", "Abre logo, {nome}! A curiosidade tá maior que o portal!", "O destino girou a roleta, {nome}! E parou no teu nome!", "Que luz é essa, {nome}?! O portal nunca brilhou tanto assim!", "Mais um guerreiro a caminho, {nome}! O time agradece!", "O portal fechou, {nome}! E deixou um presente na tua mão!"], "loja": ["A loja tá aberta, {nome}! O que tu vai levar pra ficar mais forte?", "Olha essa oferta, {nome}! Preço bom não aparece duas vezes!", "Zeni no bolso, {nome}! Gasta com sabedoria que a loja agradece!", "Pacote novo na prateleira, {nome}! Será que é hoje que a sorte sorri?", "O vendedor separou uma oferta pra ti, {nome}! Dá uma espiada!", "Compra feita, {nome}! O item já tá no teu bolso, tchê!", "Pedras do dragão guardadas, {nome}! Na hora certa elas valem ouro!", "A prateleira tá cheia, {nome}! Escolhe com calma que a luta espera!", "Oferta relâmpago, {nome}! Corre que o tempo tá contando!", "Um Senzu na mochila, {nome}, e a luta fica mais tranquila!", "A loja fechou negócio, {nome}! Boa compra, guerreiro!", "Economizou bem, {nome}! Zeni guardado é vitória guardada!"], "evento": ["Natal chegou na arena, {nome}! Até o Shenlong pendurou meia na chaminé!", "Papai Noel passou por aqui, {nome}! E deixou prêmio no teu pé de meia!", "O ano tá acabando, {nome}! Fecha ele com uma vitória de presente!", "Contagem regressiva, {nome}! O ano novo chega lutando junto contigo!", "Carnaval na arena, {nome}! Até o ringue virou avenida hoje!", "Confete no ar, {nome}! E o teu soco é a bateria da festa!", "Festa Junina no ar, {nome}! O quentão tá quente e o ki tá fervendo!", "O arraiá tá montado, {nome}! Pipoca, fogueira e soco no meio!", "Evento rolando, {nome}! Hoje cada vitória vale um prêmio a mais!", "A arena vestiu roupa de festa, {nome}! E tu é o convidado de honra!", "Prêmio de evento te esperando, {nome}! Luta, ganha e leva pra casa!", "O calendário marcou festa, {nome}! E festa boa tem luta no meio!"], "derrotaFeia": ["Bah, {nome}... essa doeu até em mim. Levanta, respira, revanche!", "O inimigo não deu chance, {nome}... mas toda surra ensina alguma coisa!", "Que peleia dura, {nome}... o adversário tava com o dia dele. O teu vem!", "Derrota feia, {nome}, mas guerreiro feio não existe: existe guerreiro que volta!", "Bah, {nome}... até o chimarrão esfriou com essa. Treina e volta!", "O placar foi feio, {nome}, mas a tua garra não. Revanche já!"], "ko": ["K.O., {nome}! O golpe final ecoou até no outro lado do pampa!", "NOCAUTE, tchê! O adversário dormiu no meio da arena, {nome}!", "K.O.! Que porrada, {nome}! O chão tremeu com a queda!", "É K.O., {nome}! O juiz nem precisou contar até dez!", "Nocaute espetacular, {nome}! A plateia tá de pé gritando teu nome!", "K.O., tchê! O último soco entrou que nem trovão, {nome}!", "Fim de luta por nocaute, {nome}! Vitória absoluta, sem discussão!", "K.O.! O adversário viu estrelinha, {nome}! E tu viu a vitória!", "NOCAUTE, {nome}! Até o Shenlong sentiu esse golpe final!", "K.O. com estilo, {nome}! O golpe final vai virar lenda!", "É nocaute, tchê! O inimigo caiu e o pampa explodiu, {nome}!", "K.O., {nome}! Que final! O adversário nem lembra o próprio nome!"], "super": ["O ki explodiu, {nome}! O super ataque tá no ar!", "Olha a aura, {nome}! O super veio com tudo!", "SUPER ATAQUE, tchê! Segura que o chão vai tremer, {nome}!", "O poder subiu ao máximo, {nome}! É o super na veia!", "Que energia, {nome}! O super ataque brilhou mais que o sol!", "Lá vem o super, {nome}! O adversário já tá rezando!", "O super carregou, {nome}! Agora é só alegria!", "SUPER, {nome}! O golpe mais forte do teu arsenal!", "A arena iluminou, {nome}! O super ataque chegou!", "O super tá solto, {nome}! Ninguém segura essa energia!", "Que rajada, {nome}! O super varreu a arena inteira!", "SUPER ATAQUE, tchê! O inimigo sentiu até na alma, {nome}!"], "choque": ["CHOQUE DE RAIOS, {nome}! Dois poderes se encontrando no meio!", "Os raios se chocaram, {nome}! Quem empurrar mais forte leva!", "Que choque, {nome}! A luz tomou a arena inteira!", "Raios colidindo, {nome}! Aperta o ki e empurra!", "O choque tá pegando fogo, {nome}! Não afrouxa o ki!", "Dois raios, um vencedor, {nome}! Empurra com tudo!"], "esquiva": ["Que esquiva, {nome}! O golpe passou e só pegou vento!", "Desviou bonito, {nome}! O adversário bateu no vazio!", "Esquiva perfeita, {nome}! Nem o vento te alcançou!", "Olha o reflexo, {nome}! Desviou que nem gato!", "O golpe passou raspando, {nome}! Esquiva de mestre!", "Desviou, {nome}! O inimigo tá batendo em sombra!", "Que jogo de corpo, {nome}! A esquiva foi linda!", "Passou longe, {nome}! Tua esquiva tá afiada hoje!"], "variados": ["Que troca de golpes, {nome}! A arena tá fervendo!", "O soco entrou, {nome}! O adversário sentiu na alma!", "Luta pegada, {nome}! Ninguém dá um passo atrás!", "O ki tá alto, {nome}! Cada golpe vale ouro!", "Que defesa, {nome}! O golpe bateu e voltou!", "O adversário recuou, {nome}! Aperta que ele tá sentindo!", "Soco certeiro, {nome}! O inimigo balançou!", "A peleia tá bonita, {nome}! Isso que é luta de verdade!", "O ritmo é teu, {nome}! Não deixa ele respirar!", "Golpe atrás de golpe, {nome}! A torcida tá maluca!"], "nivel": ["Subiu de nível, {nome}! O poder aumentou, tchê!", "Nível novo, {nome}! Cada nível é um passo pra lenda!", "Tu cresceu, {nome}! O pampa viu teu poder subir!", "Nível a mais na conta, {nome}! O guerreiro evolui!", "Subiu, {nome}! O ki ficou mais forte ainda!", "Mais um nível, {nome}! Ninguém segura teu crescimento!", "Nível novo desbloqueado, {nome}! A jornada continua!"], "torneio": ["Torneio é torneio, {nome}! Cada vitória te aproxima do troféu!", "Passou de fase no torneio, {nome}! O troféu tá mais perto!", "Vitória no torneio, {nome}! Os adversários tão de olho em ti!", "No torneio não tem moleza, {nome}! E tu tá passando por cima!", "Mais uma batalha de torneio vencida, {nome}! Rumo à final!", "O torneio tá pegando fogo, {nome}! E tu é o favorito!"], "primeiraVitoria": ["A primeira vitória, {nome}! A primeira de muitas, pode anotar!", "Primeira vitória na conta, {nome}! O começo da lenda!", "Ganhou a primeira, {nome}! O gosto da vitória é doce, né?", "Primeira de muitas, {nome}! O pampa já sabe teu nome!", "A estreia foi com vitória, {nome}! Que começo, tchê!"], "invocacaoSemSorte": ["Bah, {nome}... a sorte não sorriu hoje. Tenta de novo!", "Só carta comum, {nome}... a sorte tá guardada pra próxima!", "O portal foi tímido hoje, {nome}. A próxima invocação é tua!", "Nada de raro dessa vez, {nome}... mas guerreiro não desiste!", "Bah, {nome}... a sorte fugiu. Ela volta, pode apostar!"], "saudacao": ["E aí, {nome}! O Gato Maluco tá na área, tchê!", "Bom te ver por aqui, {nome}! Bora pra mais uma peleia?", "Olá, guerreiro {nome}! O pampa te esperava!", "Chegou, {nome}! A arena já tava com saudade de ti!", "E aí, {nome}! Chimarrão pronto e luta na agulha!", "Salve, {nome}! Hoje tem batalha boa te esperando!"], "treino": ["Treino é treino, {nome}! Cada soco aqui vale na luta de verdade!", "Bora treinar, {nome}! O suor de hoje é a vitória de amanhã!", "No treino não tem plateia, {nome}! Mas tem resultado!", "Treina firme, {nome}! O adversário não vai esperar tu ficar pronto!", "Mais um treino, {nome}! O guerreiro se faz é aqui!", "Treino feito com capricho, {nome}! O corpo agradece!"], "login": ["De volta, {nome}! A arena sentiu tua falta!", "Entrou, {nome}! O dia começa com luta, tchê!", "Bom dia de luta, {nome}! O pampa te recebe de braços abertos!", "Voltou, guerreiro {nome}! Tava na hora da peleia!", "E aí, {nome}! Login feito, punho fechado!", "Chegou na hora, {nome}! A batalha tava te esperando!"], "virada": ["VIRADA, {nome}! Tava no vermelho e virou o jogo, tchê!", "Que virada, {nome}! Quando tudo parecia perdido, tu achou o caminho!", "Virou, virou, virou, {nome}! A luta tava perdida e tu buscou!", "VIRADA HISTÓRICA, {nome}! Nem o Shenlong acreditou!", "Do fundo do poço pro topo, {nome}! Que virada foi essa?!", "A vida tava no finzinho, {nome}, e tu virou tudo! Barbaridade!", "Virada de mestre, {nome}! O adversário já tava comemorando!", "Que reviravolta, {nome}! O pampa inteiro tá de pé pra ti!", "Virou o jogo, {nome}! Guerreiro que não desiste vira até o impossível!", "A virada mais bonita da noite, {nome}! Conta essa história no galpão!", "Tava perdido, {nome}, e tu ganhou! Isso é coração de guerreiro!", "VIRADA, tchê! O adversário nem entendeu o que aconteceu, {nome}!"], "kamehameha": ["KAMEHAMEHA, {nome}! O raio mais famoso do universo tá no ar!", "KA-ME-HA-ME-HA, {nome}! O Mestre Kame tá orgulhoso!", "Lá vem o Kamehameha, {nome}! O céu até clareou com a luz!", "KAMEHAMEHA, tchê! O golpe que derrubou vilão não tem conta, {nome}!", "O Kamehameha carregou, {nome}! Segura que o raio vai rasgar tudo!", "KA-ME-HA-ME-HAAAA, {nome}! Que rajada de energia!", "O Kamehameha saiu, {nome}! O adversário virou pó de estrela!", "Kamehameha supremo, {nome}! Nem o Bills segura esse raio!", "O raio azul tomou a arena, {nome}! KAMEHAMEHA!", "KAMEHAMEHA, {nome}! O golpe do Goku, na tua mão!", "Que Kamehameha, {nome}! O chão rachou com a força do raio!", "O Kamehameha explodiu, {nome}! Vitória com o golpe mais lendário!"], "sagaS1": ["Saga Saiyajin, {nome}! Os invasores chegaram e a Terra precisa de ti!", "Os Saiyajins caíram do céu, {nome}! Mostra que a Terra não se entrega!", "Raditz, Nappa, Vegeta... {nome}, a saga mais braba começou!", "O macaco gigante tá solto, {nome}! Cuidado com a lua cheia!", "Saga Saiyajin, tchê! Aqui nasceu a lenda do Goku, {nome}!", "O poder de luta deles passa de 8 mil, {nome}! E o teu passa de qualquer um!"], "sagaS2": ["Saga Freeza, {nome}! Namekusei tá em perigo e o tirano chegou!", "O Freeza não perdoa ninguém, {nome}! Nem as esferas do dragão!", "Namekusei treme, {nome}! O imperador do universo tá na tua frente!", "Saga Freeza, tchê! Aqui o Goku virou lenda dourada, {nome}!", "As esferas tão em jogo, {nome}! Não deixa o Freeza pegar nenhuma!", "O tirano espacial chegou, {nome}! Mostra o poder saiyajin!"], "sagaS3": ["Saga Cell, {nome}! A criatura perfeita acordou e quer absorver tudo!", "O Cell tá juntando poder, {nome}! Não deixa ele ficar perfeito!", "Os Jogos do Cell começaram, {nome}! O mundo inteiro tá assistindo!", "Saga Cell, tchê! O Gohan vai mostrar a fúria dele, {nome}!", "O androide perfeito tá na arena, {nome}! Cuidado com a cauda dele!", "O Cell se acha perfeito, {nome}! Mostra que perfeito é só o teu soco!"], "sagaS4": ["Saga Majin Buu, {nome}! O monstro cor-de-rosa acordou com fome!", "O Buu vira chocolate quem ele quer, {nome}! Não vira doce, luta!", "Majin Buu tá solto, {nome}! E ele quer brincar de lutar!", "Saga Buu, tchê! Até o Vegeta se sacrificou aqui, {nome}!", "O monstro mais forte do universo, {nome}! E tu vai encarar ele!", "O Buu absorve todo mundo, {nome}! Não deixa ele te pegar!"], "sagaS5": ["Saga Bills, {nome}! O Deus da Destruição acordou com fome de pudim!", "O Bills pode apagar o planeta, {nome}! Luta com respeito... e com tudo!", "Um deus na tua frente, {nome}! Mostra que saiyajin não treme!", "Saga Bills, tchê! O Whis tá assistindo e o Bills tá de olho, {nome}!", "O poder de um deus, {nome}! E tu vai peitar ele de frente!", "Bills quer luta boa, {nome}! Dá o espetáculo que ele merece!"], "sagaS6": ["Saga Goku Black, {nome}! Um Goku do mal ameaça o futuro!", "O Zamasu quer apagar os mortais, {nome}! Não deixa ele!", "O futuro tá em ruínas, {nome}! O Trunks precisa de ti!", "Saga Black, tchê! O Rosé brilha, mas o teu ki brilha mais, {nome}!", "Um deus maluco e um Goku do mal, {nome}! Que dupla é essa?!", "O futuro depende dessa luta, {nome}! O Trunks tá contando contigo!"], "sagaS7": ["Torneio do Poder, {nome}! O universo inteiro tá em jogo!", "Oito universos, um vencedor, {nome}! E o nosso é o 7!", "O Jiren tá esperando, {nome}! O homem mais forte do multiverso!", "Torneio do Poder, tchê! Se cair da arena, o universo some, {nome}!", "Os deuses tão assistindo, {nome}! Mostra o poder do Universo 7!", "O Instinto Superior te espera, {nome}! O torneio vai pegar fogo!"], "sagaS8": ["Saga GT, {nome}! O Goku virou criança e a aventura recomeçou!", "Os Dragões Malignos tão soltos, {nome}! As esferas racharam!", "O Baby tomou conta de todo mundo, {nome}! Até do Vegeta!", "Saga GT, tchê! Super Saiyajin 4 tá no ar, {nome}!", "O Ômega Shenlong é o dragão mais brabo, {nome}! Cuidado!", "A jornada pelo universo começou, {nome}! O GT não perdoa!"], "sagaH1": ["Treino do Whis, {nome}! O anjo mais rápido do universo vai te ensinar!", "O Whis não perdoa preguiça, {nome}! Treina que nem gente grande!", "O bastão do Whis, {nome}! Aprende com o mestre dos deuses!", "Treino de anjo, {nome}! Cada segundo aqui vale ouro!"], "sagaH2": ["O Freeza voltou, {nome}! E treinou 4 meses pra te pegar!", "Freeza Dourado, {nome}! O tirano voltou mais forte que nunca!", "A Ressurreição de Freeza, {nome}! O exército dele tá de volta!", "Ele voltou dos mortos, {nome}! Manda ele de volta!"], "sagaH3": ["Bardock, o pai do Goku, {nome}! A última luta dele é lenda!", "O pai do Goku não foge, {nome}! Nem do Freeza!", "Bardock viu o futuro, {nome}! E lutou mesmo assim!", "A história do pai, {nome}! Coragem de saiyajin de verdade!"], "sagaH4": ["Trunks do Futuro, {nome}! O guerreiro que veio do amanhã!", "O futuro do Trunks é cinza, {nome}! Ajuda ele a mudar!", "A espada do Trunks, {nome}! Corta até androide!", "O guerreiro do futuro, {nome}! A esperança tem nome: Trunks!"], "heroi001": ["O Goku entrou, {nome}! O herói mais famoso do universo tá contigo!", "Kakarotto na arena, {nome}! O saiyajin criado na Terra!", "O Goku não desiste nunca, {nome}! E tu também não!", "O herói da Terra, {nome}! O Goku luta por todo mundo!", "Goku na luta, {nome}! O coração puro e o punho mais forte!", "O Goku tá contigo, {nome}! O Kamehameha tá na agulha!"], "heroi002": ["O Vegeta entrou, {nome}! O príncipe dos Saiyajins não recua!", "Orgulho saiyajin, {nome}! O Vegeta luta pra ser o número um!", "O Vegeta não aceita perder, {nome}! Nem pra ti, nem pra ninguém!", "O príncipe tá na arena, {nome}! O Galick Ho tá carregado!", "Vegeta, {nome}! O guerreiro mais orgulhoso do universo!", "O Vegeta treina todo dia, {nome}! E hoje ele treina contigo!"], "heroi003": ["O Freeza entrou, {nome}! O tirano mais frio do universo!", "Cuidado, {nome}! O Freeza não tem coração, só ambição!", "O imperador do universo, {nome}! E tu vai derrubar ele!", "Freeza na arena, {nome}! Ho ho ho... ele ri por último? Não hoje!", "O tirano espacial, {nome}! Mostra que a Terra não se vende!", "Freeza, {nome}! O vilão que destruiu planetas... e vai cair aqui!"], "heroi004": ["O Cell entrou, {nome}! A perfeição em forma de monstro!", "O Cell absorve tudo, {nome}! Não deixa ele encostar em ti!", "A criatura perfeita, {nome}! Perfeita pra levar uma surra!", "Cell na arena, {nome}! O Kamehameha dele é cópia do teu!", "O monstro do Dr. Gero, {nome}! Mostra que perfeição não ganha luta!", "Cell, {nome}! Ele se acha perfeito... até conhecer teu punho!"], "heroi005": ["O Majin Buu entrou, {nome}! O monstro cor-de-rosa mais brabo!", "O Buu quer chocolate, {nome}! E quer lutar também!", "Buu na arena, {nome}! Ele se regenera, mas tu bate mais!", "O monstro mais forte, {nome}! E o mais fominha também!", "Majin Buu, {nome}! Cuidado com o raio de chocolate!", "O Buu tá contigo, {nome}! Doce por fora, porrada por dentro!"], "heroi006": ["O Broly entrou, {nome}! O Saiyajin Lendário tá solto!", "KAKAROTTO, {nome}! O Broly não esquece e não perdoa!", "O poder do Broly não tem limite, {nome}! Nem o teu!", "Broly na arena, {nome}! O chão treme só dele andar!", "O Lendário, {nome}! A fúria dele é maior que planeta!", "Broly, {nome}! Segura a fúria e usa ela na luta!"], "heroi007": ["O Vegetto entrou, {nome}! A fusão perfeita tá na arena!", "Goku mais Vegeta, {nome}! O guerreiro mais forte do universo!", "Vegetto, {nome}! A fusão que o Buu não conseguiu engolir!", "O guerreiro da fusão, {nome}! Dois corações, um punho!", "Vegetto na luta, {nome}! O poder dobrado, a confiança triplicada!", "A fusão perfeita, {nome}! Nem o destino segura o Vegetto!"], "heroi008": ["O Gogeta entrou, {nome}! A fusão mais estilosa do universo!", "Gogeta, {nome}! O guerreiro que nasceu da dança!", "A fusão do Goku e do Vegeta, {nome}! Poder absoluto!", "Gogeta na arena, {nome}! O Punidor de Poeira Estelar tá pronto!", "O guerreiro azul e dourado, {nome}! Gogeta não perdoa vilão!", "Gogeta, {nome}! Quando ele aparece, o vilão já perdeu!"], "heroi009": ["O Bills entrou, {nome}! O Deus da Destruição tá na arena!", "Um deus lutando do teu lado, {nome}! O Bills não brinca!", "Bills, {nome}! Ele destrói planetas... e adversários!", "O deus gato, {nome}! Até o Whis respeita o poder dele!", "Bills na luta, {nome}! Cuidado com o Hakai dele!", "O Deus da Destruição, {nome}! Hoje ele destrói é o inimigo!"], "heroi010": ["O Jiren entrou, {nome}! O homem mais forte do multiverso!", "Jiren, {nome}! A força dele é justiça em pessoa!", "O guerreiro do Universo 11, {nome}! Ninguém viu ele suar!", "Jiren na arena, {nome}! O orgulho dele é maior que galáxia!", "O Jiren medita e luta, {nome}! A calma dele é o poder dele!", "Jiren, {nome}! Até o Instinto Superior respeita ele!"], "heroi011": ["O Goku Black entrou, {nome}! Um Goku do mal, com ki de deus!", "O Rosé brilha, {nome}! Mas o mal não brilha mais que tu!", "Goku Black, {nome}! O rosto do herói, o coração do vilão!", "O deus maligno, {nome}! Ele quer apagar os mortais... começa por ti? Não!", "Black na arena, {nome}! O Zamasu tá por trás de tudo!", "O Goku do mal, {nome}! Mostra pra ele o que é justiça!"], "heroi014": ["O Gohan Místico entrou, {nome}! O poder adormecido acordou!", "Gohan, {nome}! O garoto que superou o pai!", "O Místico, {nome}! O potencial dele não tem teto!", "Gohan na arena, {nome}! O Velho Kaiohshin desbloqueou tudo!", "O guerreiro que derrotou o Cell, {nome}! O Gohan tá contigo!", "Gohan Místico, {nome}! A fúria dele é silenciosa e gigante!"], "heroi020": ["O Gohan entrou, {nome}! O filho do Goku, o herói da Terra!", "Gohan, {nome}! O garoto que virou lenda contra o Cell!", "O filho do herói, {nome}! O Gohan luta com o coração!", "Gohan na luta, {nome}! O Kamehameha Pai e Filho tá pronto!", "O Gohan cresceu, {nome}! E o poder dele cresceu junto!", "Gohan, {nome}! Estudioso de dia, guerreiro na arena!"], "heroi021": ["O Piccolo entrou, {nome}! O namekuseijin mais brabo da Terra!", "Piccolo, {nome}! O mestre que treinou o Gohan!", "O guerreiro verde, {nome}! O Makankosappo perfura tudo!", "Piccolo na arena, {nome}! A estratégia dele não falha!", "O namekuseijin, {nome}! Ele se regenera e não desiste!", "Piccolo, {nome}! O ex-vilão que virou o maior aliado!"], "heroi022": ["O Trunks entrou, {nome}! O guerreiro que veio do futuro!", "Trunks, {nome}! A espada dele já cortou androide e deus!", "O filho do Vegeta, {nome}! A esperança do futuro!", "Trunks do Futuro na arena, {nome}! O amanhã depende dele!", "O guerreiro da espada, {nome}! O Trunks não foge da luta!", "Trunks, {nome}! Ele viajou no tempo pra lutar do teu lado!"], "heroi043": ["O Kuririn entrou, {nome}! O humano mais corajoso da Terra!", "Kuririn, {nome}! Baixinho, careca e com o Kienzan mais afiado!", "O melhor amigo do Goku, {nome}! O Kuririn não foge de ninguém!", "Kuririn na arena, {nome}! O Kienzan corta até o impossível!", "O humano que peita saiyajin, {nome}! Respeita o Kuririn!", "Kuririn, {nome}! Tamanho não é documento, tchê!"]};
 Object.keys(NARRADOR_MAIS).forEach(function(g){
  if(!NARRADOR_GRUPOS[g])NARRADOR_GRUPOS[g]=[];
  NARRADOR_MAIS[g].forEach(function(f){
@@ -1830,6 +1850,28 @@ Object.keys(NARRADOR_MAIS).forEach(function(g){
 var FALAS_INIMIGOS=DADOS5.falas;
 var FALAS_NOMES=DADOS5.nomes;
 var FASE_FALAS=DADOS5.faseFalas;
+/* Edit v24 NARRADOR: expansões de grupos que JÁ existem no
+   NARRADOR_MAIS (inicio, vitoria, derrota, durante, combo,
+   transformacao, vidaBaixa). Não podem ser chaves repetidas no
+   mesmo literal — vão neste segundo objeto, mesclado com dedup. */
+var NARRADOR_MAIS2={"inicio": ["O gongo bateu, {nome}! Que comece a peleia mais braba da noite!", "A arena tá lotada, {nome}! Até o velho do galpão veio ver tu lutar!", "Dois guerreiros, um destino, {nome}! E o teu destino é vencer!", "O inimigo entrou bufando, {nome}! Mostra quem manda nesse pampa!", "Aperta o punho, {nome}! Hoje o chimarrão fica pra depois da vitória!", "O vento do sul soprou forte, {nome}! É o pampa empurrando tu pra vitória!", "Olha o brilho nos teus olhos, {nome}! Isso aí é fome de vitória!", "A torcida tá em pé, {nome}! Não decepciona esse povo!", "O chão tremeu quando tu pisou, {nome}! O adversário sentiu o peso!", "Nada de conversa, {nome}! A luta fala mais alto que palavra!"], "vitoria": ["Que final de cinema, {nome}! O pampa inteiro vai contar essa vitória!", "O adversário caiu de joelhos, {nome}! Vitória com selo gaúcho!", "Vitória, {nome}! Até o cavalo do vizinho relinchou de alegria!", "Tu venceu, tchê! E venceu bonito, sem apelar, {nome}!", "O troféu é teu, {nome}! Bota na prateleira e sorri pra foto!", "Que peleia memorável, {nome}! Os netos vão ouvir essa história!", "Vitória maiúscula, {nome}! O adversário nem sabe o que bateu nele!", "Fim de papo, {nome}! O vencedor tá na tua frente: é tu!", "Vitória suada e merecida, {nome}! O suor virou ouro na arena!", "O sino tocou três vezes, {nome}! Vitória, vitória e vitória!"], "derrota": ["Bah, {nome}... o golpe final passou perto demais. Respira e volta!", "Não foi dessa vez, {nome}. Mas guerreiro que cai lutando levanta mais forte!", "A derrota dói, {nome}... mas o treino cura. Bora pra revanche!", "O adversário levou essa, {nome}. Anota o nome dele pra revanche!", "Bah, que peleia, {nome}... faltou um tiquinho. Na próxima é tua!", "Caiu, {nome}, mas caiu brigando até o fim. Isso é honra, tchê!", "O pampa não desiste de ti, {nome}. Levanta e tenta de novo!", "Perder faz parte, {nome}. O que não pode é parar de lutar!"], "transformacao": ["O cabelo subiu, {nome}! A transformação tá acontecendo!", "A aura mudou, {nome}! Outra forma, outro poder!", "Ele tá brilhando que nem sol do meio-dia, {nome}! Transformação!", "O poder dobrou, triplicou, {nome}! A forma nova chegou!", "Que transformação, {nome}! O guerreiro renasceu mais forte!", "O grito foi tão alto, {nome}, que até o céu escutou!", "A forma nova é outra história, {nome}! A luta recomeça agora!", "Transformação completa, {nome}! O adversário que se cuide!"], "durante": ["A luta tá no meio, {nome}! E tu tá mandando no ritmo!", "Que sequência, {nome}! Soco, chute e o inimigo no chão!", "O adversário tá ofegante, {nome}! O fôlego dele acabou!", "Meio da batalha e o ki continua alto, {nome}!", "O inimigo tentou reagir, {nome}! Mas tu tava pronto!", "Que pegada, {nome}! Cada golpe teu pesa uma tonelada!", "A arena tá vibrando, {nome}! Que batalha é essa?!", "O adversário tá acuado, {nome}! Não dá trégua!"], "combo": ["Onze golpes, {nome}! O combo não tem fim!", "Doze na sequência, {nome}! O contador explodiu!", "O combo tá histórico, {nome}! Ninguém nunca viu igual!", "Cada golpe emenda no outro, {nome}! O inimigo tá perdido!", "Combo infinito, {nome}! O adversário virou saco de pancada!", "A sequência não para, {nome}! Que chuva de socos!"], "vidaBaixa": ["A vida tá no vermelho, {nome}! Mas guerreiro não se entrega!", "Pouca vida, muita garra, {nome}! A virada mora aí!", "O HP tá baixo, {nome}! É hora do coração falar mais alto!", "No limite, {nome}! O guerreiro aparece é na dificuldade!", "Vida curta, coragem comprida, {nome}! Segura firme!", "Tá por um fio, {nome}! E fio de guerreiro não arrebenta!", "O inimigo acha que acabou, {nome}! Mostra que não acabou!", "Barra piscando, {nome}! O milagre começa agora!"]};
+Object.keys(NARRADOR_MAIS2).forEach(function(g){
+ if(!NARRADOR_GRUPOS[g])NARRADOR_GRUPOS[g]=[];
+ NARRADOR_MAIS2[g].forEach(function(f){
+  if(NARRADOR_GRUPOS[g].indexOf(f)<0)NARRADOR_GRUPOS[g].push(f)});
+});
+/* Edit v24 NARRADOR: +provocações dos inimigos (FALAS_MAIS) — só texto,
+   sem áudio novo, sem volume. Mescla com dedup, igual ao NARRADOR_MAIS. */
+var FALAS_MAIS={"FALLBACK": {"0": ["Vem, guri! Eu tô te esperando de braços abertos... pra te derrubar!", "Tu acha que me vence, guri? Nem o pampa inteiro me segura!", "Olha o tamanho da tua coragem, guri! Pena que não basta!", "Eu já derrubei guerreiro maior que tu, tchê!"], "1": ["Toma essa, guri! E a próxima vem mais forte!", "Meu golpe não erra, tchê! O teu que erra!", "Sente o peso do meu punho, guri!", "Isso aí é só o começo, bah!"], "2": ["Ai, bah! Tu bate forte... mas não o bastante!", "Isso doeu, guri! Agora tu me deixou brabo!", "Tu me acertou, tchê! Erro teu: agora eu tô sério!", "Boa, guri! Mas sorte não ganha luta!"], "3": ["Olha o meu poder de verdade, guri! Trema!", "Agora tu vai ver do que eu sou capaz, tchê!", "A transformação começou, guri! Reza!", "O meu poder dobrou, bah! E o teu?"], "4": ["Eu avisei, guri! Ninguém me vence, tchê!", "Vitória minha, guri! Volta quando for guerreiro de verdade!", "Falei que eu era mais forte, bah!", "O pampa inteiro viu, guri: eu ganhei!"], "5": ["Bah... perdi pra um guri... que vergonha, tchê...", "Tu ganhou hoje, guri... mas eu volto mais forte!", "Essa doeu, bah... a revanche é minha!", "Parabéns, guri... tu lutou que nem gente grande!"]}, "E01": {"0": ["Eu sou teu tio, Goku... quer dizer, guri! Ajoelha!", "O Raditz chegou, guri! E o teu fim chegou junto!", "Tu nem é saiyajin de verdade, guri!"], "4": ["Falei, guri! Sangue saiyajin manda aqui!", "O Raditz venceu, tchê! O Vegeta vai gostar de saber!"], "5": ["Bah... o Vegeta não vai perdoar isso...", "Tu me venceu, guri... mas o Nappa vem aí!"]}, "E05": {"0": ["Eu sou o príncipe dos Saiyajins, guri! Ajoelha!", "Um plebeu como tu quer me enfrentar? Que piada, tchê!", "O meu poder de luta passa de 18 mil, guri!"], "4": ["O príncipe venceu, como sempre, tchê!", "Plebeu nenhum me vence, guri!"], "5": ["Bah... um plebeu me vencer... o orgulho saiyajin...", "Kakarotto vai rir disso... que vergonha..."]}, "E06": {"0": ["Olha a lua, guri! O macaco gigante acordou!", "Oozaru, guri! Agora tu vai ver o poder saiyajin!", "GRRR... o macaco tá com fome, tchê!"], "4": ["O Oozaru esmagou, guri! A lua é minha!", "Macaco gigante venceu, bah!"], "5": ["A cauda... cortaram a minha cauda, bah...", "O macaco caiu, guri... mas o príncipe não!"]}, "E19": {"0": ["Ho ho ho... que guerreirinho bonitinho, guri!", "Eu sou o imperador do universo, guri! Ajoelha!", "O Freeza não perdoa, tchê! Nem criança, nem saiyajin!"], "4": ["Ho ho ho... eu avisei, guri! O imperador venceu!", "O universo é meu, guri! E tu é pó!"], "5": ["Impossível... um saiyajin me vencer... o Goku...", "Bah... o imperador caiu... que vergonha cósmica..."]}, "E28": {"0": ["A perfeição chegou, guri! Ajoelha diante do Cell!", "Eu tenho o DNA dos melhores, guri! Tu não tem chance!", "Os Jogos do Cell começaram, tchê! E tu é o primeiro a cair!"], "4": ["Perfeito, como sempre, guri! A perfeição venceu!", "O Cell perfeito não perde, bah!"], "5": ["A perfeição... rachou... bah...", "O Gohan... aquele garoto... que ódio..."]}, "E34": {"0": ["O Majin Vegeta não tem freio, guri! O Babidi me libertou!", "Eu vou ser o número um, guri! Nem que o mundo acabe!", "O príncipe virou demônio, tchê! E demônio não perdoa!"], "4": ["O Majin venceu, guri! O Kakarotto é o próximo!", "O poder maligno manda aqui, bah!"], "5": ["O Babidi... me soltou... e eu perdi... bah...", "O orgulho... me cegou... que vergonha..."]}, "E40": {"0": ["Buu! Buu quer lutar! Buu quer destruir, guri!", "Hihihi! O Buu vai te transformar em doce, tchê!", "Buu malvado! Buu forte! Buu vence!"], "4": ["Buu venceu! Buu é o mais forte! Hihihi!", "O Kid Buu ganhou, guri! O universo é do Buu!"], "5": ["Buu... perdeu... Buu brabo... Buu volta!", "Hmph... o guri ganhou... o Buu não esquece!"]}, "E43": {"0": ["Um mortal querendo me enfrentar? Que ousadia, guri!", "Eu sou o Deus da Destruição, guri! Trema!", "Cadê o meu pudim, guri? Ah, tanto faz... vou te apagar!"], "4": ["Deus venceu, mortal! Era óbvio, tchê!", "O Bills não perde pra mortal, guri!"], "5": ["Bah... um mortal me vencer... o Whis vai rir de mim...", "Impressionante, guri... tu é o primeiro mortal..."]}, "E53": {"0": ["Os mortais são um erro, guri! E eu vou corrigir!", "O Rosé brilha, tchê! A justiça divina chegou!", "Eu sou a beleza e a justiça, guri! Tu é só mortal!"], "4": ["A justiça divina venceu, mortal!", "O Rosé não perde, guri!"], "5": ["Um mortal... me vencer... o Zamasu não vai gostar...", "A justiça... falhou... bah..."]}, "E65": {"0": ["A minha força é justiça, guri! E a justiça não perde!", "Eu não preciso de amigos, guri! Só de força!", "O Jiren não se esforça, tchê! Tu não vale o esforço!"], "4": ["Justiça venceu, guri! Era esperado!", "O Jiren venceu sem suar, bah!"], "5": ["A minha justiça... falhou... impossível...", "Tu mexeu comigo, guri... que sensação é essa..."]}, "E66": {"0": ["Agora eu tô sério, guri! E sério eu não perco!", "Tu me obrigou a lutar de verdade, tchê! Erro teu!", "O Jiren sério não conhece derrota, guri!"], "4": ["Mesmo sério... não, mesmo assim eu venci, guri!", "O poder total do Jiren, tchê! Ninguém segura!"], "5": ["Sério... e perdi... o que é essa força, guri...", "O meu limite... tu passou dele... bah..."]}, "E67": {"0": ["O MEU PODER TOTAL, guri! O universo vai tremer!", "Tu acordou o Jiren de verdade, tchê! Agora aguenta!", "Ninguém nunca viu o meu poder total, guri! Se prepara!"], "4": ["Poder total, vitória total, guri!", "O Jiren no limite venceu, bah!"], "5": ["Poder total... e mesmo assim... que guerreiro tu é, guri...", "O limite... não era o limite... impressionante..."]}, "C09": {"0": ["Buu! O chefe Buu! Buu destrói tudo, guri!", "Hihihi! O Buu final chegou, tchê!", "Buu quer o planeta inteiro, guri! Começando por ti!"], "4": ["O Buu chefe venceu! O universo é doce agora!", "Buu é o chefe, guri! Buu manda!"], "5": ["O Buu... a Genki Dama... bah...", "Buu perdeu... mas o Buu volta... sempre volta!"]}, "C14": {"0": ["Ho ho ho... o Freeza Dourado, guri! Quatro meses de treino!", "O ouro brilha, tchê! E o Freeza brilha mais!", "Dourado e mortal, guri! O imperador voltou!"], "4": ["O ouro venceu, guri! O treino valeu a pena!", "Freeza Dourado é invencível, bah!"], "5": ["Dourado... e derrotado... o Goku de novo, bah...", "O ouro apagou... que vergonha imperial..."]}, "C17": {"0": ["KAKAROTTO! O Broly Lendário acordou, guri!", "A fúria lendária não tem fim, tchê! Corre, guri!", "Broly! Broly! O poder não para de subir!"], "4": ["KAKAROTTO caiu! O Lendário venceu!", "A fúria venceu, guri!"], "5": ["A fúria... acabou... o Broly cansou... bah...", "Kakarotto... de novo... o Broly não esquece!"]}};
+Object.keys(FALAS_MAIS).forEach(function(ch){
+ if(!FALAS_INIMIGOS[ch])FALAS_INIMIGOS[ch]=[[],[],[],[],[],[]];
+ Object.keys(FALAS_MAIS[ch]).forEach(function(g){
+  var gi=+g,lista=FALAS_INIMIGOS[ch][gi];
+  if(!lista)FALAS_INIMIGOS[ch][gi]=lista=[];
+  FALAS_MAIS[ch][g].forEach(function(f){
+   if(lista.indexOf(f)<0)lista.push(f)});
+ });
+});
 var CHEFE_FALAS={cell:["C01","C02","C03","C04"],buu:["C05","C06","C07","C08","C09"],
  freeza:["C10","C11","C12","C13","C14"],broly:["C15","C16","C17"],
  jiren:["E65","E66","E67"],zamasu:["C18","C19","C20"],hit:["C21","C22","C23"],
@@ -2024,12 +2066,57 @@ function ruido(dur,vol,filtroFreq,atraso,pan,tipoFiltro,eco){
  src.start(t,Math.random()*1.5);src.stop(t+dur+0.03);
  if(_vozAtual)_vozAtual.nos.push(g);
 }
+
+/* ---------- v24 SFX de combate: distorcao leve + ruido com varredura ----------
+   Sintese WebAudio pura, sem nenhum arquivo de audio. As curvas de
+   distorcao sao construidas uma vez e reutilizadas (barato ate no
+   celular fraco). tomDist/ruidoVarredura seguem o mesmo padrao de
+   tom()/ruido(): envelope de ganho + registro em _vozAtual.nos para o
+   roubo de voz da polifonia. */
+var _curvaDistCache={};
+function curvaDist(drive){
+ var d=Math.max(1,Math.round(drive||16));
+ if(_curvaDistCache[d])return _curvaDistCache[d];
+ var n=256,curva=new Float32Array(n),k=d;
+ for(var i=0;i<n;i++){var x=i*2/n-1;curva[i]=Math.tanh(k*x)/Math.tanh(k)}
+ _curvaDistCache[d]=curva;return curva;
+}
+function tomDist(freqIni,freqFim,dur,tipo,vol,atraso,pan,eco,drive){
+ var ctx=garantirAudio();if(!ctx)return;
+ var t=ctx.currentTime+(atraso||0);
+ var o=ctx.createOscillator(),g=ctx.createGain(),w=ctx.createWaveShaper();
+ o.type=tipo||"sawtooth";o.frequency.setValueAtTime(Math.max(20,freqIni),t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(20,freqFim),t+dur);
+ w.curve=curvaDist(drive||16);w.oversample="2x";
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol||0.16),t+Math.min(0.02,dur*0.2));
+ g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ o.connect(w);w.connect(g);g.connect(destinoAudio(ctx,pan,undefined,eco));
+ o.start(t);o.stop(t+dur+0.03);
+ if(_vozAtual)_vozAtual.nos.push(g);
+}
+function ruidoVarredura(fIni,fFim,dur,vol,atraso,pan,tipoFiltro,eco){
+ var ctx=garantirAudio();if(!ctx||!audioRuidoBuf)return;
+ var t=ctx.currentTime+(atraso||0);
+ var src=ctx.createBufferSource();src.buffer=audioRuidoBuf;src.loop=true;
+ var f=ctx.createBiquadFilter();f.type=tipoFiltro||"bandpass";
+ f.frequency.setValueAtTime(Math.max(40,fIni||800),t);
+ f.frequency.exponentialRampToValueAtTime(Math.max(40,fFim||800),t+dur);
+ if(f.Q)f.Q.value=1.2;
+ var g=ctx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol||0.25),t+Math.min(0.02,dur*0.15));
+ g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+ src.connect(f);f.connect(g);g.connect(destinoAudio(ctx,pan,undefined,eco));
+ src.start(t,Math.random()*1.5);src.stop(t+dur+0.03);
+ if(_vozAtual)_vozAtual.nos.push(g);
+}
 function variar(v){return v*(0.9+Math.random()*0.2)}
 var SONS_LUTA=["soco","chute","bloqueio","esquiva","combo","impactoForte","queda",
  "explosaoKi","kamehamehaCarga","kamehamehaDisparo","kamehamehaExplosao",
  "teletransporte","choqueEnergia"];
 var SONS_ALIAS={impacto:"impactoForte",explosao:"explosaoKi",carga:"kamehamehaCarga",
- raio:"kamehamehaDisparo",teleporte:"teletransporte",clique:"toque",nivel:"levelup",
+ raio:"kamehamehaDisparo",teleporte:"teletransporte",nivel:"levelup",
  transforma:"transformacao",ki:"kiRajada",agarrar:"agarrar",cura:"cura",onda:"ondaChoque",
  relampago:"relampago",grito:"gritoGenerico"};
 function som(nome,pan){
@@ -2040,9 +2127,9 @@ function som(nome,pan){
   /* polifonia com roubo de voz: teto NUNCA estoura; o som novo corta o
      mais antigo de menor prioridade (impacto > super > resto > interface) */
   var tetoVozes=qA.nivel==="lite"?4:qA.nivel==="baixo"?6:8;
-  var prioVoz=/impactoForte|queda|agarrar/.test(nome)?4
-   :/kamehameha|explosaoKi|transformacao|choqueEnergia|rugido/.test(nome)?3
-   :/toque|moeda|kiRajada|esquiva/.test(nome)?1:2;
+  var prioVoz=/impactoForte|queda|agarrar|ko/.test(nome)?4
+   :/kamehameha|explosaoKi|transformacao|choqueEnergia|rugido|vidaBaixa/.test(nome)?3
+   :/toque|clique|moeda|kiRajada|esquiva/.test(nome)?1:2;
   if(audioVozes.length>=tetoVozes){
    var roubar=-1;
    for(var vi=0;vi<audioVozes.length;vi++)
@@ -2057,29 +2144,61 @@ function som(nome,pan){
   }
   var durVoz={kamehamehaCarga:1200,kamehamehaDisparo:2000,choqueEnergia:1900,
    explosaoKi:1700,kamehamehaExplosao:1900,rugido:1500,gritoGenerico:1600,
-   impactoForte:900,combo:600}[nome]||350;
+   impactoForte:900,combo:600,ko:1700,vidaBaixa:900,transformacao:2000,
+   vitoria:2600,derrota:3400,clique:120}[nome]||350;
   var voz={prio:prioVoz,nos:[]};audioVozes.push(voz);audioVozesAtivas=audioVozes.length;_vozAtual=voz;
   setTimeout(function(){var ix=audioVozes.indexOf(voz);
    if(ix>=0)audioVozes.splice(ix,1);audioVozesAtivas=audioVozes.length},durVoz);
   if(nome==="soco"){ruido(0.16,variar(0.5),400,0,pan);tom(variar(150),55,0.18,"sine",0.5,0,pan);
    ruido(0.05,0.2,2500,0,pan,"bandpass");
+   /* v24 SFX: estalo seco do impacto (curto, barato — vale em todo nivel) */
+   ruido(0.03,0.26,6000,0,pan,"highpass");
    if(rico){/* Edit 9: soco em camadas — sub-grave + estalo + sopro do braco */
     tom(62,34,0.24,"sine",0.42,0,pan,true);ruido(0.035,0.3,5200,0,pan,"highpass");
-    ruido(0.2,0.13,950,0,pan,"bandpass");tom(variar(310),180,0.09,"triangle",0.16,0,pan)}
-   if(ultra)ruido(0.3,0.08,260,0.05,pan,"lowpass",true)}
-  else if(nome==="chute"){ruido(0.22,variar(0.45),900,0,pan,"bandpass");
+    ruido(0.2,0.13,950,0,pan,"bandpass");tom(variar(310),180,0.09,"triangle",0.16,0,pan);
+    /* v24 SFX: soco com corpo — serra distorcida curta + grave extra */
+    tomDist(variar(190),60,0.13,"sawtooth",0.2,0,pan,false,18);
+    tom(48,28,0.3,"sine",0.34,0,pan,true)}
+   if(ultra){ruido(0.3,0.08,260,0.05,pan,"lowpass",true);
+    /* v24 SFX: cauda de ar + segundo estalo deslocado */
+    ruido(0.22,0.1,1800,0.02,pan,"bandpass",true);ruido(0.025,0.18,7000,0.012,pan,"highpass")}}
+  else if(nome==="chute"){
+   /* v24 SFX: assobio da perna cortando o ar antes do impacto */
+   ruidoVarredura(1500,320,0.17,0.2,0,pan,"bandpass");
+   ruido(0.22,variar(0.45),900,0,pan,"bandpass");
    tom(variar(110),45,0.25,"sine",0.55,0,pan);ruido(0.16,0.16,1200,0,pan,"highpass");
    if(rico){tom(55,30,0.32,"sine",0.46,0,pan,true);
-    ruido(0.05,0.26,4600,0.01,pan,"bandpass");ruido(0.34,0.1,700,0.04,pan,"bandpass",true)}}
+    ruido(0.05,0.26,4600,0.01,pan,"bandpass");ruido(0.34,0.1,700,0.04,pan,"bandpass",true);
+    /* v24 SFX: chute com peso — grave distorcido + estalo da sola */
+    tomDist(variar(140),38,0.2,"sawtooth",0.22,0.01,pan,false,22);
+    ruido(0.04,0.3,3800,0.01,pan,"bandpass")}
+   if(ultra)ruidoVarredura(900,180,0.4,0.12,0.05,pan,"lowpass",true)}
   else if(nome==="bloqueio"){tom(220,180,0.14,"square",0.22,0,pan);
-   ruido(0.09,0.28,3200,0,pan,"bandpass");tom(90,70,0.14,"sine",0.3,0,pan)}
-  else if(nome==="esquiva"){ruido(0.3,0.3,1400,0,pan,"bandpass");tom(500,1600,0.24,"sine",0.07,0,pan)}
+   ruido(0.09,0.28,3200,0,pan,"bandpass");tom(90,70,0.14,"sine",0.3,0,pan);
+   /* v24 SFX: clang metalico — parciais agudos curtos do choque de ki */
+   tom(1244,1180,0.09,"triangle",0.09,0,pan);tom(1870,1790,0.07,"sine",0.06,0,pan);
+   if(rico){tom(830,790,0.16,"triangle",0.1,0,pan,true);
+    ruido(0.06,0.2,5200,0,pan,"highpass");tomDist(220,180,0.14,"square",0.12,0,pan,false,12)}
+   if(ultra){tom(2488,2360,0.12,"sine",0.05,0,pan,true);ruido(0.2,0.08,4200,0.02,pan,"bandpass",true)}}
+  else if(nome==="esquiva"){
+   /* v24 SFX: whoosh de deslocamento — varredura subindo + ar nos agudos */
+   ruidoVarredura(500,3400,0.28,0.3,0,pan,"bandpass");
+   ruido(0.3,0.3,1400,0,pan,"bandpass");tom(500,1600,0.24,"sine",0.07,0,pan);
+   if(rico){ruidoVarredura(3400,700,0.22,0.14,0.1,-(pan||0),"bandpass",true);
+    tom(900,2400,0.2,"sine",0.05,0.02,pan)}
+   if(ultra)ruido(0.34,0.08,6000,0.04,pan,"highpass",true)}
   else if(nome==="combo"){for(var i=0;i<3;i++)setTimeout(function(p){return function(){som("soco",p)}}(pan),i*90)}
   else if(nome==="impactoForte"){ruido(0.55,0.55,300,0,pan,"lowpass",true);
    tom(90,30,0.65,"sine",0.55,0,pan,true);ruido(0.14,0.24,4000,0,pan,"bandpass");
+   /* v24 SFX: estalo inicial do golpe pesado */
+   ruido(0.05,0.32,5000,0,pan,"highpass");
    if(rico){tom(48,24,0.9,"sine",0.5,0,pan,true);
     ruido(0.8,0.16,180,0.08,pan,"lowpass",true); /* cauda grave longa */
-    ruido(0.06,0.3,6000,0,pan,"highpass");tom(720,240,0.22,"sawtooth",0.08,0,pan)}
+    ruido(0.06,0.3,6000,0,pan,"highpass");tom(720,240,0.22,"sawtooth",0.08,0,pan);
+    /* v24 SFX: pancada com distorcao + corpo grave extra */
+    tomDist(120,32,0.5,"sawtooth",0.26,0,pan,true,24);
+    tom(36,20,1.1,"sine",0.4,0,pan,true)}
+   if(ultra)ruidoVarredura(300,90,0.9,0.14,0.1,pan,"lowpass",true);
    prioridadeImpacto()}
   else if(nome==="queda"){ruido(0.45,0.55,250,0,pan,"lowpass",true);
    tom(70,35,0.5,"sine",0.55,0,pan);ruido(0.4,0.14,600,0.06,pan,"bandpass")}
@@ -2087,24 +2206,43 @@ function som(nome,pan){
    var extra=nome==="kamehamehaExplosao"?0.2:0;
    ruido(0.8+extra,0.55,800,0,pan,"lowpass",true);tom(60,28,0.85+extra,"sine",0.55,0,pan,true);
    tom(1200,300,0.7,"sawtooth",0.13,0,pan);ruido(0.9,0.17,1500,0.1,pan,"bandpass");
+   /* v24 SFX: onda de choque da explosao descendo */
+   ruidoVarredura(1400,220,0.7+extra,0.22,0,pan,"lowpass",true);
    if(rico){/* Edit 9: explosao em camadas — sub, estilhacos, cauda de poeira */
     tom(42,20,1.7+extra,"sine",0.52,0,pan,true);
     for(var est=0;est<(ultra?7:4);est++)
      ruido(0.07,0.14,3200+est*500,0.12+est*0.11,pan,"bandpass",true);
-    ruido(1.6,0.12,240,0.25,pan,"lowpass",true);tom(2400,500,0.9,"sine",0.06,0,pan,true)}
+    ruido(1.6,0.12,240,0.25,pan,"lowpass",true);tom(2400,500,0.9,"sine",0.06,0,pan,true);
+    /* v24 SFX: estrondo distorcido do nucleo da explosao */
+    tomDist(90,26,0.9+extra,"sawtooth",0.22,0,pan,true,26)}
    prioridadeImpacto()}
   else if(nome==="kamehamehaCarga"){tom(80,220,1.2,"sawtooth",0.26);tom(880,1760,1.2,"sine",0.08);tom(110,110,0.5,"triangle",0.14);tom(164.81,164.81,0.4,"triangle",0.14,0.4);tom(220,220,0.3,"triangle",0.14,0.8);
    for(var p=0;p<8;p++)ruido(0.05,0.1,2000,p*0.16,pan,"bandpass");
+   /* v24 SFX: energia subindo — crepitacao com varredura de 800 a 3600 Hz */
+   ruidoVarredura(800,3600,1.15,0.12,0.05,pan,"bandpass");
    if(rico){/* carga em camadas: harmonicos subindo + crepitacao de ki */
     tom(160,440,1.2,"triangle",0.16,0,pan,true);tom(40,110,1.2,"sine",0.3,0,pan,true);
     tom(1320,2640,1.2,"sine",0.05,0,pan);
     for(var p2=0;p2<(ultra?16:10);p2++)
-     ruido(0.04,0.09,3600,p2*0.085,pan,"bandpass")}}
+     ruido(0.04,0.09,3600,p2*0.085,pan,"bandpass");
+    /* v24 SFX: par de serras desafinadas (coro de ki) + sub pulsante */
+    tomDist(82,224,1.2,"sawtooth",0.1,0,pan,true,14);
+    tomDist(78,216,1.2,"sawtooth",0.1,0,pan,true,14);
+    tom(36,96,1.2,"sine",0.22,0,pan,true)}
+   if(ultra){tom(2640,5280,1.2,"sine",0.035,0,pan,true);
+    ruidoVarredura(3600,5200,0.9,0.06,0.25,pan,"highpass",true)}}
   else if(nome==="kamehamehaDisparo"){ruido(2.0,0.42,1400,0,pan,"bandpass",true);
    tom(110,55,2.0,"sawtooth",0.28,0,pan);tom(2400,1800,1.6,"sine",0.09,0,pan);
+   /* v24 SFX: feixe com textura — varredura grave do raio descendo */
+   ruidoVarredura(2600,500,1.8,0.2,0,pan,"bandpass",true);
    if(rico){/* disparo em camadas: nucleo grave, textura, assobio, cauda */
     tom(55,27,2.0,"sine",0.4,0,pan,true);ruido(1.9,0.18,520,0,pan,"lowpass",true);
-    tom(3600,2900,0.9,"sine",0.05,0,pan);ruido(0.5,0.16,6800,0,pan,"highpass")}}
+    tom(3600,2900,0.9,"sine",0.05,0,pan);ruido(0.5,0.16,6800,0,pan,"highpass");
+    /* v24 SFX: nucleo distorcido do feixe + sub que sustenta o disparo */
+    tomDist(110,55,2.0,"sawtooth",0.16,0,pan,true,20);
+    tom(40,24,2.0,"sine",0.3,0,pan,true)}
+   if(ultra){for(var kd=0;kd<6;kd++)ruido(0.05,0.12,4800+kd*400,kd*0.3,pan,"bandpass",true);
+    ruidoVarredura(520,240,1.6,0.1,0.2,pan,"lowpass",true)}}
   else if(nome==="teletransporte"){tom(600,2400,0.2,"sine",0.26,0,pan);
    ruido(0.18,0.16,2000,0,pan,"highpass");tom(2400,500,0.24,"sine",0.26,0.26,-(pan||0));
    ruido(0.14,0.34,500,0.26,-(pan||0))}
@@ -2125,6 +2263,23 @@ function som(nome,pan){
    gritoSintetizado(1.3,150,pan)}
   else if(nome==="gritoGenerico"){gritoSintetizado(1.6,320,pan)}
 
+  else if(nome==="clique"){tom(880,660,0.07,"triangle",0.2,0,pan);
+   ruido(0.03,0.25,4200,0,pan,"highpass");tom(1320,1320,0.04,"sine",0.1,0.02,pan)}
+  else if(nome==="ko"){tom(110,55,1.2,"sine",0.5,0,pan,true);
+   tom(220,110,0.9,"sawtooth",0.14,0,pan);ruido(0.9,0.5,300,0,pan,"lowpass",true);
+   ruido(0.5,0.12,5200,0.05,pan,"highpass");tom(65,32,1.6,"sine",0.5,0.1,pan,true);
+   if(rico){tom(440,110,1.4,"triangle",0.1,0,pan);
+    ruido(1.1,0.08,900,0.15,pan,"bandpass");tom(880,220,1.0,"sine",0.07,0.2,pan)}}
+  else if(nome==="vidaBaixa"){tom(55,40,0.18,"sine",0.4,0,pan,true);
+   tom(55,40,0.18,"sine",0.4,0.28,pan,true);
+   [880,660,880].forEach(function(f,i){tom(f,f,0.12,"square",0.09,i*0.22,pan)});
+   if(rico)tom(1760,1760,0.1,"sine",0.05,0.66,pan)}
+  else if(nome==="transformacao"){tom(110,880,1.1,"sawtooth",0.2,0,pan);
+   tom(220,1760,1.1,"sine",0.08,0,pan);ruido(1.0,0.14,3600,0,pan,"bandpass");
+   [523,659,784,1046,1318].forEach(function(f,i){tom(f,f,0.4,"triangle",0.16,0.7+i*0.14,pan)});
+   tom(55,30,0.8,"sine",0.5,1.15,pan,true);ruido(0.7,0.3,800,1.15,pan,"lowpass",true);
+   if(rico){tom(55,220,1.1,"sine",0.3,0,pan,true);
+    [1568,2093,2637].forEach(function(f,i){tom(f,f,0.5,"sine",0.07,1.2+i*0.18,pan)})}}
   else if(nome==="toque")tom(660,660,0.06,"sine",0.18);
   else if(nome==="carta"){tom(440,880,0.12,"triangle",0.24);ruido(0.05,0.12,3000,0,0,"bandpass")}
   else if(nome==="moeda"){tom(1320,1320,0.06,"sine",0.2);tom(1760,1760,0.1,"sine",0.2,0.07)}
@@ -2141,10 +2296,17 @@ function som(nome,pan){
    n.forEach(function(f,i){tom(f,f,0.5,"square",0.11,i*0.16);tom(f/2,f/2,0.5,"triangle",0.14,i*0.16)});
    tom(1174.7,1174.7,2.2,"triangle",0.2,0.68);tom(587.3,587.3,2.2,"sine",0.16,0.68);
    tom(880,880,2.0,"sine",0.1,0.72);ruido(0.6,0.09,2500,0.68,0,"bandpass");
-   if(rico)[1568,1760,2349].forEach(function(f,i){tom(f,f,0.5,"sine",0.07,0.9+i*0.22)})}
+   if(rico)[1568,1760,2349].forEach(function(f,i){tom(f,f,0.5,"sine",0.07,0.9+i*0.22)});
+   /* aplauso sintetizado: estouros curtos de ruido filtrado */
+   for(var ap=0;ap<9;ap++)ruido(0.05,0.1,3800+ap*180,0.7+ap*0.13,0,"bandpass");
+   tom(2349.3,2349.3,0.9,"sine",0.08,1.9)}
   else if(nome==="derrota"){var n2=[87.31,77.78,69.3,65.41];
    n2.forEach(function(f,i){tom(f,f*0.98,0.85,"triangle",0.3,i*0.62);tom(f*2,f*1.96,0.7,"sine",0.1,i*0.62)});
-   tom(43.65,43.65,1.6,"sine",0.24,1.9)}
+   tom(43.65,43.65,1.6,"sine",0.24,1.9);
+   /* batida de coracao lenta: dois graves por compasso, some junto */
+   [0,0.9,1.8,2.7].forEach(function(d){tom(58,42,0.2,"sine",0.32,d,0,true);
+    tom(58,42,0.16,"sine",0.22,d+0.22,0,true)});
+   tom(65.41,49,1.4,"sine",0.12,2.6)}
   else if(nome==="critico"){tom(1568,2093,0.32,"sine",0.16,0,pan,true);
    ruido(0.14,0.2,6000,0,pan,"highpass");tom(784,1568,0.4,"triangle",0.12,0.05,pan)}
   else if(nome==="falaInimigo"){tom(150,105,0.16,"sawtooth",0.045,0,pan);
@@ -2304,6 +2466,7 @@ var TRILHAS={
  desejo:{nome:"O Desejo Realizado",bpm:82,raiz:311.13,escala:[0,3,5,7,10],onda:"sine",tipo:"oneshot",tom:"Ebm",compasso:"4/4"},
  punho:{nome:"Punho de Pedra",bpm:120,bpmFim:132,raiz:277.18,escala:[0,3,5,7,10],onda:"sawtooth",tipo:"loop",tom:"C#m",compasso:"4/4"},
  caminho:{nome:"Caminho do Guerreiro",bpm:110,bpmFim:126,raiz:311.13,escala:[0,2,4,7,9],onda:"triangle",tipo:"loop",tom:"Eb",compasso:"4/4"},
+ chefe:{nome:"O Chefe Desperta",bpm:148,raiz:220,escala:[0,3,5,7,10],onda:"sawtooth",tipo:"loop",tom:"Am",compasso:"4/4"},
  vazio:{nome:"Vazio dos Deuses",bpm:76,raiz:220,escala:[0,3,5,7,10],onda:"sine",tipo:"loop",tom:"Am",compasso:"4/4"}};
 var SAGA_TRILHA={S1:1,S2:2,S3:3,S4:4,S5:5,S6:6,S7:5,S8:7,H1:2,H2:3,H3:1,H4:6};
 var CHEFE_TRILHA={cell:3,buu:4,freeza:2,broly:1,jiren:5,zamasu:6,hit:5,
@@ -2312,14 +2475,17 @@ var musicaAtual=null,musicaTimer=null,musicaPasso=0,musicaProximoT=0,musicaBpmEx
 var MELODIAS={
  1:{passos:64,porBarra:8,intro:32,melEntra:2,batEntra:0,refrao:4,onda:"sawtooth",chefe:{coro:1,tambor:1},
   mel:[[0,0,2],[2,3,2],[4,7,2],[6,12,2],[8,10,2],[10,7,2],[12,3,2],[14,0,2],[16,2,2],[18,3,2],[20,5,2],[22,7,2],[24,8,2],[26,7,2],[28,5,2],[30,3,2],[32,12,2],[34,10,2],[36,8,2],[38,7,2],[40,5,2],[42,7,2],[44,8,2],[46,10,2],[48,12,2],[50,7,2],[52,3,2],[54,0,2],[56,7,6],[62,12,2]],
+  melB:[[0,12,2],[2,10,2],[4,7,2],[6,5,2],[8,3,2],[10,5,2],[12,7,2],[14,10,2],[16,12,2],[18,10,2],[20,7,2],[22,5,2],[24,3,2],[26,5,2],[28,7,2],[30,10,2],[32,12,2],[34,10,2],[36,7,2],[38,5,2],[40,3,2],[42,7,2],[44,10,2],[46,12,2],[48,10,2],[50,7,2],[52,5,2],[54,3,2],[56,0,6],[62,12,2]],
   baixo:[[0,-24,2],[2,-24,2],[4,-17,2],[6,-24,2],[8,-24,2],[10,-24,2],[12,-17,2],[14,-24,2],[16,-22,2],[18,-22,2],[20,-14,2],[22,-22,2],[24,-22,2],[26,-22,2],[28,-14,2],[30,-22,2],[32,-24,8],[40,-24,8],[48,-24,8],[56,-24,8]],
   bat:{bumbo:[0,2,4,6],caixa:[2,6],chimbal:"todos"},extra:[[0,0,"taiko"],[1,0,"taiko"]]},
  2:{passos:64,porBarra:8,intro:32,melEntra:0,batEntra:4,refrao:4,onda:"triangle",chefe:{coro:1,bateria:1},
   mel:[[0,7,4],[4,5,2],[6,3,2],[8,2,4],[12,0,2],[14,-1,2],[16,0,2],[18,3,2],[20,7,2],[22,5,2],[24,3,2],[26,2,2],[28,0,4],[32,7,2],[34,8,2],[36,7,2],[38,5,2],[40,4,2],[42,5,2],[44,7,4],[48,8,2],[50,7,2],[52,5,2],[54,3,2],[56,0,8]],
+  melB:[[0,12,4],[4,10,2],[6,8,2],[8,7,4],[12,5,2],[14,3,2],[16,2,2],[18,3,2],[20,5,2],[22,7,2],[24,8,2],[26,7,2],[28,5,4],[32,12,2],[34,10,2],[36,8,2],[38,7,2],[40,5,2],[42,7,2],[44,8,4],[48,10,2],[50,8,2],[52,7,2],[54,5,2],[56,3,8]],
   baixo:[[0,-24,16],[16,-29,16],[32,-19,16],[48,-24,16]],
   bat:{bumbo:[0,4],caixa:[],chimbal:"todos"},extra:[[0,0,"sino"],[2,0,"sino"],[4,0,"sino"],[6,0,"sino"]]},
  3:{passos:128,porBarra:16,intro:64,melEntra:2,batEntra:2,refrao:4,div:2,onda:"sawtooth",chefe:{baixo2:1,oitava:1},
   mel:[[0,0,1],[1,3,1],[2,7,1],[3,12,1],[4,0,1],[5,3,1],[6,7,1],[7,12,1],[8,0,1],[9,3,1],[10,7,1],[11,12,1],[12,0,1],[13,3,1],[14,7,1],[15,12,1],[16,10,1],[17,8,1],[18,7,1],[19,3,1],[20,10,1],[21,8,1],[22,7,1],[23,3,1],[24,10,1],[25,8,1],[26,7,1],[27,3,1],[28,10,1],[29,8,1],[30,7,1],[31,3,1],[32,5,1],[33,8,1],[34,12,1],[35,15,1],[36,5,1],[37,8,1],[38,12,1],[39,15,1],[40,5,1],[41,8,1],[42,12,1],[43,15,1],[44,5,1],[45,8,1],[46,12,1],[47,15,1],[48,14,1],[49,12,1],[50,10,1],[51,8,1],[52,14,1],[53,12,1],[54,10,1],[55,8,1],[56,14,1],[57,12,1],[58,10,1],[59,8,1],[60,14,1],[61,12,1],[62,10,1],[63,8,1],[64,7,1],[65,10,1],[66,14,1],[67,19,1],[68,7,1],[69,10,1],[70,14,1],[71,19,1],[72,7,1],[73,10,1],[74,14,1],[75,19,1],[76,7,1],[77,10,1],[78,14,1],[79,19,1],[80,17,1],[81,15,1],[82,14,1],[83,12,1],[84,17,1],[85,15,1],[86,14,1],[87,12,1],[88,17,1],[89,15,1],[90,14,1],[91,12,1],[92,17,1],[93,15,1],[94,14,1],[95,12,1],[96,10,1],[97,8,1],[98,7,1],[99,5,1],[100,10,1],[101,8,1],[102,7,1],[103,5,1],[104,10,1],[105,8,1],[106,7,1],[107,5,1],[108,10,1],[109,8,1],[110,7,1],[111,5,1],[112,3,1],[113,5,1],[114,7,1],[115,0,1],[116,3,1],[117,5,1],[118,7,1],[119,0,1],[120,3,1],[121,5,1],[122,7,1],[123,0,1],[124,3,1],[125,5,1],[126,7,1],[127,0,1]],
+  melB:[[0,12,1],[1,9,1],[2,5,1],[3,0,1],[4,12,1],[5,9,1],[6,5,1],[7,0,1],[8,12,1],[9,9,1],[10,5,1],[11,0,1],[12,12,1],[13,9,1],[14,5,1],[15,0,1],[16,2,1],[17,4,1],[18,5,1],[19,9,1],[20,2,1],[21,4,1],[22,5,1],[23,9,1],[24,2,1],[25,4,1],[26,5,1],[27,9,1],[28,2,1],[29,4,1],[30,5,1],[31,9,1],[32,7,1],[33,4,1],[34,0,1],[35,9,1],[36,7,1],[37,4,1],[38,0,1],[39,9,1],[40,7,1],[41,4,1],[42,0,1],[43,9,1],[44,7,1],[45,4,1],[46,0,1],[47,9,1],[48,10,1],[49,0,1],[50,2,1],[51,4,1],[52,10,1],[53,0,1],[54,2,1],[55,4,1],[56,10,1],[57,0,1],[58,2,1],[59,4,1],[60,10,1],[61,0,1],[62,2,1],[63,4,1],[64,5,1],[65,2,1],[66,10,1],[67,5,1],[68,5,1],[69,2,1],[70,10,1],[71,5,1],[72,5,1],[73,2,1],[74,10,1],[75,5,1],[76,5,1],[77,2,1],[78,10,1],[79,5,1],[80,7,1],[81,9,1],[82,10,1],[83,0,1],[84,7,1],[85,9,1],[86,10,1],[87,0,1],[88,7,1],[89,9,1],[90,10,1],[91,0,1],[92,7,1],[93,9,1],[94,10,1],[95,0,1],[96,2,1],[97,4,1],[98,5,1],[99,7,1],[100,2,1],[101,4,1],[102,5,1],[103,7,1],[104,2,1],[105,4,1],[106,5,1],[107,7,1],[108,2,1],[109,4,1],[110,5,1],[111,7,1],[112,9,1],[113,7,1],[114,5,1],[115,12,1],[116,9,1],[117,7,1],[118,5,1],[119,12,1],[120,9,1],[121,7,1],[122,5,1],[123,12,1],[124,9,1],[125,7,1],[126,5,1],[127,12,1]],
   baixo:[[0,-24,1],[1,-24,1],[2,-21,1],[3,-19,1],[4,-24,1],[5,-24,1],[6,-21,1],[7,-19,1],[8,-24,1],[9,-24,1],[10,-21,1],[11,-19,1],[12,-24,1],[13,-24,1],[14,-21,1],[15,-19,1],[16,-24,1],[17,-24,1],[18,-21,1],[19,-19,1],[20,-24,1],[21,-24,1],[22,-21,1],[23,-19,1],[24,-24,1],[25,-24,1],[26,-21,1],[27,-19,1],[28,-24,1],[29,-24,1],[30,-21,1],[31,-19,1],[32,-22,4],[36,-20,4],[40,-24,4],[44,-22,4],[48,-20,4],[52,-24,4],[56,-22,4],[60,-24,4],[64,-24,16],[80,-24,16],[96,-24,4],[100,-22,4],[104,-21,4],[108,-24,4],[112,-24,4],[116,-22,4],[120,-21,4],[124,-24,4]],
   bat:{bumbo:[0,4,8,12],caixa:[4,12],chimbal:"todos"},extra:[[0,0,"apito"]]},
  4:{passos:64,porBarra:8,intro:32,melEntra:0,batEntra:4,refrao:4,onda:"square",chefe:{sombrio:1,rugido:1},
@@ -2336,6 +2502,7 @@ var MELODIAS={
   bat:{bumbo:[0,4],caixa:[6],chimbal:[]},extra:[[0,0,"sinoInv"]]},
  7:{passos:64,porBarra:8,intro:32,melEntra:0,batEntra:4,refrao:4,onda:"triangle",chefe:{pesada:1},
   mel:[[0,12,2],[2,16,2],[4,19,2],[6,16,2],[8,14,2],[10,16,2],[12,17,2],[14,16,2],[16,19,2],[18,21,2],[20,19,2],[22,17,2],[24,16,2],[26,14,2],[28,12,4],[32,9,2],[34,12,2],[36,16,2],[38,19,2],[40,21,2],[42,19,2],[44,17,2],[46,16,2],[48,14,4],[52,12,4],[56,11,6],[62,12,2]],
+  melB:[[0,12,2],[2,16,2],[4,19,2],[6,21,2],[8,19,2],[10,16,2],[12,14,2],[14,12,2],[16,9,2],[18,12,2],[20,14,2],[22,16,2],[24,19,2],[26,21,2],[28,24,4],[32,21,2],[34,19,2],[36,16,2],[38,14,2],[40,12,2],[42,14,2],[44,16,2],[46,19,2],[48,21,4],[52,19,4],[56,16,6],[62,12,2]],
   baixo:[[0,-12,2],[2,-17,2],[4,-12,2],[6,-17,2],[8,-12,2],[10,-17,2],[12,-12,2],[14,-17,2],[16,-19,2],[18,-17,2],[20,-19,2],[22,-17,2],[24,-17,2],[26,-12,2],[28,-12,4],[32,-14,2],[34,-10,2],[36,-14,2],[38,-10,2],[40,-14,2],[42,-10,2],[44,-14,2],[46,-10,2],[48,-17,4],[52,-12,4],[56,-12,8]],
   bat:{bumbo:[0,2,4,6],caixa:[],chimbal:"todos"},extra:[]},
  s7:{passos:64,porBarra:8,intro:32,melEntra:4,batEntra:4,refrao:4,onda:"sawtooth",chefe:{coro:1,oitava:1},
@@ -2348,6 +2515,7 @@ var MELODIAS={
   bat:{bumbo:"todos",caixa:[2,6],chimbal:"todos"},extra:[[0,0,"sino"],[1,0,"sino"],[2,0,"sino"],[3,0,"sino"],[4,0,"sino"],[5,0,"sino"],[6,0,"sino"],[7,0,"sino"],[8,0,"sino"],[9,0,"sino"],[10,0,"sino"],[11,0,"sino"],[12,0,"sino"],[13,0,"sino"],[14,0,"sino"],[15,0,"sino"]]},
  menu:{passos:96,porBarra:6,intro:24,melEntra:0,batEntra:4,refrao:8,onda:"triangle",
   mel:[[0,-5,2],[2,-3,1],[3,-1,2],[5,-3,1],[6,0,3],[9,-1,1],[10,-3,2],[12,-1,2],[14,0,1],[15,2,2],[17,0,1],[18,-1,4],[22,-3,2],[24,-5,2],[26,-3,1],[27,-1,2],[29,0,1],[30,2,2],[32,0,1],[33,-1,2],[35,-3,1],[36,-5,3],[39,-3,1],[40,-1,2],[42,0,6],[48,4,2],[50,2,1],[51,0,2],[53,2,1],[54,4,3],[57,5,1],[58,4,2],[60,2,2],[62,4,1],[63,5,2],[65,4,1],[66,2,4],[70,0,2],[72,-5,2],[74,-3,1],[75,-1,2],[77,-3,1],[78,0,2],[80,-1,1],[81,-3,2],[83,-5,1],[84,-3,2],[86,-1,1],[87,0,2],[89,-1,1],[90,0,3],[93,-1,1],[94,-3,2]],
+  melB:[[0,0,2],[2,2,1],[3,4,2],[5,2,1],[6,5,3],[9,4,1],[10,2,2],[12,4,2],[14,5,1],[15,7,2],[17,5,1],[18,4,4],[22,2,2],[24,0,2],[26,2,1],[27,4,2],[29,5,1],[30,7,2],[32,5,1],[33,4,2],[35,2,1],[36,0,3],[39,2,1],[40,4,2],[42,5,6],[48,7,2],[50,9,1],[51,7,2],[53,5,1],[54,4,3],[57,2,1],[58,4,2],[60,5,2],[62,7,1],[63,9,2],[65,7,1],[66,5,4],[70,4,2],[72,0,2],[74,2,1],[75,4,2],[77,2,1],[78,5,2],[80,4,1],[81,2,2],[83,0,1],[84,2,2],[86,4,1],[87,5,2],[89,4,1],[90,2,3],[93,0,1],[94,-1,2]],
   baixo:[[0,-24,3],[3,-12,3],[6,-24,3],[9,-10,3],[12,-9,3],[15,-24,3],[18,-17,3],[21,-7,3],[24,-24,3],[27,-12,3],[30,-14,3],[33,-10,3],[36,-9,3],[39,-14,3],[42,-24,6],[48,-14,3],[51,-10,3],[54,-9,3],[57,-24,3],[60,-17,3],[63,-11,3],[66,-24,3],[69,-12,3],[72,-24,3],[75,-10,3],[78,-14,3],[81,-24,3],[84,-17,3],[87,-7,3],[90,-24,3],[93,-17,3]],
   pad:[[-12,-8,-5,6],[-12,-8,-5,6],[-19,-15,-12,6],[-17,-13,-10,6],[-12,-8,-5,6],[-15,-12,-8,6],[-19,-15,-12,6],[-12,-8,-5,6],[-15,-12,-8,6],[-19,-15,-12,6],[-17,-13,-10,6],[-12,-8,-5,6],[-12,-8,-5,6],[-15,-12,-8,6],[-17,-13,-10,6],[-12,-8,-5,6]],
   bat:{bumbo:[],caixa:[],chimbal:[0,3]},extra:[[3,3,"escova"],[7,3,"escova"],[11,3,"escova"],[15,3,"escova"],[0,0,"surdo"]]},
@@ -2358,6 +2526,7 @@ var MELODIAS={
   bat:{bumbo:[],caixa:[],chimbal:[1,4]},extra:[[0,0,"chime"],[1,0,"chime"],[2,0,"chime"],[3,0,"chime"],[11,0,"chime"]]},
  torneio:{passos:128,porBarra:8,intro:32,melEntra:0,batEntra:4,refrao:8,onda:"square",
   mel:[[0,4,1],[1,7,1],[2,12,2],[4,11,1],[5,9,1],[8,7,3],[11,5,1],[12,4,2],[14,2,2],[16,0,1],[17,4,1],[18,7,1],[19,9,1],[20,11,2],[22,12,2],[24,11,2],[26,9,1],[27,7,1],[28,5,2],[30,4,2],[32,2,2],[34,4,2],[36,5,2],[38,7,2],[40,9,4],[44,7,1],[45,5,1],[46,4,2],[48,5,1],[49,7,1],[50,9,1],[51,11,1],[52,12,2],[54,14,2],[56,12,6],[62,7,2],[64,12,1],[65,11,1],[66,9,1],[67,7,1],[68,5,2],[70,4,2],[72,2,2],[74,5,2],[76,7,2],[78,9,2],[80,11,4],[84,9,1],[85,7,1],[86,5,2],[88,4,6],[94,2,2],[96,0,1],[97,2,1],[98,4,1],[99,5,1],[100,7,2],[102,9,2],[104,11,2],[106,12,2],[108,14,1],[109,12,1],[110,11,2],[112,9,2],[114,7,2],[116,5,2],[118,4,2],[120,12,2],[122,7,2],[124,4,2],[126,0,2]],
+  melB:[[0,12,1],[1,11,1],[2,9,2],[4,7,1],[5,5,1],[8,4,3],[11,2,1],[12,0,2],[14,2,2],[16,4,1],[17,5,1],[18,7,1],[19,9,1],[20,11,2],[22,12,2],[24,11,2],[26,9,1],[27,7,1],[28,5,2],[30,4,2],[32,7,2],[34,9,2],[36,11,2],[38,12,2],[40,14,4],[44,12,1],[45,11,1],[46,9,2],[48,7,1],[49,5,1],[50,4,1],[51,2,1],[52,0,2],[54,2,2],[56,4,6],[62,2,2],[64,12,1],[65,11,1],[66,9,1],[67,7,1],[68,5,2],[70,4,2],[72,7,2],[74,9,2],[76,11,2],[78,12,2],[80,14,4],[84,12,1],[85,11,1],[86,9,2],[88,7,6],[94,5,2],[96,7,1],[97,9,1],[98,11,1],[99,12,1],[100,14,2],[102,12,2],[104,11,2],[106,9,2],[108,7,1],[109,5,1],[110,4,2],[112,2,2],[114,0,2],[116,-2,2],[118,0,2],[120,4,2],[122,7,2],[124,9,2],[126,12,2]],
   baixo:[[0,-12,2],[3,-17,1],[4,0,2],[6,2,2],[8,-19,2],[11,-14,1],[12,-7,2],[14,-5,2],[16,-12,2],[19,-17,1],[20,0,2],[22,2,2],[24,-17,2],[27,-12,1],[28,-5,2],[30,-2,2],[32,-12,2],[35,-17,1],[36,0,2],[38,2,2],[40,-14,2],[43,-10,1],[44,-2,2],[46,0,2],[48,-19,2],[51,-14,1],[52,-7,2],[54,-5,2],[56,-17,2],[59,-12,1],[60,-5,2],[62,-2,2],[64,-12,2],[67,-17,1],[68,0,2],[70,2,2],[72,-19,2],[75,-14,1],[76,-7,2],[78,-5,2],[80,-10,2],[83,-14,1],[84,2,2],[86,5,2],[88,-17,2],[91,-12,1],[92,-5,2],[94,-2,2],[96,-12,2],[99,-17,1],[100,0,2],[102,2,2],[104,-19,2],[107,-14,1],[108,-7,2],[110,-5,2],[112,-17,2],[115,-12,1],[116,-5,2],[118,-2,2],[120,-12,2],[123,-17,1],[124,0,2],[126,2,2]],
   bat:{bumbo:[0,4],caixa:[2,6],chimbal:"todos",stabs:[0,5]},extra:[]},
  rush:{passos:128,porBarra:8,intro:32,melEntra:4,batEntra:0,refrao:8,onda:"sawtooth",
@@ -2368,6 +2537,11 @@ var MELODIAS={
   mel:[[0,0,3],[3,-5,3],[6,-4,3],[9,-6,3],[12,-5,2],[14,-2,1],[15,0,3],[18,3,3],[21,2,2],[23,0,1],[24,0,3],[27,-5,3],[30,-4,3],[33,-6,2],[35,-5,1],[36,-4,2],[38,-2,1],[39,0,2],[41,2,1],[42,3,2],[44,2,1],[45,0,3],[48,12,2],[50,10,1],[51,8,2],[53,7,1],[54,6,2],[56,7,1],[57,8,3],[60,10,2],[62,12,1],[63,14,2],[65,12,1],[66,10,2],[68,8,1],[69,7,2],[71,6,1],[72,7,2],[74,6,1],[75,5,2],[77,3,1],[78,2,2],[80,0,1],[81,-2,2],[83,-4,1],[84,-5,2],[86,-6,1],[87,-7,2],[89,-9,1],[90,-10,3],[93,-12,3]],
   baixo:[[0,-24,3],[3,-29,3],[6,-28,3],[9,-30,3],[12,-29,3],[15,-24,3],[18,-21,3],[21,-24,3],[23,-26,1],[24,-24,3],[27,-29,3],[30,-28,3],[33,-30,3],[35,-29,1],[36,-28,3],[39,-24,3],[42,-24,6],[48,-24,3],[51,-28,3],[54,-30,3],[57,-28,3],[60,-26,3],[63,-24,3],[66,-26,3],[69,-30,3],[72,-29,3],[75,-31,3],[78,-22,3],[81,-24,3],[84,-29,3],[87,-31,3],[90,-22,3],[93,-24,3]],
   bat:{bumbo:[0,3],caixa:[],chimbal:[],caixaBar:{1:[3],3:[3],5:[3],7:[3],9:[3],11:[3],13:[3],15:[3]},bumboBar:{2:[0,2,3,4],6:[0,2,3,4],10:[0,2,3,4],14:[0,2,3,4],3:[0,3,5],7:[0,3,5],11:[0,3,5],15:[0,3,5]}},extra:[[0,0,"gongo"],[0,0,"sino"],[8,0,"gongo"],[8,0,"sino"]]},
+ chefe:{passos:64,porBarra:8,intro:16,melEntra:0,batEntra:0,refrao:4,onda:"sawtooth",chefe:{coro:1,pesada:1,rugido:1},
+  mel:[[0,0,2],[2,3,2],[4,7,2],[6,10,2],[8,12,2],[10,10,2],[12,7,2],[14,3,2],[16,0,2],[18,3,2],[20,5,2],[22,7,2],[24,10,4],[28,7,2],[30,5,2],[32,12,2],[34,15,2],[36,19,2],[38,15,2],[40,12,2],[42,10,2],[44,7,2],[46,5,2],[48,3,4],[52,7,2],[54,10,2],[56,12,6],[62,0,2]],
+  melB:[[0,12,2],[2,10,2],[4,7,2],[6,5,2],[8,3,2],[10,5,2],[12,7,2],[14,10,2],[16,12,2],[18,15,2],[20,19,2],[22,15,2],[24,12,4],[28,10,2],[30,7,2],[32,5,2],[34,7,2],[36,10,2],[38,12,2],[40,15,2],[42,19,2],[44,22,2],[46,19,2],[48,15,4],[52,12,2],[54,10,2],[56,7,6],[62,7,2]],
+  baixo:[[0,-24,4],[4,-24,4],[8,-19,4],[12,-24,4],[16,-17,4],[20,-19,4],[24,-24,4],[28,-17,4],[32,-24,4],[36,-19,4],[40,-17,4],[44,-19,4],[48,-24,4],[52,-17,4],[56,-24,8]],
+  bat:{bumbo:[0,2,4,6],caixa:[2,6],chimbal:"todos"},extra:[[0,0,"timpano"],[4,0,"gongo"]]},
  peleia:{passos:96,porBarra:6,intro:24,melEntra:2,batEntra:0,refrao:8,onda:"sawtooth",
   mel:[[0,0,2],[2,3,1],[3,6,2],[5,10,1],[6,12,3],[9,10,1],[10,6,2],[12,5,2],[14,6,1],[15,10,2],[17,12,1],[18,10,3],[21,6,2],[23,5,1],[24,3,2],[26,5,1],[27,6,2],[29,3,1],[30,0,3],[33,3,1],[34,5,2],[36,6,2],[38,5,1],[39,3,2],[41,0,1],[42,-2,3],[45,0,2],[47,3,1],[48,0,1],[49,3,1],[50,5,1],[51,6,1],[52,10,1],[53,12,1],[54,10,2],[56,6,2],[58,5,2],[60,6,1],[61,10,1],[62,12,2],[64,10,1],[65,6,1],[66,12,4],[70,10,2],[72,15,2],[74,12,1],[75,10,2],[77,6,1],[78,5,2],[80,6,2],[82,10,2],[84,12,3],[87,10,1],[88,6,1],[89,5,1],[90,6,2],[92,5,1],[93,3,2],[95,0,1]],
   baixo:[[0,-12,3],[3,-18,3],[6,-12,3],[9,-10,3],[12,-12,3],[15,-19,3],[18,-10,3],[21,-18,3],[24,-14,3],[27,-9,3],[30,-14,3],[33,-12,3],[36,-19,3],[39,-12,3],[42,-19,3],[45,-12,3],[48,-12,3],[51,-18,3],[54,-12,3],[57,-10,3],[60,-12,3],[63,-18,3],[66,-12,6],[72,-10,3],[75,-7,3],[78,-10,3],[81,-11,3],[84,-18,3],[87,-11,3],[90,-12,3],[93,-18,2],[95,-12,1]],
@@ -2414,9 +2588,10 @@ function trocarBusMusica(){
  var velho=busMusicaAtivo();musicaBusAtivo=1-musicaBusAtivo;var novo=busMusicaAtivo();
  if(!velho||!novo||!audioCtx)return;
  var t=audioCtx.currentTime;
- velho.gain.cancelScheduledValues(t);velho.gain.setTargetAtTime(0.0001,t,0.25);
+ /* v24-musica: crossfade mais longo (0.6s sai / 0.5s entra) */
+ velho.gain.cancelScheduledValues(t);velho.gain.setTargetAtTime(0.0001,t,0.6);
  novo.gain.cancelScheduledValues(t);novo.gain.setValueAtTime(0.0001,t);
- novo.gain.setTargetAtTime(0.35,t,0.25);
+ novo.gain.setTargetAtTime(0.35,t,0.5);
 }
 function tocarExtra(kind,t,raiz,bus){
  if(kind==="taiko")notaMusica(58,t,0.3,"sine",0.4,bus);
@@ -2548,7 +2723,8 @@ function ruidoMusica(t,dur,vol,freq,bus){
  var ctx=audioCtx;if(!ctx||!audioRuidoBuf)return;
  var s=ctx.createBufferSource();s.buffer=audioRuidoBuf;s.loop=true;
  var f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=freq||5000;
- var g=ctx.createGain();g.gain.setValueAtTime(vol,t);
+ var g=ctx.createGain();g.gain.setValueAtTime(0.0001,t);
+ g.gain.linearRampToValueAtTime(vol,t+0.008);
  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
  s.connect(f);f.connect(g);g.connect(bus||audioMusicaBus);
  s.start(t,Math.random());s.stop(t+dur+0.02);
@@ -2599,7 +2775,7 @@ function tocarMusica(chave,bpmForcado){
    var barra=Math.floor(passoLocal/porBarra);
    var noBarra=passoLocal%porBarra;
    var naIntro=m&&musicaPasso<m.intro;
-   var bpm=bpmBase+musicaBpmExtra+(climax?20:0);
+   var bpm=bpmBase+musicaBpmExtra+(climax?20:0)+(chefeAtivo?8:0); /* v24-musica: chefe acelera +8 BPM */
    if(m&&trilha.bpmFim&&barra>=totalBarras-4)bpm=trilha.bpmFim+(climax?20:0);
    var passoDur=60/bpm/2;
    if(m&&m.div)passoDur/=m.div;
@@ -2608,7 +2784,9 @@ function tocarMusica(chave,bpmForcado){
    var oitava=(barra>=((m&&m.refrao)||0)&&(climax||tensao>=3||(camadaChefe&&camadaChefe.oitava)))?2:1;
    var i,j,ev;
    if(m&&m.mel&&tocaMel){
-    for(i=0;i<m.mel.length;i++){ev=m.mel[i];
+    /* v24-musica: frase B em voltas impares do loop (variacao) */
+    var melArr=(m.melB&&(Math.floor(musicaPasso/passos)%2===1))?m.melB:m.mel;
+    for(i=0;i<melArr.length;i++){ev=melArr[i];
      if(ev[0]!==passoLocal)continue;
      var f=trilha.raiz*Math.pow(2,ev[1]/12)*oitava;
      notaMusica(f,t,passoDur*ev[2],m.onda,lite?0.08:0.11,bus);
@@ -2700,8 +2878,8 @@ function musicaDaBatalha(cfg){
  if(cfg.modo==="duelo")return"peleia";
  if(cfg.modo==="guerra")return"guerra";
  if(cfg.modo==="evento")return"natal";
- if(cfg.modo==="chefe"||cfg.modo==="chefe-semanal"||cfg.modo==="chefe-cla")return"muro";
- if(cfg.chefeId)return"muro"; /* chefe avulso sem saga: D-21H-02 */
+ if(cfg.modo==="chefe"||cfg.modo==="chefe-semanal"||cfg.modo==="chefe-cla")return"chefe"; /* v24-musica */
+ if(cfg.chefeId)return"chefe"; /* chefe avulso sem saga: D-21H-02 */
  if(cfg.arena==="torneio")return"punho";
  if(cfg.arena==="namek")return 2;
  if(cfg.arena==="destruida")return 6;
@@ -2709,8 +2887,20 @@ function musicaDaBatalha(cfg){
  if(cfg.arena==="kaioh")return 5;
  return 1;
 }
+/* P-PELEIA (musica-peleia): guarda da trilha de batalha — se um modo/saga futuro
+   resolver pra uma chave sem TRILHAS ou sem MELODIAS, cai pra trilha 1
+   ("Chegada dos Saiyajins") em vez de deixar a batalha muda ou travar o inicio.
+   Nao muda nenhuma trilha atual: todas as 31 combinacoes modo/saga/arena
+   ja resolvem pra chaves validas (verificado em verif-peleia-resultados.json). */
+var _musicaDaBatalhaOriginal=musicaDaBatalha;
+musicaDaBatalha=function(cfg){
+ var chave;
+ try{chave=_musicaDaBatalhaOriginal(cfg);}catch(e){chave=1;}
+ if(chave===undefined||chave===null||!TRILHAS[chave]||!MELODIAS[chave])return 1;
+ return chave;
+};
 function bpmDaBatalha(cfg,trilha){
- return TRILHAS[trilha].bpm; /* BPM da trilha governa (torneio/S7 = 150) */
+ return (TRILHAS[trilha]||TRILHAS[1]).bpm; /* BPM da trilha governa (torneio/S7 = 150) — P-PELEIA: nunca joga erro se a chave for invalida, cai pra trilha 1 */
 }
 var temaResultadoTimer=null;
 function temaResultado(venceu){
@@ -3007,7 +3197,7 @@ var EFEITOS_CATALOGO={
  interface:["danoFlutuante","criticoTexto","barraEnergia","anuncio"]};
 var Efeitos={
  particulasAtivas:0,afterimages:0,marcasChao:[],
- tetoSimultaneo:function(){return nivelGraf(grafAtualAudio()).tetoPart},
+ tetoSimultaneo:function(){return Math.max(10,Math.floor(nivelGraf(grafAtualAudio()).tetoPart*fatorEfeitos()))},
  orcamentoEmissao:function(n){return Math.min(n,1500)},
  ativar:function(nome,x,y,cor){
   if(S.config&&S.config.efeitos===false)return;
@@ -3471,6 +3661,16 @@ function renderHome(){
  $("#home-progresso").textContent=S.fasesVencidas>=TOTAL_FASES?"🏆 Todas as sagas vencidas!":
   "📖 "+SAGAS[pos.saga].nome+" — fase "+(pos.fase+1);
  $("#home-vitorias").textContent="🏅 "+S.stats.vitorias+" vitórias";
+ /* v25: TODOS OS CONSERTOS (sobre v23 + gráficos/áudio v24) — dança corrigida
+    (passo só com intenção real, fase por distância, amplitude suavizada,
+    histerese no giro); combo "3 HITS!" voltando a disparar (janela 0,85 s);
+    vazamento de GPU nos efeitos (descartarEfeito), teto de 150 efeitos vivos,
+    perda de contexto WebGL cai pra 2D sem congelar; botão "Ver conquistas"
+    em Missões destravado; blindagem da trilha (fallback trilha 1). */
+ /* v24: gráficos e áudio — modelos segmentados, texturas procedurais (gi/pele/cabelo/ki),
+    luz por saga, cenários com adereços, efeitos de ki, feixes e câmera cinematográfica,
+    SFX de combate/interface, música com tema de chefe, narrador gaúcho ampliado,
+    orçamentos de performance (ORCAMENTO_PERF + modoLeve); Médio sem sombra (FPS). */
  /* v22: a vitrine 3D (carregarThree = baixar + parsear o three.min.js de 865 KB)
     NÃO entra na tarefa longa da abertura — começa depois da primeira pintura. */
  if(window.requestIdleCallback)requestIdleCallback(function(){iniciarVitrine3D()},{timeout:3000});
@@ -3817,8 +4017,6 @@ function renderMissoes(){
  $("#lista-missoes").innerHTML=cardConquistaSemanaHTML()+
   '<div class="saga-titulo">☀️ Missões de hoje</div>'+MISSOES_DIARIAS.map(function(m){return linha(m,true)}).join("")+
   '<div class="saga-titulo">🐉 Missões das sagas</div>'+MISSOES_SAGA.map(function(m){return linha(m,false)}).join("");
- var bcq=$("#btn-conquistas-ir");
- if(bcq)bcq.addEventListener("click",function(){som("clique");irPara("conquistas")});
  $$("#lista-missoes [data-missao]").forEach(function(b){
   b.addEventListener("click",function(){
    var diaria=b.dataset.diaria==="1";
@@ -5189,7 +5387,7 @@ function iniciarBatalha(cfg){
    minions:[],chefeT:0,tempoForma:0,danoCausadoForma:0,impressao:0,
    chocolateT:0,congeladoT:0,portalT:0,portalAberto:0,guardaT:0,atordoadoT:0,
    hakaiT:0,hakaiAviso:0,hakaiDesvios:0,absorveu:false,ssjGatilho:false,
-   sacrificioBonus:false,tempoAbaixo25:0,caiuPra2D:false,pausado:false,
+   sacrificioBonus:false,tempoAbaixo25:0,caiuPra2D:false,pausado:false,modoLeve:false,
    aliadoCd:0,aliadoUsado:false,danoTotalJogador:0,morteSubita:false,
    furiaRushFeita:false,inimigoPresoT:0,corteCaudaUsado:false,
    fpsBaixoSegundos:0,rapidaT:0,
@@ -5213,7 +5411,18 @@ function iniciarBatalha(cfg){
   setTimeout(function(){if(B&&!B.acabou)mostrarBalaoInimigo(0)},850);
   if(cfg.luaCheia)setTimeout(function(){
    anuncio("🌕 LUA CHEIA! Saiyajin pode virar OOZARU!",1500);som("ki")},1400);
-  narrarGrupo(cfg.modo==="treino"?"treino":"inicio",
+  /* Edit v24 NARRADOR: abertura sorteia entre "inicio", a saga da fase
+     (sagaS1..S8, sagaH1..H4) e o herói do jogador (heroi<id>). */
+  var grupoAbertura=cfg.modo==="treino"?"treino":"inicio";
+  if(cfg.modo!=="treino"){
+   var candidatosAbertura=["inicio"];
+   if(cfg.faseId){var sgAbertura="saga"+cfg.faseId.split("-")[0];
+    if(NARRADOR_GRUPOS[sgAbertura])candidatosAbertura.push(sgAbertura);}
+   var hidAbertura=B.jogador&&B.jogador.heroi&&B.jogador.heroi.id;
+   if(hidAbertura&&NARRADOR_GRUPOS["heroi"+hidAbertura])candidatosAbertura.push("heroi"+hidAbertura);
+   grupoAbertura=candidatosAbertura[Math.floor(Math.random()*candidatosAbertura.length)];
+  }
+  narrarGrupo(grupoAbertura,
    {extra:"É "+B.inimigo.nome+" do outro lado!"+
    (cfg.oponentes.length>1?" São "+cfg.oponentes.length+" guerreiros, um de cada vez!":"")});
   som("ki");
@@ -5446,7 +5655,7 @@ function tentarSuper(f){
  gritoSintetizado(1.3,f.ehJogador?340:260,f.ehJogador?-0.45:0.45);
  if(B.view){B.view.efeitoRelampagos(f,f.cor,5);B.view.cameraDramatica(f,1.15)}
  slowMo(0.35,0.55);
- if(f.ehJogador)narrarGrupo("super",{extra:"É o "+f.superNome+"!"});
+ if(f.ehJogador)narrarGrupo(/kamehameha/i.test(f.superNome||"")?"kamehameha":"super",{extra:"É o "+f.superNome+"!"});
  else{narrar("Cuidado, "+(S.nome||"guerreiro")+"! É o "+f.superNome+" do "+f.nome+"!",true);
   mostrarBalaoInimigo(1)}
 }
@@ -5683,7 +5892,7 @@ function aplicarDano(atacante,defensor,danoBruto,opcoes){
    else narrar("Cuidado, tchê! Ele tá te comboando!",true);
   }
   if(defensor.ehJogador&&defensor.hp>0&&defensor.hp/defensor.hpMax<=0.25&&!B._avisouVidaBaixa){
-   B._avisouVidaBaixa=true;narrarGrupo("vidaBaixa");
+   B._avisouVidaBaixa=true;narrarGrupo("vidaBaixa");som("vidaBaixa");
   }
   if(defensor.ehJogador&&defensor.hp/defensor.hpMax>0.45)B._avisouVidaBaixa=false;
   danoFlutuante((critico?"CRÍTICO! -":"-")+fmt(dano),p.x,p.y-4,
@@ -5927,12 +6136,17 @@ function atualizarLutador(f,dt){
  if(f.cdKi>0)f.cdKi-=dt;
  if(f.bufferT>0){f.bufferT-=dt;if(f.bufferT<=0)f.buffer=null}
  f.tempoCombo+=dt;
- if(f.tempoCombo>0.85){f.ultimoGolpe=null}
- if(op.estado==="parado"||op.estado==="defesa"){
-  if(f.hitsCombo>0&&op.tEstado>0.05){f.hitsCombo=0;f.comboDano=0}
+ /* BUG-1 (LUTA/SUPER): o combo zerava quando o oponente ficava "parado"
+    por 0,05 s — mas entre dois socos encadeados ele fica parado ~0,3 s,
+    então o contador nunca passava de 2 e o "3 HITS!" era inalcançável.
+    Agora só zera após 0,85 s sem acertar (mesma janela do ultimoGolpe). */
+ if(f.tempoCombo>0.85){f.ultimoGolpe=null;f.hitsCombo=0;f.comboDano=0}
+ /* encarar o oponente quando livre — com zona morta: sem ela, colados no
+    mesmo x o sentido piscava a cada frame e o modelo girava 180° de repente. */
+ if(livre(f)||f.estado==="golpe"){
+  var ddx=op.x-f.x;
+  if(Math.abs(ddx)>0.12)f.dir=ddx>0?1:-1;
  }
- /* encarar o oponente quando livre */
- if(livre(f)||f.estado==="golpe")f.dir=op.x>=f.x?1:-1;
  var mx=0,mz=0;
  if(f.ehJogador&&B.fase==="lutando"&&livre(f)&&!f.bloqueando){
   mx=B.entrada.mx;mz=B.entrada.mz;
@@ -6125,9 +6339,11 @@ function encerrarRound(vencedor,perdedor,motivo){
  if(motivo==="ko"){
   perdedor.estado="ko";perdedor.tEstado=0;perdedor.bloqueando=false;
   perdedor.vx=vencedor.dir*4.5;perdedor.vy=Math.max(perdedor.vy,3.4);
-  anuncio("K.O.!",1700);som("explosao");flashTela();tremerTela();slowMo(0.25,0.85);
+  anuncio("K.O.!",1700);som("explosao");som("ko");flashTela();tremerTela();slowMo(0.25,0.85);
   if(B.view){B.view.efeitoImpacto(perdedor,"#ffd54a",3.6,true);
-   B.view.efeitoRelampagos(perdedor,"#ffd54a",6);B.view.cameraDramatica(perdedor,1.6)}
+   B.view.efeitoRelampagos(perdedor,"#ffd54a",6);
+   if(B.view.efeitoKO)B.view.efeitoKO(perdedor,"#ffd54a");
+   B.view.cameraDramatica(perdedor,1.6)}
   narrar(vencedor.ehJogador?"K.O.! Bah, "+(S.nome||"guerreiro")+", que golpe final!"
    :"K.O.... o "+vencedor.nome+" levou essa, "+(S.nome||"guerreiro")+".",true);
  }else if(motivo==="objetivo"){
@@ -6320,7 +6536,7 @@ async function vitoria(){
  salvar();atualizarHUD();atualizarHUDLuta(true);
  verificarConquistas();
  setTimeout(function(){if(B)narrarGrupo(
-  S.stats.vitorias<=1?"primeiraVitoria":B.cfg.modo==="rush"?"rush":
+  S.stats.vitorias<=1?"primeiraVitoria":B._avisouVidaBaixa?"virada":B.cfg.modo==="rush"?"rush":
   B.cfg.modo==="torneio"?"torneio":"vitoria")},500);
  var destino=B.cfg.destino,proxima=premio.proxima;
  cenaVitoriaCompleta(function(){
@@ -6604,6 +6820,21 @@ function loopLuta(ts){
    B.emergencia=false;B._tempoAbaixo20=0;
    var _em2=$("#emergencia-icone");if(_em2)_em2.style.display="none";
   }
+ }
+ /* v24 performance — guarda de FPS do Baixo: abaixo de 30 por 2 s reduz
+    os efeitos no meio da luta (modoLeve: metade das particulas, sem a
+    camada ambiente de ki); recupera acima de 45 por 3 s. Nunca muda o
+    nivel nem cai pra 2D; o rebaixamento de nivel continua so entre
+    batalhas (posBatalhaGraficos). */
+ if(B.graf==="baixo"&&B.tempoTotal>3){
+  if(!B.modoLeve&&B.fpsMedio<30){
+   B._tempoAbaixo30=(B._tempoAbaixo30||0)+dtReal;
+   if(B._tempoAbaixo30>=2){B.modoLeve=true;B._tempoAcima45=0;
+    narrar("O aparelho tá pesado, "+(S.nome||"guerreiro")+" — reduzi os efeitos pra luta ficar lisinha!",false)}
+  }else if(B.modoLeve&&B.fpsMedio>45){
+   B._tempoAcima45=(B._tempoAcima45||0)+dtReal;
+   if(B._tempoAcima45>=3){B.modoLeve=false;B._tempoAbaixo30=0}
+  }else{B._tempoAbaixo30=0;if(B.modoLeve)B._tempoAcima45=0}
  }
  if(B.tremer>0)B.tremer=Math.max(0,B.tremer-dtReal*1.4);
  if(B.fase==="intro"){
@@ -6975,15 +7206,42 @@ function poseDoLutador(f){
  var t=f.anim;
  /* GUARDA: parado NAO balanca — bracos levantados, joelhos dobrados, peso no chao.
     Andando: passos curtos e firmes, sem balanco lateral. O passo so existe com
-    estado "parado" e deslocamento real — golpe, dano, esquiva e transformacao
+    estado "parado", INTENCAO real de andar e deslocamento real — empurrao nao
+    marcha. A fase do passo vem da distancia percorrida e a amplitude entra e
+    sai aos poucos: sem salto de perna. Golpe, dano, esquiva e transformacao
     usam os proprios ramos e nao herdam passo. */
  var dx=f.x-(f._px===undefined?f.x:f._px),dz=f.z-(f._pz===undefined?f.z:f._pz);
  f._px=f.x;f._pz=f.z;
- var andando=(f.estado==="parado"||!f.estado)&&Math.abs(dx)+Math.abs(dz)>0.001;
- var passo=andando?Math.sin(t*6):0;
+ var distPasso=Math.abs(dx)+Math.abs(dz);
+ /* DANCA (correcao): o passo so existe com INTENCAO real de andar — joystick/
+    teclado (jogador) ou vetor da IA (inimigo). Empurrao (separarCorpos,
+    knockback, deslize) NAO e intencao: o lutador empurrado fica em guarda
+    firme e desliza, sem marchar no lugar. Antes, qualquer micro-deslocamento
+    por frame (>0.001) ligava o passo com a fase do tempo global. */
+ var imx=f.ehJogador?(B&&B.entrada?B.entrada.mx:0):(f.aiMx||0);
+ var imz=f.ehJogador?(B&&B.entrada?B.entrada.mz:0):(f.aiMz||0);
+ var querAndar=(f.estado==="parado"||!f.estado)&&(Math.abs(imx)+Math.abs(imz)>0.3);
+ /* velocidade real suavizada (unidades/frame): andando de verdade ~0.07;
+    colado/empurrado ~0 — sem ela, segurar o direcao contra a parede ou contra
+    o inimigo marchava no lugar. */
+ if(f._velPasso===undefined)f._velPasso=0;
+ f._velPasso+=(distPasso-f._velPasso)*0.2;
+ var movendo=querAndar&&f._velPasso>0.004;
+ /* fase do passo avanca com a DISTANCIA percorrida, nao com o tempo: parado a
+    fase nao anda (pernas firmes); andando, a frequencia acompanha a velocidade
+    e nao ha salto de fase ao ligar/desligar. */
+ if(f._passoFase===undefined)f._passoFase=0;
+ if(movendo)f._passoFase+=distPasso*2.4;
+ var passo=Math.sin(f._passoFase);
+ /* amplitude suavizada: entra e sai aos poucos — antes, ligar/desligar o passo
+    saltava a perna em ate 0.52 rad num unico frame (medido 0.448 no inimigo). */
+ if(f._passoAmp===undefined)f._passoAmp=0;
+ f._passoAmp+=((movendo?1:0)-f._passoAmp)*0.22;
+ var amp=f._passoAmp;
+ var pernaE=0.22*(1-amp)+passo*0.3*amp,pernaD=-0.22*(1-amp)-passo*0.3*amp;
  var p={bracoE:-0.95,bracoD:-1.05,
-  bracoEZ:0.55,bracoDZ:-0.55,pernaE:andando?passo*0.3:0.22,pernaD:andando?-passo*0.3:-0.22,troncoX:0.12,troncoZ:0,
-  cabecaX:0,giro:0,altura:andando?Math.abs(passo)*0.02:0,agacha:0.06};
+  bracoEZ:0.55,bracoDZ:-0.55,pernaE:pernaE,pernaD:pernaD,troncoX:0.12,troncoZ:0,
+  cabecaX:0,giro:0,altura:Math.abs(passo)*0.02*amp,agacha:0.06};
  var k=f.golpe?Math.min(1,f.tEstado/f.golpe.dur):0;
  var arco=Math.sin(k*Math.PI);
  if(f.estado==="golpe"&&f.golpe){
@@ -7027,6 +7285,7 @@ function poseDoLutador(f){
  }else if(f.estado==="ko"){
   p.bracoE=0.9;p.bracoD=0.9;p.troncoX=0;p.altura=0;
  }
+ f._poseAplicada={pernaE:p.pernaE,pernaD:p.pernaD,altura:p.altura,amp:(f._passoAmp||0)};
  return p;
 }
 
@@ -7106,8 +7365,9 @@ function criarView2D(){
     el.style.left=Math.min(deX,alvoX)+"%";
     el.style.width=Math.abs(alvoX-deX)+"%";
     el.style.bottom="calc("+(de.bottom+13)+"% )";
-    el.style.background="linear-gradient(90deg,#fff,"+f.cor+")";
-    el.style.boxShadow="0 0 34px 12px "+f.cor;
+    el.style.background="linear-gradient(90deg,#fff 0%,#fff 22%,"+f.cor+" 62%,"+f.cor+" 100%)";
+    el.style.boxShadow="0 0 22px 8px #fff,0 0 34px 12px "+f.cor+",0 0 64px 24px "+f.cor;
+    el.style.height=(28+Math.sin(Date.now()/90)*4)+"px"; /* pulso do feixe 2D */
     el.style.display="block";
    }else if(el)el.style.display="none";
   });
@@ -7130,6 +7390,7 @@ function criarView2D(){
   montarLuta:montarLuta,
   sincronizar:sincronizar,
   efeitoImpacto:function(f,cor,escala){explosao2d(f,cor,escala||1.4)},
+  efeitoKO:function(f,cor){explosao2d(f,cor||"#ffd54a",3.4);explosao2d(f,"#ffffff",2.2);this.efeitoOnda(f,cor||"#ffd54a",6)},
   efeitoOnda:function(f,cor,raio){
    var el=document.createElement("div");var p=posicao(f);
    var tam=60*(raio||2.2);
@@ -7282,6 +7543,20 @@ function texturaTecido(detalhe){
   g.setLineDash([]);
   for(var i=0;i<Math.min(t,2048)*0.5;i++){g.fillStyle="rgba(0,0,0,"+(rnd()*0.14)+")";
    g.fillRect(rnd()*t,rnd()*t,2,2)}
+  /* v24: fibra do tecido — fiapos claros/escuros curtos + mosqueado suave */
+  for(var fi=0;fi<Math.min(t,2048)*0.4;fi++){
+   g.strokeStyle=rnd()>0.5?"rgba(255,255,255,"+(0.1+rnd()*0.16)+")":"rgba(0,0,0,"+(0.08+rnd()*0.12)+")";
+   g.lineWidth=1;g.beginPath();
+   var fx2=rnd()*t,fy2=rnd()*t;g.moveTo(fx2,fy2);
+   g.lineTo(fx2+(rnd()-0.5)*t*0.02,fy2+(rnd()-0.5)*t*0.02);g.stroke();
+  }
+  for(var mo=0;mo<10;mo++){
+   var mx=rnd()*t,my=rnd()*t,mr=t*(0.12+rnd()*0.25);
+   var mg=g.createRadialGradient(mx,my,1,mx,my,mr);
+   mg.addColorStop(0,mo%2?"rgba(0,0,0,.07)":"rgba(255,255,255,.08)");
+   mg.addColorStop(1,"rgba(0,0,0,0)");
+   g.fillStyle=mg;g.beginPath();g.arc(mx,my,mr,0,6.29);g.fill();
+  }
  },t);
 }
 function texturaPele(detalhe){
@@ -7303,6 +7578,14 @@ function texturaPele(detalhe){
    g.quadraticCurveTo(x+(rnd()-0.5)*t*0.2,y+(rnd()-0.5)*t*0.2,
     x+(rnd()-0.5)*t*0.35,y+(rnd()-0.5)*t*0.35);g.stroke();
   }
+  /* v24: variacao tonal da pele — manchas quentes/frias grandes e suaves */
+  for(var m=0;m<14;m++){
+   var px=rnd()*t,py=rnd()*t,pr=t*(0.1+rnd()*0.22);
+   var pg=g.createRadialGradient(px,py,1,px,py,pr);
+   pg.addColorStop(0,m%3?"rgba(190,110,70,.1)":"rgba(255,225,195,.12)");
+   pg.addColorStop(1,"rgba(0,0,0,0)");
+   g.fillStyle=pg;g.beginPath();g.arc(px,py,pr,0,6.29);g.fill();
+  }
  },t);
 }
 function texturaCabelo(detalhe){
@@ -7318,7 +7601,59 @@ function texturaCabelo(detalhe){
    g.quadraticCurveTo(x+(rnd()-0.5)*t*0.06,t*0.5,x+(rnd()-0.5)*t*0.1,t);
    g.stroke();
   }
+  /* v24: mechas de brilho (reflexo do sol no fio) + sombra de raiz no topo */
+  for(var b=0;b<Math.round(Math.min(t,2048)*0.08);b++){
+   var bx=rnd()*t;
+   g.strokeStyle="rgba(255,255,255,"+(0.5+rnd()*0.35)+")";
+   g.lineWidth=Math.max(1,t/900);g.beginPath();g.moveTo(bx,0);
+   g.quadraticCurveTo(bx+(rnd()-0.5)*t*0.04,t*0.45,bx+(rnd()-0.5)*t*0.07,t*0.9);
+   g.stroke();
+  }
+  var raiz=g.createLinearGradient(0,0,0,t*0.22);
+  raiz.addColorStop(0,"rgba(0,0,0,.4)");raiz.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=raiz;g.fillRect(0,0,t,t*0.22);
  },t);
+}
+/* v24 materiais-texturas: textura de ki/energia — riscos verticais de
+   plasma sobre fundo preto, p/ materiais aditivos (aura, feixe, esfera de
+   carga). Base branca p/ a cor do material tingir; o preto soma zero no
+   AdditiveBlending. Cacheada por tamanho via texturaProcedural; Baixo
+   usa 256 (leve), Alto/Muito Alto ate 2048/4096. */
+function texturaEnergia(detalhe){
+ var t=tamanhoTex(detalhe===undefined?2:detalhe);
+ var tex=texturaProcedural("energia",function(g,t){
+  var rnd=semeado(20241225);
+  g.fillStyle="#000000";g.fillRect(0,0,t,t);
+  /* brilho central suave (nucleo quente da chama) */
+  var centro=g.createRadialGradient(t/2,t/2,1,t/2,t/2,t*0.55);
+  centro.addColorStop(0,"rgba(255,255,255,.5)");
+  centro.addColorStop(0.6,"rgba(255,255,255,.12)");
+  centro.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=centro;g.fillRect(0,0,t,t);
+  /* riscos verticais de plasma (chama subindo) */
+  var nRis=Math.round(t/14);
+  for(var i=0;i<nRis;i++){
+   var x=rnd()*t,larg=Math.max(1,t/220*(0.5+rnd()));
+   var alfa=0.25+rnd()*0.6;
+   var grad=g.createLinearGradient(0,0,0,t);
+   grad.addColorStop(0,"rgba(255,255,255,0)");
+   grad.addColorStop(0.35,"rgba(255,255,255,"+alfa+")");
+   grad.addColorStop(0.7,"rgba(255,255,255,"+(alfa*0.7)+")");
+   grad.addColorStop(1,"rgba(255,255,255,0)");
+   g.fillStyle=grad;
+   g.fillRect(x-larg/2,0,larg,t);
+  }
+  /* nos de energia (pontos quentes) */
+  for(var k=0;k<Math.round(t/32);k++){
+   var kx=rnd()*t,ky=rnd()*t,kr=t*(0.01+rnd()*0.03);
+   var ng=g.createRadialGradient(kx,ky,1,kx,ky,kr);
+   ng.addColorStop(0,"rgba(255,255,255,.9)");
+   ng.addColorStop(1,"rgba(255,255,255,0)");
+   g.fillStyle=ng;g.beginPath();g.arc(kx,ky,kr,0,6.29);g.fill();
+  }
+ },t);
+ tex.repeat.set(2,1);
+ return tex;
 }
 function texturaCasca(detalhe){
  var t=tamanhoTex(detalhe===undefined?2:detalhe);
@@ -7405,22 +7740,40 @@ function texturaChao(tipo,detalhe){
 }
 function texturaCeu(a,detalhe){
  var t=tamanhoTex(detalhe===undefined?2:detalhe);
- return texturaProcedural("ceu-"+a.ceu+"-"+a.ceu2,function(g,t){
+ return texturaProcedural("ceu-"+a.ceu+"-"+a.ceu2+"-"+(a.sol||"")+"-"+(a.noturna?"noite":"dia")+"-"+(a.porSol?"por":"alto"),function(g,t){
   var rnd=semeado(31337);
   var grad=g.createLinearGradient(0,0,0,t);
   grad.addColorStop(0,a.ceu);grad.addColorStop(0.55,a.ceu2);
   grad.addColorStop(0.82,a.ceu);grad.addColorStop(1,a.ceu2);
   g.fillStyle=grad;g.fillRect(0,0,t,t);
-  /* nuvens em camadas + brilho atmosferico */
-  for(var n=0;n<30;n++){
+  /* v24 luz-sombra-ceu: sol da saga no ceu (dia/por do sol); a noite nao desenha disco — a lua 3D ja existe em construirArena */
+  if(!a.noturna){
+   var sx=a.porSol?t*0.68:t*0.72,sy=a.porSol?t*0.42:t*0.20;
+   var sr=a.porSol?t*0.075:t*0.055,corSol=a.sol||"#fff2d0";
+   g.fillStyle=corSol;g.globalAlpha=0.16;
+   g.beginPath();g.arc(sx,sy,sr*3,0,6.29);g.fill();
+   g.globalAlpha=0.32;
+   g.beginPath();g.arc(sx,sy,sr*1.8,0,6.29);g.fill();
+   g.globalAlpha=1;
+   g.beginPath();g.arc(sx,sy,sr,0,6.29);g.fill();
+   g.fillStyle="#ffffff";g.globalAlpha=0.85;
+   g.beginPath();g.arc(sx,sy,sr*0.55,0,6.29);g.fill();
+   g.globalAlpha=1;
+  }
+  /* estrelas: densas e brilhantes a noite, poeira leve de dia */
+  var nEst=a.noturna?t*1.2:t*0.35,alfaMax=a.noturna?0.9:0.4;
+  for(var e=0;e<nEst;e++){g.fillStyle="rgba(255,255,255,"+(rnd()*alfaMax)+")";
+   g.fillRect(rnd()*t,rnd()*t*0.6,Math.max(1,t/700),Math.max(1,t/700))}
+  /* nuvens alongadas em camadas; qtd por detalhe: Medio 30, Alto 45, Muito Alto 60 */
+  var nNuv=detalhe>=3?60:detalhe===2?45:30;
+  for(var n=0;n<nNuv;n++){
    var nx=rnd()*t,ny=rnd()*t*0.75,nr=t*(0.04+rnd()*0.13);
    var ng=g.createRadialGradient(nx,ny,1,nx,ny,nr);
    ng.addColorStop(0,"rgba(255,255,255,"+(0.1+rnd()*0.22)+")");
    ng.addColorStop(1,"rgba(255,255,255,0)");
-   g.fillStyle=ng;g.beginPath();g.arc(nx,ny,nr,0,6.29);g.fill();
+   g.fillStyle=ng;g.save();g.translate(nx,ny);g.scale(2.2,1);
+   g.beginPath();g.arc(0,0,nr,0,6.29);g.fill();g.restore();
   }
-  for(var e=0;e<t*0.5;e++){g.fillStyle="rgba(255,255,255,"+(rnd()*0.5)+")";
-   g.fillRect(rnd()*t,rnd()*t*0.6,Math.max(1,t/700),Math.max(1,t/700))}
  },t);
 }
 function texturaEscamas(detalhe){
@@ -7462,7 +7815,7 @@ function construirLutador(h,forma,escalaExtra,detalhe){
  /* materiais diferentes (PS2): pele com brilho suave, tecido fosco com
     bump de dobra/costura, cabelo com fio — nao e mais cor chapada */
  var mPele=mat(h.pele,detalhe>=3?0.38:detalhe===2?0.46:0.55,
-  peleTex?{map:peleTex,bumpMap:peleTex,bumpScale:0.4,flatShading:false}:suave);
+  peleTex?{map:peleTex,bumpMap:peleTex,bumpScale:0.4,flatShading:false,envMapIntensity:1.0}:suave);
  var mRoupa=mat(h.roupa,0.82,tecido?{map:tecido,bumpMap:tecido,
   bumpScale:detalhe>=3?0.8:0.6,flatShading:detalhe<2}:null);
  var mCalca=mat(h.calca,0.85,tecido?{map:tecido,bumpMap:tecido,
@@ -7478,19 +7831,45 @@ function construirLutador(h,forma,escalaExtra,detalhe){
  var cabeloTex=detalhe>=2?texturaCabelo(detalhe):null;
  var mCabelo=mat(corCabelo,detalhe>=3?0.3:detalhe===2?0.4:0.5,
   cabeloTex?{map:cabeloTex,bumpMap:cabeloTex,bumpScale:0.4,flatShading:false,
-   emissive:new THREE.Color(corCabelo),emissiveIntensity:forma?0.2:0.04}:
-  detalhe>=3&&forma?{emissive:new THREE.Color(corCabelo),emissiveIntensity:0.22}:null);
- var mBota=mat("#2637b8",0.6),mCinto=mat("#2637b8",0.6);
+   emissive:new THREE.Color(corCabelo),emissiveIntensity:forma?0.2:0.04,
+   metalness:0.12,envMapIntensity:1.25}:
+  detalhe>=3&&forma?{emissive:new THREE.Color(corCabelo),emissiveIntensity:0.22,
+   metalness:0.12,envMapIntensity:1.25}:null);
+ var mBota=mat("#2637b8",0.42,{metalness:0.18,envMapIntensity:1.1}),
+  mCinto=mat("#2637b8",0.45,{metalness:0.15,envMapIntensity:1.0});
  function peca(geo,m,x,y,z){var mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);
   mesh.castShadow=true;g.add(mesh);return mesh}
- /* pernas articuladas e botas (pra chutar na luta!) */
- var pernas=[];
+ /* pernas articuladas e botas (pra chutar na luta!) — coxa > joelho >
+    canela > pé. Só visual: o gancho da animação continua sendo o grupo
+    `quadril` (mesma posição e rotação). Baixo (detalhe 0) não muda nada. */
+ var pernas=[],pes=[];
  [-1,1].forEach(function(lado){
   var quadril=new THREE.Group();quadril.position.set(lado*0.18*bulk,0.9,0);g.add(quadril);
-  var perna=new THREE.Mesh(new THREE.CylinderGeometry(0.125*bulk,0.15*bulk,0.8,seg),mCalca);
-  perna.position.y=-0.4;perna.castShadow=true;quadril.add(perna);
-  var bota=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.17,0.44),mBota);
-  bota.position.set(0,-0.82,0.08);bota.castShadow=true;quadril.add(bota);
+  if(detalhe>=1){
+   var coxa=new THREE.Mesh(new THREE.CylinderGeometry(0.14*bulk,0.125*bulk,0.44,seg),mCalca);
+   coxa.position.y=-0.21;coxa.castShadow=true;quadril.add(coxa);
+   var joelho=new THREE.Group();joelho.position.y=-0.44;quadril.add(joelho);
+   var canela=new THREE.Mesh(new THREE.CylinderGeometry(0.115*bulk,0.1*bulk,0.32,seg),mCalca);
+   canela.position.y=-0.16;canela.castShadow=true;joelho.add(canela);
+   var pe=new THREE.Group();pe.position.set(0,-0.36,0.08);joelho.add(pe);
+   var canoBota=new THREE.Mesh(new THREE.CylinderGeometry(0.13*bulk,0.14*bulk,0.22,seg),mBota);
+   canoBota.position.y=0.08;canoBota.castShadow=true;pe.add(canoBota);
+   var bota=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.15,0.44),mBota);
+   bota.castShadow=true;pe.add(bota);
+   if(detalhe>=2){ /* biqueira + sola: pé de verdade, não bloco liso */
+    var biqueira=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.12),mBota);
+    biqueira.position.set(0,-0.02,0.24);pe.add(biqueira);
+    var sola=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.045,0.48),mat("#1a1a22",0.7));
+    sola.position.set(0,-0.095,0.02);pe.add(sola);
+   }
+   pes.push(pe);
+  }else{
+   var perna=new THREE.Mesh(new THREE.CylinderGeometry(0.125*bulk,0.15*bulk,0.8,seg),mCalca);
+   perna.position.y=-0.4;perna.castShadow=true;quadril.add(perna);
+   var bota=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.17,0.44),mBota);
+   bota.position.set(0,-0.82,0.08);bota.castShadow=true;quadril.add(bota);
+   pes.push(bota);
+  }
   quadril.rotation.z=lado*0.09;
   pernas.push(quadril);
  });
@@ -7500,16 +7879,43 @@ function construirLutador(h,forma,escalaExtra,detalhe){
  var peito=peca(new THREE.SphereGeometry(0.4*bulk,seg+3,seg),mRoupa,0,1.62,0);
  peito.scale.set(1.12,0.72,0.72);
  peca(new THREE.TorusGeometry(0.27*bulk,0.07,8,18),mCinto,0,0.92,0).rotation.x=Math.PI/2;
- /* braços em pose de luta */
- var bracos=[];
+ /* braços em pose de luta — segmentados: ombro > cotovelo > mão.
+    Só visual: o gancho da animação continua sendo o grupo `ombro`
+    (mesma posição e rotação inicial). Baixo (detalhe 0) não muda nada. */
+ var bracos=[],maos=[];
  [-1,1].forEach(function(lado){
   var ombro=new THREE.Group();ombro.position.set(lado*0.46*bulk,1.62,0);g.add(ombro);
-  var braco=new THREE.Mesh(new THREE.CylinderGeometry(0.13*bulk,0.11*bulk,0.72,seg),mPele);
-  braco.position.y=-0.32;braco.castShadow=true;ombro.add(braco);
-  var punho=new THREE.Mesh(new THREE.SphereGeometry(0.15*bulk,10,8),mPele);
-  punho.position.set(0,-0.72,0.05);punho.castShadow=true;ombro.add(punho);
-  var munhequeira=new THREE.Mesh(new THREE.CylinderGeometry(0.14*bulk,0.14*bulk,0.16,8),mCinto);
-  munhequeira.position.y=-0.58;ombro.add(munhequeira);
+  if(detalhe>=1){
+   var braco=new THREE.Mesh(new THREE.CylinderGeometry(0.135*bulk,0.115*bulk,0.42,seg),mPele);
+   braco.position.y=-0.2;braco.castShadow=true;ombro.add(braco);
+   var manga=new THREE.Mesh(new THREE.CylinderGeometry(0.17*bulk,0.15*bulk,0.3,seg),mRoupa);
+   manga.position.y=-0.1;manga.castShadow=true;ombro.add(manga);
+   var cotovelo=new THREE.Group();cotovelo.position.y=-0.4;ombro.add(cotovelo);
+   var antebraco=new THREE.Mesh(new THREE.CylinderGeometry(0.115*bulk,0.1*bulk,0.32,seg),mPele);
+   antebraco.position.y=-0.16;antebraco.castShadow=true;cotovelo.add(antebraco);
+   var munhequeira=new THREE.Mesh(new THREE.CylinderGeometry(0.13*bulk,0.13*bulk,0.14,8),mCinto);
+   munhequeira.position.y=-0.3;cotovelo.add(munhequeira);
+   var mao=new THREE.Group();mao.position.set(0,-0.34,0.03);cotovelo.add(mao);
+   var punho=new THREE.Mesh(new THREE.BoxGeometry(0.17*bulk,0.17*bulk,0.16*bulk),mPele);
+   punho.castShadow=true;mao.add(punho);
+   if(detalhe>=2){ /* dedos fechados + polegar: punho de verdade */
+    for(var dd=0;dd<4;dd++){
+     var dedo=new THREE.Mesh(new THREE.BoxGeometry(0.032*bulk,0.09,0.035),mPele);
+     dedo.position.set((-0.06+dd*0.04)*bulk,-0.11,0.07);mao.add(dedo);
+    }
+    var polegar=new THREE.Mesh(new THREE.BoxGeometry(0.035*bulk,0.08,0.035),mPele);
+    polegar.position.set(-lado*0.09*bulk,-0.05,0.06);polegar.rotation.z=lado*0.5;mao.add(polegar);
+   }
+   maos.push(mao);
+  }else{
+   var braco=new THREE.Mesh(new THREE.CylinderGeometry(0.13*bulk,0.11*bulk,0.72,seg),mPele);
+   braco.position.y=-0.32;braco.castShadow=true;ombro.add(braco);
+   var punho=new THREE.Mesh(new THREE.SphereGeometry(0.15*bulk,10,8),mPele);
+   punho.position.set(0,-0.72,0.05);punho.castShadow=true;ombro.add(punho);
+   var munhequeira=new THREE.Mesh(new THREE.CylinderGeometry(0.14*bulk,0.14*bulk,0.16,8),mCinto);
+   munhequeira.position.y=-0.58;ombro.add(munhequeira);
+   maos.push(punho);
+  }
   ombro.rotation.z=lado*0.55;ombro.rotation.x=-0.5;
   bracos.push(ombro);
  });
@@ -7520,8 +7926,13 @@ function construirLutador(h,forma,escalaExtra,detalhe){
    var peitoral=peca(new THREE.SphereGeometry(0.2*bulk,12,10),mRoupa,lado*0.2*bulk,1.58,0.2);
    peitoral.scale.set(1.18,0.85,0.7);
   });
+  var saiaGi=peca(new THREE.CylinderGeometry(0.3*bulk,0.44*bulk,0.3,seg),mRoupa,0,0.82,0);
+  saiaGi.scale.z=0.8;
   var noCinto=peca(new THREE.BoxGeometry(0.2,0.26,0.12),mCinto,0.14,0.86,0.3);
   noCinto.rotation.z=0.3;
+  var noCintoTras=peca(new THREE.BoxGeometry(0.16,0.2,0.1),mCinto,-0.05,0.9,-0.3);
+  noCintoTras.rotation.z=-0.25;
+  var fivela=peca(new THREE.BoxGeometry(0.16,0.12,0.04),mat("#c9a227",0.3,{metalness:0.8}),0,0.94,0.31);
  }
  if(detalhe>=2){
   /* Alto/Muito Alto: guerreiro visivelmente mais detalhado que o Baixo */
@@ -7610,7 +8021,7 @@ function construirLutador(h,forma,escalaExtra,detalhe){
   if(detalhe>=1){
    /* olho de Budokai: branco alongado + iris + pupila + brilho */
    var branco=new THREE.Mesh(new THREE.SphereGeometry(0.07,14,10),
-    mat("#ffffff",0.28,{flatShading:false}));
+    mat("#ffffff",0.18,{flatShading:false,envMapIntensity:1.2}));
    branco.position.set(lado*0.115,0.03,0.25);branco.scale.set(1.15,0.82,0.5);
    cabeca.add(branco);
    var palpebra=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.028,0.03),
@@ -7620,7 +8031,7 @@ function construirLutador(h,forma,escalaExtra,detalhe){
   }
   var olho=new THREE.Mesh(new THREE.SphereGeometry(detalhe>=1?0.042:0.045,12,10),
    mat(corOlho,0.22,detalhe>=1?{emissive:new THREE.Color(corOlho),
-    emissiveIntensity:0.65,flatShading:false}:null));
+    emissiveIntensity:0.85,flatShading:false}:null));
   olho.position.set(lado*0.115,0.03,0.285);cabeca.add(olho);
   if(detalhe>=2){
    var pupila=new THREE.Mesh(new THREE.SphereGeometry(0.02,10,8),mat("#0a0a12",0.2));
@@ -7646,12 +8057,16 @@ function construirLutador(h,forma,escalaExtra,detalhe){
   var queixo=new THREE.Mesh(new THREE.SphereGeometry(0.09,12,10),mPele);
   queixo.position.set(0,-0.31,0.16);queixo.scale.set(1,0.7,0.8);cabeca.add(queixo);
  }
- if(detalhe>=2){
+ if(detalhe>=1){ /* nariz já no Médio: rosto menos liso no close */
   var nariz=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.11,6),mPele);
   nariz.position.set(0,-0.05,0.31);nariz.rotation.x=Math.PI/2.4;cabeca.add(nariz);
  }
  var boca=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.035,0.03),mat("#7a3520",0.5));
  boca.position.set(0,-0.17,0.285);cabeca.add(boca);
+ if(detalhe>=3){ /* lábio inferior: boca com volume no close */
+  var labio=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.025,0.02),mat("#c98a6a",0.55));
+  labio.position.set(0,-0.215,0.28);cabeca.add(labio);
+ }
  var bocaAberta=null;
  if(detalhe>=2){ /* boca do grito (abre na transformacao/super/dano) */
   bocaAberta=new THREE.Mesh(new THREE.SphereGeometry(0.075,14,10),
@@ -7671,6 +8086,11 @@ function construirLutador(h,forma,escalaExtra,detalhe){
    [-0.05,0.64,-0.08],[0.05,0.64,0.08],[-0.16,0.3,-0.9],[0.16,0.3,0.9]]);
   if(detalhe>=3)espetos=espetos.concat([[-0.12,0.52,-0.24],[0.12,0.52,0.24],
    [0,0.44,0],[-0.34,0.24,-1.05],[0.34,0.24,1.05]]);
+  /* perfil de cabelo por herói: Vegeta — espetos mais altos e abertos
+     (chama pra cima); Goku e variantes — topete frontal extra. Só visual. */
+  var ehVegeta=/Vegeta/i.test(h.nome),ehGoku=/^Goku/i.test(h.nome);
+  if(ehVegeta)espetos=espetos.map(function(e){return[e[0]*1.05,e[1]+0.1,e[2]*1.3]});
+  if(ehGoku&&detalhe>=2)espetos=espetos.concat([[-0.08,0.62,-0.1],[0.08,0.62,0.1]]);
   espetos.forEach(function(e,idxEsp){
    var cone=new THREE.Mesh(new THREE.ConeGeometry(detalhe>=2?0.095:0.115,
     detalhe>=2?0.68:0.6,detalhe===0?5:detalhe>=3?12:10),mCabelo);
@@ -7701,6 +8121,10 @@ function construirLutador(h,forma,escalaExtra,detalhe){
    });
    var nuca=new THREE.Mesh(new THREE.SphereGeometry(0.3,18,14),mCabelo);
    nuca.position.set(0,0.14,-0.1);nuca.scale.set(1.02,0.95,0.85);cabelos.add(nuca);
+   if(ehVegeta){ /* bico da viúva do Vegeta na testa */
+    var bico=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.3,8),mCabelo);
+    bico.position.set(0,0.26,0.26);bico.rotation.x=Math.PI-0.5;cabelos.add(bico);
+   }
   }
   if(ehSSJ3){
    for(var m3=0;m3<(detalhe>=2?9:5);m3++){
@@ -7762,20 +8186,24 @@ function construirLutador(h,forma,escalaExtra,detalhe){
  var ehUI=forma&&/Ultra Instinto/i.test(forma.nome);
  var aura=new THREE.Mesh(new THREE.ConeGeometry(0.68*bulk,2.65,18,1,true),
   new THREE.MeshBasicMaterial({color:new THREE.Color(corAura),transparent:true,opacity:ehUI?0.07:0.16,
+   map:detalhe>=1?texturaEnergia(detalhe):null,
    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
  aura.position.y=1.36;aura.visible=!!forma;aura.renderOrder=5;g.add(aura);
  var auraExterna=new THREE.Mesh(new THREE.ConeGeometry(0.92*bulk,3.05,18,1,true),
   new THREE.MeshBasicMaterial({color:new THREE.Color(corAura),transparent:true,opacity:0.08,
+   map:detalhe>=1?texturaEnergia(detalhe):null,
    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
  auraExterna.position.y=1.45;auraExterna.visible=!!forma;auraExterna.renderOrder=4;g.add(auraExterna);
  var auraInterna=new THREE.Mesh(new THREE.ConeGeometry(0.44*bulk,2.2,16,1,true),
   new THREE.MeshBasicMaterial({color:new THREE.Color(corAura),transparent:true,opacity:0.08,
+   map:detalhe>=1?texturaEnergia(detalhe):null,
    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
  auraInterna.position.y=1.3;auraInterna.visible=!!forma;auraInterna.renderOrder=6;g.add(auraInterna);
  var pilar=null;
  if(forma&&/Blue/i.test(forma.nome)){
   pilar=new THREE.Mesh(new THREE.CylinderGeometry(0.5*bulk,0.85*bulk,7,18,1,true),
    new THREE.MeshBasicMaterial({color:0x33aaff,transparent:true,opacity:0.12,
+    map:detalhe>=1?texturaEnergia(detalhe):null,
     blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide}));
   pilar.position.y=3.4;pilar.renderOrder=4;g.add(pilar);
  }
@@ -7787,7 +8215,7 @@ function construirLutador(h,forma,escalaExtra,detalhe){
   var geoA=new THREE.BufferGeometry();
   geoA.setAttribute("position",new THREE.Float32BufferAttribute(posA,3));
   auraPontos=new THREE.Points(geoA,new THREE.PointsMaterial({size:0.09,transparent:true,
-   opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending,
+   map:texturaSuave(),opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending,
    color:new THREE.Color(corAura)}));
   auraPontos.visible=!!forma;g.add(auraPontos);
  }
@@ -7798,8 +8226,19 @@ function construirLutador(h,forma,escalaExtra,detalhe){
   luzAura.position.set(0,1.6,0.6);g.add(luzAura);
  }
  g.scale.setScalar(h.escala*(escalaExtra||1));
+ /* pontos de fixação p/ aura e ki (equipe de efeitos): Object3D vazios
+    nas mãos, nos pés, no peito e no topo — não mexem em colisão nem em
+    animação, só dão onde prender feixes e partículas */
+ var pontosKi={};
+ function pontoKi(pai,x,y,z){var p=new THREE.Object3D();p.position.set(x,y,z);pai.add(p);return p}
+ pontosKi.maoE=pontoKi(maos[0],0,-0.06,0.12);
+ pontosKi.maoD=pontoKi(maos[1],0,-0.06,0.12);
+ pontosKi.peE=pontoKi(pes[0],0,-0.05,0.15);
+ pontosKi.peD=pontoKi(pes[1],0,-0.05,0.15);
+ pontosKi.peito=pontoKi(g,0,1.55,0.35);
+ pontosKi.topo=pontoKi(g,0,2.95,0);
  g.userData={bracos:bracos,pernas:pernas,cabeca:cabeca,cabelos:cabelos,mCabelo:mCabelo,
-  boca:boca,bocaAberta:bocaAberta,luzAura:luzAura,
+  boca:boca,bocaAberta:bocaAberta,luzAura:luzAura,maos:maos,pes:pes,pontosKi:pontosKi,
   aura:aura,auraInterna:auraInterna,auraExterna:auraExterna,auraPontos:auraPontos,
   pilar:pilar,detalhe:detalhe,baseY:0,fase:Math.random()*6.28};
  return g;
@@ -7811,7 +8250,7 @@ function construirShenlong(detalhe){
  var escamas=detalhe>=1?texturaEscamas(detalhe):null;
  var mVerde=mat("#1d9e4b",detalhe>=3?0.38:0.55,escamas?{map:escamas}:null);
  var mVerdeClaro=mat("#4be37a",0.5,escamas?{map:escamas}:null),mBarriga=mat("#f7e8b0",0.65);
- var mDourado=new THREE.MeshStandardMaterial({color:0xffd54a,roughness:0.32,metalness:0.65,flatShading:true});
+ var mDourado=new THREE.MeshStandardMaterial({color:0xffd54a,roughness:0.28,metalness:0.85,flatShading:true,envMapIntensity:1.3});
  /* corpo serpenteando em S */
  var pontos=[new THREE.Vector3(-3.4,-1.5,0),new THREE.Vector3(-1.6,-2.1,0.4),
   new THREE.Vector3(0.6,-1.7,-0.3),new THREE.Vector3(1.9,-0.5,0.3),
@@ -7871,7 +8310,7 @@ function construirShenlong(detalhe){
   barbatana.position.set(-0.55,0.18,lado*0.5);barbatana.rotation.x=lado*1.15;barbatana.scale.z=0.35;cabeca.add(barbatana);
  });
  /* as 7 esferas do dragao enroladas embaixo */
- var mEsfera=new THREE.MeshStandardMaterial({color:0xff9d00,emissive:0xd96a00,emissiveIntensity:0.85,roughness:0.28});
+ var mEsfera=new THREE.MeshStandardMaterial({color:0xff9d00,emissive:0xd96a00,emissiveIntensity:0.85,roughness:0.2,metalness:0.1,envMapIntensity:1.1});
  for(var e=0;e<7;e++){
   var ang=e/7*Math.PI*2;
   var esfera=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,12),mEsfera);
@@ -7905,7 +8344,7 @@ function criarView3D(graf){
  var qualidade=Object.assign({},nivelGraf(graf));
  var softwarePre=ehRenderSoftware(null);
  if(softwarePre){ /* sem GPU: sombra/resolucao menores, detalhe mantido */
-  qualidade.sombra=Math.min(512,qualidade.sombra||512);
+  qualidade.sombra=qualidade.sombra?Math.min(512,qualidade.sombra):0; /* v24: 0 continua 0 — sem sombra em Baixo/Medio nem sem GPU */
   qualidade.luzesSombra=Math.min(1,qualidade.luzesSombra);
   qualidade.partAmb=Math.min(50,qualidade.partAmb);
  }
@@ -7920,10 +8359,23 @@ function criarView3D(graf){
  if(qualidade.sombra){renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFShadowMap; /* PCFSoft removido nesta versao do three.js; suavidade via radius */}
  wrap.appendChild(renderer.domElement);
+ /* v25 performance-fps: se a GPU perder o contexto no meio da luta (aba em
+    2o plano, processo da GPU morto — o bug 3D->2D que ja apareceu em outro
+    aparelho), o renderer congela e a luta some da tela, com a logica
+    continuando invisivel. Sem listener nao havia nenhum tratamento.
+    preventDefault() permite o restore; a troca pra 2D e imediata e a luta
+    segue com os mesmos lutadores. vivo=false (destruir) desarma o listener
+    de canvas ja descartado. */
+ renderer.domElement.addEventListener("webglcontextlost",function(ev){
+  try{ev.preventDefault()}catch(e){}
+  if(!vivo)return;
+  if(typeof trocarViewPara2DNaLuta==="function")trocarViewPara2DNaLuta();
+ },false);
  document.body.classList.toggle("graf-muitoalto",graf==="muitoalto");
  var scene=new THREE.Scene();
  var camera=new THREE.PerspectiveCamera(46,1,0.1,220);
  camera.position.set(0,3.4,12.4);
+ var fovAlvo=46; /* alvo do FOV cinematografico (46 base) */
  var hemi=new THREE.HemisphereLight(0xcfeaff,0x3a5a2e,graf==="baixo"?0.8:0.95);scene.add(hemi);
  function luzComSombra(cor,intensidade,x,y,z,mapa){
   var luz=new THREE.DirectionalLight(cor,intensidade);
@@ -7932,12 +8384,13 @@ function criarView3D(graf){
    luz.shadow.camera.left=-13;luz.shadow.camera.right=13;
    luz.shadow.camera.top=13;luz.shadow.camera.bottom=-13;
    luz.shadow.camera.far=45;luz.shadow.bias=-0.00035;
+   luz.shadow.camera.updateProjectionMatrix(); /* v24: aplica o frustum ±13 apos mudar os limites */
    luz.shadow.normalBias=graf==="muitoalto"?0.025:0.04;
    if(graf==="muitoalto")luz.shadow.radius=5;
    else if(graf==="alto")luz.shadow.radius=3;}
   scene.add(luz);return luz;
  }
- /* sombras: Medio 1 luz/512, Alto 2 luzes/1024, Muito Alto 3 luzes/2048 */
+ /* sombras: SO Alto (2 luzes/1024) e Muito Alto (3 luzes/2048) — v24 performance */
  var sol=luzComSombra(0xfff2d0,2.1,7,13,7,qualidade.sombra);
  var rim=luzComSombra(0x7ae2ff,graf==="muitoalto"?1.35:graf==="alto"?1.1:0.85,-9,6,-8,
   qualidade.luzesSombra>=2?Math.min(1024,qualidade.sombra):0);
@@ -7974,6 +8427,21 @@ function criarView3D(graf){
    });
   }
  }
+ function descartarEfeito(ef){
+  /* v25 performance-fps: ao expirar, o efeito sai da cena E libera a GPU.
+     Antes so removia do grupo: cada BufferGeometry/Material novo por golpe
+     (explosao, faisca, poeira, feixe, onda, relampago, pedras, marcas,
+     projeteis) ficava com o buffer alocado ate o fim da luta — luta longa
+     = memoria da GPU subindo sem fim. O rastro (fantasma) COMPARTILHA a
+     geometria do lutador (mesh.clone): so descarta o material dele, nunca
+     a geometria. Texturas compartilhadas (sprite) nao sao tocadas:
+     material.dispose() nao descarta textura. */
+  if(!ef||!ef.obj)return;
+  try{ef.obj.traverse(function(o){
+   if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){try{m.dispose()}catch(e){}});
+   if(!ef.fantasma&&o.geometry)try{o.geometry.dispose()}catch(e){}
+  })}catch(e){}
+ }
  function arvore(x,z,escala,corCopa){
   if(graf==="baixo"&&Math.random()<0.45)return; /* arena simples no Baixo */
   var t=new THREE.Group();
@@ -7999,6 +8467,201 @@ function criarView3D(graf){
   tex.anisotropy=Math.min(anisoMax,graf==="muitoalto"?16:graf==="alto"?8:4);
   return mat(cor,0.92,{map:tex});
  }
+ /* ---------- CENARIOS DAS SAGAS (v24): aderecos por saga ----------
+    Visual apenas: nada aqui muda tamanho da arena, colisao ou movimento.
+    Aderecos ficam fora do anel de luta (raio ~8.6) ou atras (z<=-9);
+    detalhes de chao sao planos (y~0.02) e nao colidem com ninguem.
+    Baixo: so anel de limite + 1-2 detalhes planos (30 FPS).
+    Medio: + arvores, colinas, casas, torcida, ruinas, consoles.
+    Alto/Muito Alto: + bandeiras, pilares, luzes, flores. */
+ function aderecosSaga(arena){
+  var a=ARENAS[arena];
+  var medio=graf!=="baixo";
+  var alto=graf==="alto"||graf==="muitoalto";
+  /* --- limite da arena visivel --- */
+  if(arena==="torneio"){
+   /* ringue retangular: borda nas 4 laterais do piso (15 x 9.5) */
+   [[0,4.35,14.6,0.14],[0,-4.35,14.6,0.14],[-7.15,0,0.14,8.6],[7.15,0,0.14,8.6]].forEach(function(b){
+    var borda=new THREE.Mesh(new THREE.BoxGeometry(b[2],0.03,b[3]),
+     new THREE.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:graf==="baixo"?0.55:0.75}));
+    borda.position.set(b[0],0.03,b[1]);grupoArena.add(borda);
+   });
+  }else if(arena!=="kaioh"&&(graf==="baixo"||graf==="medio")){
+   /* anel plano no chao (Alto/Muito Alto ja tem o torus 3D do anel) */
+   var anelLimite=new THREE.Mesh(new THREE.RingGeometry(8.45,8.75,64),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(a.ceu2),transparent:true,
+     opacity:graf==="baixo"?0.45:0.6,side:THREE.DoubleSide,depthWrite:false}));
+   anelLimite.rotation.x=-Math.PI/2;
+   anelLimite.position.y=arena==="namek"?0.32:0.03;
+   anelLimite.renderOrder=2;grupoArena.add(anelLimite);
+  }
+  if(arena==="terra"){
+   /* trilha de terra batida no meio da planicie (todos os niveis) */
+   var trilha=new THREE.Mesh(new THREE.PlaneGeometry(4.4,17),
+    new THREE.MeshBasicMaterial({color:0xb89a6a,transparent:true,opacity:0.5,depthWrite:false}));
+   trilha.rotation.x=-Math.PI/2;trilha.position.set(0,0.02,-3);trilha.renderOrder=1;
+   grupoArena.add(trilha);
+   if(medio){
+    arvore(-15,-7,1.3,"#2e8b47");arvore(15,-7.5,1.4,"#35d461");
+    arvore(-16,1,1.1,"#2e8b47");arvore(16,0.5,1.2,"#2e8b47");
+    for(var c=0;c<4;c++){
+     var colina=new THREE.Mesh(new THREE.ConeGeometry(6+Math.random()*3,5+Math.random()*2.5,6),mat("#3a6a4e",0.95));
+     colina.position.set(-24+c*16,1.6,-23-Math.random()*4);grupoArena.add(colina);
+    }
+   }
+   if(graf==="muitoalto"){
+    var coresFlor=["#ff5e7a","#ffd54a","#ffffff"];
+    for(var fl=0;fl<16;fl++){
+     var flor=new THREE.Mesh(new THREE.SphereGeometry(0.1,6,5),mat(coresFlor[fl%3],0.7));
+     var angF=Math.random()*Math.PI*2,distF=3.5+Math.random()*5;
+     flor.position.set(Math.cos(angF)*distF,0.09,Math.sin(angF)*distF*0.6-1);
+     grupoArena.add(flor);
+    }
+   }
+  }else if(arena==="namek"){
+   if(medio){
+    /* casas dos namekuseijins: cupulas brancas na beira da ilha */
+    [[-13,-8],[13.5,-9],[0,-13.5]].forEach(function(p){
+     var cupula=new THREE.Mesh(new THREE.SphereGeometry(1.15,14,10,0,Math.PI*2,0,Math.PI/2),mat("#e8f4e8",0.8));
+     cupula.position.set(p[0],0.3,p[1]);cupula.castShadow=true;grupoArena.add(cupula);
+     var porta=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.8,0.12),mat("#2e7a4e",0.85));
+     porta.position.set(p[0],0.7,p[1]+1.1);grupoArena.add(porta);
+    });
+    /* montes verdes ao longe, atras da agua */
+    for(var cn=0;cn<5;cn++){
+     var monte=new THREE.Mesh(new THREE.ConeGeometry(6+Math.random()*4,6+Math.random()*4,6),mat("#1f7a4a",0.95));
+     monte.position.set(-32+cn*16,2,-32-Math.random()*6);grupoArena.add(monte);
+    }
+    /* vitorias-regias na agua ao redor da ilha */
+    for(var vg2=0;vg2<6;vg2++){
+     var folha=new THREE.Mesh(new THREE.CircleGeometry(0.7,12),mat("#2e9e4e",0.85));
+     folha.rotation.x=-Math.PI/2;
+     folha.position.set(-14+vg2*5.5,0.06,-12-(vg2%2)*4);
+     grupoArena.add(folha);
+    }
+   }
+   if(alto){arvore(-14,-6,1.3,"#57c96e");arvore(14,-6.5,1.4,"#57c96e");}
+  }else if(arena==="torneio"){
+   if(medio){
+    /* emblema dourado no centro do ringue */
+    var emblema=new THREE.Mesh(new THREE.RingGeometry(1.15,1.45,40),
+     new THREE.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
+    emblema.rotation.x=-Math.PI/2;emblema.position.y=0.03;emblema.renderOrder=2;
+    grupoArena.add(emblema);
+    /* arquibancada: 3 fileiras de torcida atras do ringue */
+    var geoTorc=new THREE.BoxGeometry(0.85,0.85,0.85);
+    var coresTorc=["#ff5e7a","#ffd54a","#35b6ff","#35d461","#ffffff"].map(function(c){return mat(c,0.85)});
+    for(var f=0;f<3;f++)for(var t=0;t<8;t++){
+     var torcedor=new THREE.Mesh(geoTorc,coresTorc[(f*8+t)%5]);
+     torcedor.position.set(-7+t*2,0.6+f*0.95,-12.5-f*1.6);
+     grupoArena.add(torcedor);
+    }
+   }
+   if(alto){
+    /* bandeiras nos pilares do ringue */
+    [[-8.6,"#c2183f"],[8.6,"#2637b8"]].forEach(function(bd){
+     var bandeira=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.85),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(bd[1]),side:THREE.DoubleSide}));
+     bandeira.position.set(bd[0],6.3,-3.4);grupoArena.add(bandeira);
+    });
+   }
+  }else if(arena==="kaioh"){
+   /* o planeta em si ja mostra o limite: esfera redonda, sem anel */
+   if(medio){
+    /* carro do Kaioh estacionado perto da casa */
+    var carro=new THREE.Group();
+    var corpoCarro=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.5,0.95),mat("#c2183f",0.6));
+    corpoCarro.position.y=0.55;corpoCarro.castShadow=true;carro.add(corpoCarro);
+    var cabine=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.45,0.85),mat("#ffe9a8",0.7));
+    cabine.position.set(-0.1,1,0);carro.add(cabine);
+    [[-0.6,0.48],[0.6,0.48],[-0.6,-0.48],[0.6,-0.48]].forEach(function(rd){
+     var roda=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.14,10),mat("#15151f",0.9));
+     roda.rotation.x=Math.PI/2;roda.position.set(rd[0],0.24,rd[1]);carro.add(roda);
+    });
+    carro.position.set(5.2,0.3,3.4);carro.rotation.y=-0.7;grupoArena.add(carro);
+    arvore(3.4,-7.5,1.1,"#2e8b47");arvore(-2.5,-8.5,1,"#35d461");
+   }
+   /* tufos de grama espalhados no planetinha (todos os niveis) */
+   for(var tf=0;tf<12;tf++){
+    var tufoK=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.5+Math.random()*0.4,5),mat("#2e8b47",0.9));
+    var angK=Math.random()*Math.PI*2,distK=2.5+Math.random()*4.5;
+    tufoK.position.set(Math.cos(angK)*distK,0.25,Math.sin(angK)*distK*0.6);
+    grupoArena.add(tufoK);
+   }
+  }else if(arena==="poder"){
+   /* borda brilhante da plataforma (todos os niveis; raio 9.6 fica
+      dentro da borda do poligono de 9 lados, apotema ~9.87) */
+   var bordaPoder=new THREE.Mesh(new THREE.TorusGeometry(9.6,0.1,8,64),
+    new THREE.MeshBasicMaterial({color:0xb45cff}));
+   bordaPoder.rotation.x=Math.PI/2;bordaPoder.position.y=0.05;grupoArena.add(bordaPoder);
+   if(medio){
+    for(var pf=0;pf<6;pf++){
+     var angP=Math.random()*Math.PI*2,distP=12+Math.random()*5;
+     var frag=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6+Math.random()*1.1,0),mat(a.rocha,0.9));
+     frag.position.set(Math.cos(angP)*distP,2+Math.random()*4,Math.sin(angP)*distP-6);
+     frag.userData.flutua=Math.random()*6.28;grupoArena.add(frag);
+    }
+   }
+   if(alto){
+    [-15,0,15].forEach(function(px){
+     var pilarP=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.7,12,8),mat("#6e5a9e",0.7));
+     pilarP.position.set(px,6,-26);grupoArena.add(pilarP);
+     var orbeP=new THREE.Mesh(new THREE.SphereGeometry(0.7,14,10),
+      new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0xf09a00,emissiveIntensity:1.4,roughness:0.3}));
+     orbeP.position.set(px,12.6,-26);grupoArena.add(orbeP);
+    });
+   }
+  }else if(arena==="destruida"){
+   /* mais rachaduras de lava no chao (todos os niveis) */
+   for(var lv=0;lv<3;lv++){
+    var racha=new THREE.Mesh(new THREE.BoxGeometry(2+Math.random()*2.5,0.05,0.2),
+     new THREE.MeshStandardMaterial({color:0xff5a1a,emissive:0xd93a00,emissiveIntensity:1.7}));
+    racha.position.set((Math.random()-0.5)*22,0.04,2+Math.random()*6);
+    racha.rotation.y=Math.random()*3;grupoArena.add(racha);
+   }
+   if(medio){
+    /* ruinas: paredes quebradas e colunas caidas ao fundo */
+    [[-11,-15,0.25],[11.5,-16,-0.2],[-15,-11,0.4],[15,-12,-0.35]].forEach(function(ru){
+     var paredeR=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.1,0.4),mat("#5a4a42",0.95));
+     paredeR.position.set(ru[0],1.05,ru[1]);paredeR.rotation.z=ru[2];
+     paredeR.castShadow=true;grupoArena.add(paredeR);
+    });
+    [-8,8].forEach(function(cx){
+     var colunaC=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.42,3.4,8),mat("#6e5a5a",0.95));
+     colunaC.rotation.z=Math.PI/2;colunaC.position.set(cx,0.4,-13.5);
+     colunaC.castShadow=true;grupoArena.add(colunaC);
+    });
+    for(var ent=0;ent<8;ent++){
+     var angE2=Math.random()*Math.PI*2,distE2=10+Math.random()*4;
+     rocha(Math.cos(angE2)*distE2,Math.sin(angE2)*distE2*0.55-5,0.3+Math.random()*0.5,a.rocha);
+    }
+   }
+  }else if(arena==="nave"){
+   if(medio){
+    /* consoles laterais com telas acesas + linhas luminosas no piso */
+    [-9.5,9.5].forEach(function(cx){
+     var consoleN=new THREE.Group();
+     var baseC=new THREE.Mesh(new THREE.BoxGeometry(1.7,1,0.8),
+      new THREE.MeshStandardMaterial({color:0x3a4a6e,roughness:0.35,metalness:0.75}));
+     baseC.position.y=0.5;baseC.castShadow=true;consoleN.add(baseC);
+     var tela=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.6),
+      new THREE.MeshBasicMaterial({color:0x35d461}));
+     tela.position.set(0,1.05,0.42);consoleN.add(tela);
+     consoleN.position.set(cx,0,-9.5);grupoArena.add(consoleN);
+     var linhaP=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.02,18),
+      new THREE.MeshBasicMaterial({color:0x5a7ab8,transparent:true,opacity:0.6}));
+     linhaP.position.set(cx*0.7,0.02,-2);grupoArena.add(linhaP);
+    });
+   }
+   if(alto){
+    for(var lb=0;lb<3;lb++){
+     var barra=new THREE.Mesh(new THREE.BoxGeometry(3,0.15,0.3),
+      new THREE.MeshBasicMaterial({color:0xffffff}));
+     barra.position.set(-4+lb*4,6,-8-lb*1.5);grupoArena.add(barra);
+    }
+   }
+  }
+ }
  function construirArena(arena){
   limparGrupo(grupoArena);arenaAtual=arena;
   var a=ARENAS[arena];
@@ -8013,8 +8676,14 @@ function criarView3D(graf){
     transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));
    haloLua.scale.setScalar(13);haloLua.position.copy(lua.position);grupoArena.add(haloLua);
   }
-  hemi.color.set(arena==="poder"||arena==="kaioh"?"#9db8ff":"#cfeaff");
-  sol.intensity=(arena==="poder")?1.5:2.1;
+  /* v24 luz-sombra-ceu: luz da saga — sol, hemisferio e rim por arena (dia / por do sol / noite); Baixo mantem hemi 0.8 */
+  hemi.color.set(a.hemiCeu||"#cfeaff");
+  hemi.groundColor.set(a.hemiChao||"#3a5a2e");
+  hemi.intensity=graf==="baixo"?0.8:(a.hemiInt||0.95);
+  sol.color.set(a.sol||"#fff2d0");
+  sol.intensity=a.solInt||2.1;
+  if(a.solPos)sol.position.set(a.solPos[0],a.solPos[1],a.solPos[2]);
+  rim.color.set(a.rim||"#7ae2ff");
   var chao;
   if(arena==="kaioh"){
    chao=new THREE.Mesh(new THREE.SphereGeometry(8.5,28,20),matChao(a.chao,"grama"));
@@ -8161,6 +8830,7 @@ function criarView3D(graf){
     nuvem.userData.flutua=Math.random()*6.28;grupoArena.add(nuvem);
    }
   }
+  aderecosSaga(arena);
   /* Shenlong, o logo do jogo, guardando a arena (enrolado, nao voa na luta) */
   var shenlong=construirShenlong(qualidade.detalhe);
   shenlong.position.set(-2.2,5.5,-15);
@@ -8207,13 +8877,16 @@ function criarView3D(graf){
  }
  var meshJogador=null,meshInimigo=null;
  var feixesContinuos={},projetilMeshes={},crateras3d=[],esferasCarga={};
+ var marcasFeixe=[],ultEstadoFeixe={}; /* marcas de queimadura do feixe no chao */
  var camDramaticaAte=0,camDramaticaFoco=null,camPrioridade=0,camDramaticaDir=1;
+ var camDramaticaFocoF=null; /* lutador em close p/ push-in do SUPER */
  var camVitoriaAte=0,camVitoriaInicio=0,camVitoriaFoco=null;
  function montarLuta(jogador,inimigo,arena){
   if(arena!==arenaAtual)construirArena(arena);
   limparGrupo(grupoLutadores);
   limparGrupo(grupoEfeitos);efeitos=[];crateras3d=[]; /* chao novo a cada luta */
   lutadores=[];projetilMeshes={};feixesContinuos={};esferasCarga={};
+  marcasFeixe=[];ultEstadoFeixe={};
   [jogador,inimigo].forEach(function(f){
    var forma=formaDe(f);
    var mesh=construirLutador(f.heroi,forma,f.escala,qualidade.detalhe);
@@ -8241,11 +8914,17 @@ function criarView3D(graf){
    var grupo=new THREE.Group();
    var externo=new THREE.Mesh(new THREE.CylinderGeometry(1,0.78,1,14,1,true),
     new THREE.MeshBasicMaterial({color:new THREE.Color(cor),transparent:true,opacity:0.72,
+     map:graf==="baixo"?null:texturaEnergia(graf==="muitoalto"?3:graf==="alto"?2:1),
      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
    var nucleo=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.36,1,12,1,true),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,
      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
    grupo.add(externo);grupo.add(nucleo);
+   /* camada do meio: halo interno do feixe (todos os niveis 3D) */
+   var meio=new THREE.Mesh(new THREE.CylinderGeometry(1.18,0.95,1,14,1,true),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(cor),transparent:true,opacity:0.32,
+     blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+   grupo.add(meio);
    if(graf==="alto"||graf==="muitoalto"){
     /* espiral de energia enrolada no feixe (2 fios, gira no loop) */
     [0,Math.PI].forEach(function(faseEsp){
@@ -8266,14 +8945,25 @@ function criarView3D(graf){
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
     grupo.add(brilho);
    }
+   /* cabeca do feixe: nucleo branco + halo colorido na ponta (fora do grupo: nao escala com o cilindro) */
+   var ponta=new THREE.Group();
+   var pontaNucleo=new THREE.Mesh(new THREE.SphereGeometry(0.5,14,10),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,
+     blending:THREE.AdditiveBlending,depthWrite:false}));
+   var pontaHalo=new THREE.Mesh(new THREE.SphereGeometry(0.95,14,10),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(cor),transparent:true,opacity:0.45,
+     blending:THREE.AdditiveBlending,depthWrite:false}));
+   ponta.add(pontaNucleo);ponta.add(pontaHalo);
+   ponta.renderOrder=9;ponta.visible=false;grupoEfeitos.add(ponta);
    grupo.renderOrder=9;grupo.visible=false;
    grupoEfeitos.add(grupo);
    var luz=new THREE.PointLight(new THREE.Color(cor),55,15);luz.visible=false;
    grupoEfeitos.add(luz);
-   fx={grupo:grupo,externo:externo,nucleo:nucleo,luz:luz};
+   fx={grupo:grupo,externo:externo,meio:meio,nucleo:nucleo,luz:luz,ponta:ponta};
    feixesContinuos[chave]=fx;
   }
-  fx.externo.material.color.set(cor);fx.luz.color.set(cor);
+  fx.externo.material.color.set(cor);fx.meio.material.color.set(cor);fx.luz.color.set(cor);
+  if(fx.ponta)fx.ponta.children[1].material.color.set(cor);
   return fx;
  }
  function desenharFeixe(chave,de,para,cor,grosso){
@@ -8282,17 +8972,21 @@ function criarView3D(graf){
   var comprimento=Math.max(0.1,dir.length());
   fx.grupo.visible=true;fx.luz.visible=true;
   fx.grupo.position.copy(de).add(para).multiplyScalar(0.5);
+  fx.grupo.position.y+=Math.sin(tempo*29)*0.045; /* bamboleio sutil do feixe */
   fx.grupo.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
   var pulso=grosso*(1+Math.sin(tempo*38)*0.14);
   fx.grupo.scale.set(pulso,comprimento,pulso);
-  fx.grupo.children.forEach(function(c){
-   if(c.userData.espiral)c.rotation.y=tempo*14});
+  fx.grupo.children.forEach(function(c,i){
+   if(c.userData.espiral){c.rotation.y=tempo*14;
+    c.material.opacity=0.55+Math.sin(tempo*40+i*2.1)*0.2}});
   fx.luz.intensity=graf==="muitoalto"?85:graf==="alto"?65:55;
   fx.luz.position.copy(para);
+  if(fx.ponta){fx.ponta.visible=true;fx.ponta.position.copy(para);
+   fx.ponta.scale.setScalar(grosso*(1.5+Math.sin(tempo*30)*0.22));}
  }
  function esconderFeixe(chave){
   var fx=feixesContinuos[chave];
-  if(fx){fx.grupo.visible=false;fx.luz.visible=false}
+  if(fx){fx.grupo.visible=false;fx.luz.visible=false;if(fx.ponta)fx.ponta.visible=false}
  }
  function sincronizarLutador(f,mesh){
   if(!mesh)return;
@@ -8360,8 +9054,21 @@ function criarView3D(graf){
    if(!esfera){
     esfera=new THREE.Mesh(new THREE.SphereGeometry(0.3,14,10),
      new THREE.MeshBasicMaterial({color:new THREE.Color(f.cor),transparent:true,opacity:0.9,
+      map:graf==="baixo"?null:texturaEnergia(graf==="muitoalto"?3:graf==="alto"?2:1),
       blending:THREE.AdditiveBlending,depthWrite:false}));
     esfera.renderOrder=9;grupoEfeitos.add(esfera);esferasCarga[chave]=esfera;
+    /* halo pulsante ao redor da esfera + anel no chao que cresce com a carga */
+    var haloCarga=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),
+     new THREE.MeshBasicMaterial({color:new THREE.Color(f.cor),transparent:true,opacity:0.28,
+      blending:THREE.AdditiveBlending,depthWrite:false}));
+    haloCarga.renderOrder=9;grupoEfeitos.add(haloCarga);esfera.userData.halo=haloCarga;
+    if(graf!=="baixo"){
+     var anelCarga=new THREE.Mesh(new THREE.RingGeometry(0.55,0.8,28),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(f.cor),transparent:true,opacity:0.5,
+       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+     anelCarga.rotation.x=-Math.PI/2;anelCarga.position.y=0.06;anelCarga.renderOrder=2;
+     grupoEfeitos.add(anelCarga);esfera.userData.anel=anelCarga;
+    }
    }
    var prog=f.estado==="raioCarga"?Math.min(1,f.tEstado/1.2):Math.min(1,f.tEstado/0.16);
    esfera.visible=true;
@@ -8369,7 +9076,21 @@ function criarView3D(graf){
    esfera.position.set(f.x+f.dir*0.85,f.y+1.5,f.z);
    var s=0.4+prog*1.7+Math.sin(tempo*30)*0.12;
    esfera.scale.setScalar(s);
-  }else if(esfera)esfera.visible=false;
+   if(esfera.userData.halo){var hc=esfera.userData.halo;
+    hc.visible=true;hc.material.color.set(f.cor);
+    hc.position.copy(esfera.position);
+    hc.scale.setScalar(s*(1.5+Math.sin(tempo*22)*0.18));
+    hc.material.opacity=0.2+prog*0.25+Math.sin(tempo*34)*0.06;}
+   var anelC2=esfera.userData.anel;
+   if(anelC2){var mostraAnel=f.estado==="raioCarga";
+    anelC2.visible=mostraAnel;
+    if(mostraAnel){anelC2.material.color.set(f.cor);
+     anelC2.position.set(f.x,0.06,f.z);
+     var escAnel=0.7+prog*2.1;anelC2.scale.set(escAnel,escAnel,1);
+     anelC2.material.opacity=0.3+prog*0.45;}}
+  }else if(esfera){esfera.visible=false;
+   if(esfera.userData.halo)esfera.userData.halo.visible=false;
+   if(esfera.userData.anel)esfera.userData.anel.visible=false;}
  }
  function sincronizar(B){
   sincronizarLutador(B.jogador,meshJogador);
@@ -8386,7 +9107,7 @@ function criarView3D(graf){
       blending:THREE.AdditiveBlending,depthWrite:false}));
     var halo=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),
      new THREE.MeshBasicMaterial({color:new THREE.Color(pr.cor),transparent:true,opacity:0.55,
-      blending:THREE.AdditiveBlending,depthWrite:false}));
+      map:texturaSuave(),blending:THREE.AdditiveBlending,depthWrite:false}));
     mesh.add(nucleo);mesh.add(halo);mesh.renderOrder=9;
     grupoEfeitos.add(mesh);projetilMeshes[pr.id]=mesh;
    }
@@ -8394,7 +9115,7 @@ function criarView3D(graf){
    var s=1+Math.sin(tempo*34+pr.id)*0.18;mesh.scale.setScalar(s);
   });
   Object.keys(projetilMeshes).forEach(function(id){
-   if(!vistos[id]){grupoEfeitos.remove(projetilMeshes[id]);delete projetilMeshes[id]}
+   if(!vistos[id]){descartarEfeito({obj:projetilMeshes[id]});grupoEfeitos.remove(projetilMeshes[id]);delete projetilMeshes[id]}
   });
   /* bola bicolor do choque de raios (0,5-2,5 m, pulsa ±10% a cada 0,4 s) */
   if(B.choque){
@@ -8424,6 +9145,32 @@ function criarView3D(graf){
   /* raios */
   [["jogador",B.jogador],["inimigo",B.inimigo]].forEach(function(par){
    var f=par[1];
+   /* marca de queimadura no chao onde o feixe termina (visual; desbota em ~3 s) */
+   if(f.estado==="raio"&&ultEstadoFeixe[par[0]]!=="raio"){
+    var px=f.x+f.dir*8.8,pz=f.z;
+    var marca=new THREE.Group();
+    var discoQ=new THREE.Mesh(new THREE.CircleGeometry(1.15,20),
+     new THREE.MeshBasicMaterial({color:0x1a0f08,transparent:true,opacity:0.85,depthWrite:false}));
+    discoQ.rotation.x=-Math.PI/2;discoQ.position.y=0.04;marca.add(discoQ);
+    if(graf!=="baixo"){
+     var anelQ=new THREE.Mesh(new THREE.RingGeometry(1.05,1.35,28),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(corRaioDe(f)),transparent:true,opacity:0.8,
+       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+     anelQ.rotation.x=-Math.PI/2;anelQ.position.y=0.05;marca.add(anelQ);
+     var brasa=new THREE.Mesh(new THREE.CircleGeometry(0.55,16),
+      new THREE.MeshBasicMaterial({color:new THREE.Color(corRaioDe(f)),transparent:true,opacity:0.5,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
+     brasa.rotation.x=-Math.PI/2;brasa.position.y=0.045;marca.add(brasa);
+    }
+    marca.position.set(px,0,pz);marca.renderOrder=2;
+    grupoEfeitos.add(marca);marcasFeixe.push(marca);
+    efeitos.push({obj:marca,t:0,dur:3,desbota:true});
+    while(marcasFeixe.length>2){var velhaM=marcasFeixe.shift();
+     var idxE=efeitos.findIndex(function(e){return e.obj===velhaM});
+     if(idxE>=0)efeitos.splice(idxE,1);
+     grupoEfeitos.remove(velhaM);descartarEfeito({obj:velhaM});}
+   }
+   ultEstadoFeixe[par[0]]=f.estado;
    if(f.estado==="raio"){
     desenharFeixe(par[0],vetorDe(f,1.55),
      new THREE.Vector3(f.x+f.dir*8.8,1.5,f.z),corRaioDe(f),0.4);
@@ -8436,6 +9183,10 @@ function criarView3D(graf){
   var meioX=(B.jogador.x+B.inimigo.x)/2;
   var dist=Math.abs(B.inimigo.x-B.jogador.x);
   var tremorX=(Math.random()-0.5)*B.tremer,tremorY=(Math.random()-0.5)*B.tremer;
+  /* tremor continuo enquanto o feixe dispara (Medio+; Baixo usa so o B.tremer) */
+  if(graf!=="baixo"&&(B.jogador.estado==="raio"||B.inimigo.estado==="raio")){
+   tremorX+=(Math.random()-0.5)*0.14;tremorY+=(Math.random()-0.5)*0.1;
+  }
   if(luzDinamica){
    luzDinamica.position.set(meioX,4.2,3.2);
    var carregando=B.jogador.estado==="raioCarga"?B.jogador:
@@ -8474,6 +9225,11 @@ function criarView3D(graf){
   }else if(tempo<camDramaticaAte&&camDramaticaFoco){
    /* zoom dramático: Baixo só 10%, Médio close, Alto/Muito Alto rosto */
    var distClose=graf==="baixo"?10.6:graf==="medio"?6.4:graf==="alto"?3.0:2.5;
+   /* SUPER: aproximacao lenta enquanto carrega (Medio+; Baixo fica no plano de 10%) */
+   if(graf!=="baixo"&&camDramaticaFocoF&&camDramaticaFocoF.estado==="raioCarga"){
+    var progCarga=Math.min(1,camDramaticaFocoF.tEstado/1.2);
+    distClose*=1-0.42*progCarga;
+   }
    camAlvoPos=new THREE.Vector3(camDramaticaFoco.x+camDramaticaDir*distClose+tremorX,
     2.35+tremorY,(camDramaticaFoco.z||0)+1.2);
    camAlvoLook=camDramaticaFoco.clone();
@@ -8485,6 +9241,13 @@ function criarView3D(graf){
    camAlvoPos=new THREE.Vector3(meioX*0.55+tremorX,3.25+Math.sin(tempo*0.4)*0.12+tremorY,zoom);
    camAlvoLook=new THREE.Vector3(meioX*0.72,1.6,0);
   }
+  /* FOV cinematografico (Medio+; Baixo mantem 46 fixo p/ 30 FPS) */
+  if(graf!=="baixo"){
+   var feixeAtivo=B.jogador.estado==="raio"||B.inimigo.estado==="raio"||
+    (B.choque&&B.choque.fase==="disputa");
+   var closeAtivo=tempo<camDramaticaAte&&camDramaticaFoco;
+   fovAlvo=feixeAtivo?53:closeAtivo?40:46;
+  }else fovAlvo=46;
  }
  function animar(dur,update){
   return new Promise(function(resolve){
@@ -8493,6 +9256,7 @@ function criarView3D(graf){
  }
  var ultimaExplosaoGrande=-9;
  function explosao(pos,cor,escala,grande){
+  var escV=(escala||2.6)/2.6; /* v24 efeitos-ki: explosao maior joga particulas mais longe */
   var esfera=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,12),
    new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:0.95,
     blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -8532,8 +9296,8 @@ function criarView3D(graf){
      so uma explosao grande por vez (a segunda usa metade) */
   var ativas=0;
   efeitos.forEach(function(ef){if(ef.velocidades)ativas+=ef.velocidades.length/3});
-  var orcamento=grande?Math.min(120,qualidade.explosao)
-   :Math.round(qualidade.faiscas*0.55);
+  var orcamento=Math.round((grande?Math.min(120,qualidade.explosao)
+   :Math.round(qualidade.faiscas*0.55))*fatorEfeitos());
   if(grande){
    if(tempo-ultimaExplosaoGrande<0.9)orcamento=Math.round(orcamento/2);
    ultimaExplosaoGrande=tempo;
@@ -8543,13 +9307,22 @@ function criarView3D(graf){
   var geo=new THREE.BufferGeometry();var posicoes=[];var velocidades=[];
   for(var i=0;i<qtdPart;i++){
    posicoes.push(pos.x,pos.y,pos.z);
-   velocidades.push((Math.random()-0.5)*9,Math.random()*6.5,(Math.random()-0.5)*9);
+   velocidades.push((Math.random()-0.5)*9*escV,Math.random()*6.5*escV,(Math.random()-0.5)*9*escV);
   }
   geo.setAttribute("position",new THREE.Float32BufferAttribute(posicoes,3));
   var pontos=new THREE.Points(geo,new THREE.PointsMaterial({size:0.34,map:sprite,transparent:true,
    depthWrite:false,blending:THREE.AdditiveBlending,color:new THREE.Color(cor)}));
   grupoEfeitos.add(pontos);
   efeitos.push({obj:pontos,velocidades:velocidades,t:0,dur:0.8});
+ }
+ function explosaoKO(pos,cor){
+  /* v24 efeitos-ki: final de KO em camadas — explosao grande, esfera de
+     luz, anel vertical e poeira no chao. So visual: nao muda dano, tempo
+     nem regra nenhuma da luta. */
+  explosao(pos,cor,4.4,true);
+  ondaEsferica(pos,cor,8);
+  ondaChoque(pos,cor,7,true);
+  if(graf!=="baixo")poeira3d({x:pos.x,z:pos.z},1.8);
  }
  function feixe(de,para,cor,grosso){
   var dir=new THREE.Vector3().subVectors(para,de);var comprimento=dir.length();
@@ -8621,7 +9394,18 @@ function criarView3D(graf){
      ef.obj.material.color.set(p<0.4?"#fff3b0":"#ff7a00");
    }
    if(ef.luz)ef.luz.intensity=60*(1-p);
-   if(p>=1){grupoEfeitos.remove(ef.obj);if(ef.luz)grupoEfeitos.remove(ef.luz);efeitos.splice(j,1)}
+   if(p>=1){grupoEfeitos.remove(ef.obj);if(ef.luz)grupoEfeitos.remove(ef.luz);descartarEfeito(ef);efeitos.splice(j,1)}
+  }
+  /* v25 performance-fps: teto duro de efeitos vivos. Em frame lento (lag,
+     aparelho fraco, rajada de golpes) os efeitos sao criados mais rapido do
+     que expiram e o array cresceria sem fim — cada um com geometria e
+     material na GPU. Acima de 150 vivos, descarta os mais antigos (sao
+     efeitos de <1 s; o jogador nem percebe). Sem isso, uma rajada em
+     aparelho lento empilhava centenas de efeitos ate travar. */
+  while(efeitos.length>150){
+   var velho=efeitos.shift();
+   grupoEfeitos.remove(velho.obj);if(velho.luz)grupoEfeitos.remove(velho.luz);
+   descartarEfeito(velho);
   }
   /* vida na arena */
   var todos=lutadores.concat(inimigoMesh?[inimigoMesh]:[]);
@@ -8635,6 +9419,23 @@ function criarView3D(graf){
     var pulso=1+Math.sin(tempo*11+u.fase)*0.13;
     u.aura.scale.set(pulso,1+Math.sin(tempo*13+u.fase)*0.08,pulso);
     u.aura.rotation.y+=dt*3.4;u.auraInterna.rotation.y-=dt*4.6;
+    /* v24 efeitos-ki: particulas da aura sobem como chama e pulsam.
+       So quando transformado (aura visivel) e so onde auraPontos existe
+       (detalhe>=1, Medio+; Baixo/Lite nao tem). Custo: <=40 pontos por
+       lutador, 1 update de atributo por frame. */
+    if(u.auraPontos&&u.auraPontos.visible){
+     var ap=u.auraPontos,apAttr=ap.geometry.attributes.position;
+     if(!u.auraVel){u.auraVel=[];for(var ai=0;ai<apAttr.count;ai++)u.auraVel.push(0.7+Math.random()*1.3)}
+     for(var ai2=0;ai2<apAttr.count;ai2++){
+      var ny2=apAttr.getY(ai2)+u.auraVel[ai2]*dt;
+      if(ny2>2.7){ny2=0.12;var angR=Math.random()*Math.PI*2,raioR=0.35+Math.random()*0.5;
+       apAttr.setX(ai2,Math.cos(angR)*raioR);apAttr.setZ(ai2,Math.sin(angR)*raioR)}
+      apAttr.setY(ai2,ny2);
+     }
+     apAttr.needsUpdate=true;
+     ap.material.opacity=0.45+Math.sin(tempo*9+u.fase)*0.15;
+     ap.rotation.y+=dt*1.2;
+    }
    }
   });
   grupoArena.children.forEach(function(filho){
@@ -8647,7 +9448,7 @@ function criarView3D(graf){
     if(filho.userData.cabeca)filho.userData.cabeca.rotation.y=0.35+Math.sin(tempo*0.7)*0.16;
    }
   });
-  if(particulas){var emerg=(typeof B!=="undefined"&&B&&B.emergencia);
+  if(particulas){var emerg=(typeof B!=="undefined"&&B&&B&&(B.emergencia||B.modoLeve));
    particulas.visible=!emerg; /* emergencia: camada cinematografica fora */
    if(!emerg){particulas.rotation.y+=dt*0.05;
     particulas.position.y=Math.sin(tempo*0.8)*0.22}}
@@ -8660,6 +9461,10 @@ function criarView3D(graf){
    olharAtual.lerp(new THREE.Vector3(0,1.65,0),0.08);
   }
   camera.lookAt(olharAtual);
+  if(graf!=="baixo"&&Math.abs(camera.fov-fovAlvo)>0.05){
+   camera.fov+=(fovAlvo-camera.fov)*Math.min(1,dt*3.2);
+   camera.updateProjectionMatrix();
+  }
   if(B&&B.tremerRot>0.02){
    camera.rotation.z+=(Math.random()-0.5)*B.tremerRot*Math.PI/180;
    B.tremerRot*=Math.pow(0.001,dt);
@@ -8729,6 +9534,26 @@ function criarView3D(graf){
    linha.renderOrder=9;grupoEfeitos.add(linha);
    efeitos.push({obj:linha,t:0,dur:0.22,relampago:true});
   }
+  /* v24 efeitos-ki: nucleo de faiscas — pontos que voam do centro do golpe.
+     Orcamento por nivel (faiscas da tabela NIVEIS_GRAF) e teto global
+     tetoPart; nunca estoura o teto de particulas simultaneas. */
+  var ativasF=0;
+  efeitos.forEach(function(ef){if(ef.velocidades)ativasF+=ef.velocidades.length/3});
+  var qtdF=Math.max(0,Math.min(Math.round(qualidade.faiscas*0.15),qualidade.tetoPart-ativasF));
+  if(qtdF>0){
+   var geoF=new THREE.BufferGeometry();var posF=[];var velF=[];
+   for(var fi=0;fi<qtdF;fi++){
+    posF.push(centro.x,centro.y,centro.z);
+    var angF=Math.random()*Math.PI*2,elF=(Math.random()-0.5)*Math.PI;
+    var spF=2.5+Math.random()*4;
+    velF.push(Math.cos(angF)*Math.cos(elF)*spF,Math.sin(elF)*spF+1.2,Math.sin(angF)*Math.cos(elF)*spF);
+   }
+   geoF.setAttribute("position",new THREE.Float32BufferAttribute(posF,3));
+   var ptsF=new THREE.Points(geoF,new THREE.PointsMaterial({size:0.14,map:sprite,transparent:true,
+    depthWrite:false,blending:THREE.AdditiveBlending,color:new THREE.Color(cor)}));
+   ptsF.renderOrder=9;grupoEfeitos.add(ptsF);
+   efeitos.push({obj:ptsF,velocidades:velF,t:0,dur:0.35});
+  }
  }
  function poeira3d(f,escala){
   /* poeira com a cor da arena, em 3 ondas (baixa/alta/pedrinhas) */
@@ -8754,11 +9579,14 @@ function criarView3D(graf){
      grupoEfeitos.add(pontos);
      efeitos.push({obj:pontos,velocidades:velocidades,t:0,pedrinhas:onda===2,
       dur:onda===0?0.8:onda===1?1.5:1.0});
+     /* v24 efeitos-ki: anel de poeira rente ao chao na 1a onda (Medio+). */
+     if(onda===0&&graf!=="baixo")ondaChoque(new THREE.Vector3(f.x,0,f.z),cor,2.4);
     },onda*160);
    })(onda);
   }
  }
  return{
+  eh3D:true,
   montarLuta:montarLuta,
   sincronizar:sincronizar,
   efeitoImpacto:function(f,cor,escala,pesado,grande){
@@ -8768,6 +9596,7 @@ function criarView3D(graf){
    if(pesado&&(graf==="medio"||graf==="alto"||graf==="muitoalto"))
     ondaChoque(vetorDe(f,0),cor,qualidade.anel||4.4,true);
   },
+  efeitoKO:function(f,cor){explosaoKO(vetorDe(f,1.5),cor||"#ffd54a")},
   efeitoOnda:function(f,cor,raio){ondaChoque(vetorDe(f,0),cor,raio||4.4)},
   ondaEsferica:function(pos,cor,escala){ondaEsferica(pos,cor,escala)},
   efeitoFaisca:efeitoFaisca3d,
@@ -8920,11 +9749,12 @@ function criarView3D(graf){
    camDramaticaFoco=f?vetorDe(f,1.75)
     :new THREE.Vector3((B.jogador.x+B.inimigo.x)/2,1.6,0);
    camDramaticaDir=f?f.dir:1;
+   camDramaticaFocoF=f||null;
    camDramaticaAte=tempo+(dur||1.1);
   },
   cameraVitoria:function(f,dur){
    camVitoriaFoco=f;camVitoriaInicio=tempo;camVitoriaAte=tempo+(dur||5);
-   camDramaticaAte=0;
+   camDramaticaAte=0;camDramaticaFocoF=null;
   },
   destruir:function(){
    vivo=false;window.removeEventListener("resize",redimensionar);
@@ -8940,6 +9770,29 @@ function criarView3D(graf){
    wrap.innerHTML="";
   }
  };
+}
+
+/* v25 performance-fps: troca de emergencia da view 3D pra 2D no meio da luta
+   (perda de contexto WebGL). Nao muda regra nenhuma: mesmos lutadores, mesmo
+   tempo, mesma luta — so a arena vira 2D, no mesmo padrao do fallback do
+   inicio da luta ("O 3D falhou nesse aparelho"). B.caiuPra2D passa a ser
+   setado de verdade (antes existia mas nunca era usado). Se ate a 2D falhar,
+   a luta segue sem view (HUD e dano continuam; o loop protege com if(B.view)). */
+var _trocandoView2D=false;
+function trocarViewPara2DNaLuta(){
+ if(_trocandoView2D)return;
+ if(typeof B==="undefined"||!B||B.acabou||!B.view||!B.view.eh3D)return;
+ _trocandoView2D=true;
+ try{B.view.destruir()}catch(e){}
+ try{
+  B.view=criarView2D();
+  B.view.montarLuta(B.jogador,B.inimigo,B.cfg.arena);
+  B.caiuPra2D=true;
+  toast("O 3D falhou nesse aparelho — arena 2D ativada, tchê!");
+ }catch(e2){
+  try{B.view=null}catch(e3){}
+ }
+ _trocandoView2D=false;
 }
 
 /* ================= Vitrine 3D da tela inicial =================
@@ -8999,6 +9852,13 @@ function iniciarVitrine3D(){
   renderer.toneMappingExposure=graf==="muitoalto"?1.2:1.12;
   /* vitrine sem shadowmap: home leve, sem esquentar; sombra e da luta */
   caixa.appendChild(renderer.domElement);
+  /* v25 performance-fps: mesmo tratamento da luta — contexto perdido na
+     vitrine so para ela e marca pra reconstruir na proxima ida pra home,
+     em vez de deixar um quadro preto congelado. */
+  renderer.domElement.addEventListener("webglcontextlost",function(ev){
+   try{ev.preventDefault()}catch(e){}
+   pararVitrine3D();vitrine3D=null;
+  },false);
   var scene=new THREE.Scene();
   scene.background=new THREE.Color("#0b2a5e");
   scene.fog=new THREE.Fog(new THREE.Color("#123a7a"),18,60);
@@ -9684,7 +10544,7 @@ function cardConquistaSemanaHTML(){
   '<span style="flex:1"><span class="li-titulo">Conquista da Semana: '+esc(c.nome)+'</span><br>'+
   '<span class="li-sub">Prêmio dobrado: Z '+fmt(c.zeni*2)+(c.pedras?' • ★ '+(c.pedras*2):"")+
   ' • '+fmt(v)+'/'+fmt(c.meta)+'</span></span>'+
-  '<button class="btn" data-ir-conquistas="1">Ver conquistas</button></div>';
+  '<button class="btn" data-ir="conquistas">Ver conquistas</button></div>';
 }
 
 /* ---------- ARENA INFINITA ranqueada: 7 ligas × 5 divisões, 100 PA/divisão ---------- */
