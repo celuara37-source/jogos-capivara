@@ -102,6 +102,7 @@ let selected=0,paint=0,mode='race',money=3500,sound=true,quality=1;
 let renderer,scene,camera,clock,player,roadGroup,scenery=[],traffic=[],worldObjects=[];
 let running=false,paused=false,finished=false,elapsed=0,speed=0,steer=0,playerX=0,worldZ=0,lap=1,nitro=100,last=0;
 const held={left:false,right:false,gas:false,brake:false,nitro:false};
+const CURVE=2*Math.PI/2090; // road center sways exactly 1 sine per lap -> no jump at the loop joint, center at the player stays ~0
 let audioCtx=null;
 function beep(freq=440,dur=.08){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',1700)}
@@ -113,14 +114,16 @@ function buildCar(color,scale=1){
  box(1.78,.48,3.65,paintMat,0,.68,0);
  box(1.7,.25,1.12,paintMat,0,.91,-1.12);
  box(1.68,.24,.86,paintMat,0,.9,1.34);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.42,.68,1.72),paintMat);cabin.position.set(0,1.18,.08);cabin.castShadow=true;group.add(cabin);
- const win=new THREE.Mesh(new THREE.BoxGeometry(1.35,.49,1.6),glass);win.position.set(0,1.23,.08);group.add(win);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.42,.44,1.72),paintMat);cabin.position.set(0,1.06,.08);cabin.castShadow=true;group.add(cabin);
+ const win=new THREE.Mesh(new THREE.BoxGeometry(1.48,.46,1.66),glass);win.position.set(0,1.33,.08);group.add(win);
  // roof and pillars
- box(1.43,.12,1.7,paintMat,0,1.56,.08);
- for(let x of [-.69,.69])for(let z of [-.68,.82])box(.09,.62,.09,paintMat,x,1.23,z);
+ box(1.43,.12,1.7,paintMat,0,1.6,.08);
+ for(let x of [-.75,.75])for(let z of [-.68,.82])box(.09,.62,.09,paintMat,x,1.28,z);
  // bumpers
  box(1.83,.16,.13,chrome,0,.56,-1.83);box(1.83,.16,.13,chrome,0,.56,1.83);
- for(let x of [-.62,.62]){box(.28,.13,.06,lamp,x,.77,-1.85);box(.25,.13,.06,makeMat(0xc51d24),x,.72,1.85)}
+ for(let x of [-.62,.62]){box(.34,.16,.06,lamp,x,.78,-1.85);box(.32,.16,.06,new THREE.MeshStandardMaterial({color:0xff2a33,emissive:0x7a0d12}),x,.74,1.85)}
+ box(1.1,.14,.05,makeMat(0x111820),0,.68,-1.84);box(.52,.15,.05,makeMat(0x111820),0,.62,1.86);
+ for(let x of [-.9,.9])box(.07,.15,3.1,makeMat(0x111820),x,.48,0);
  // wheels
  const wheelGeo=new THREE.CylinderGeometry(.37,.37,.23,20),hubGeo=new THREE.CylinderGeometry(.19,.19,.235,16);
  const wheels=[];
@@ -199,18 +202,18 @@ function update(dt){
  if(boost){accel+=135;nitro=Math.max(0,nitro-32*dt)}else nitro=Math.min(100,nitro+10*dt);
  speed+=(accel-brake-speed*.62)*dt;speed=Math.max(0,Math.min(boost?290:235,speed));
  const dir=(held.right?1:0)-(held.left?1:0);steer+=(dir-steer)*Math.min(1,dt*6);
- playerX+=steer*dt*(.7+speed/155);playerX=Math.max(-1.35,Math.min(1.35,playerX));
+ playerX+=steer*dt*(.9+speed/155);playerX=Math.max(-1.1,Math.min(1.1,playerX));
  worldZ+=speed*dt*.72;
  player.position.x=playerX*4.8;player.rotation.z=-steer*.09;player.rotation.y=-steer*.055;
  player.userData.wheels.forEach(w=>w.rotation.x-=speed*dt*.055);
  // road segments flow toward camera; curve shifts segments slightly
- roadGroup.children.forEach((seg,i)=>{let z=-((i*38+worldZ)%2090);seg.position.z=z;let absolute=worldZ+i*38;seg.position.x=Math.sin(absolute*.0017)*5.2});
- scenery.forEach((tree,i)=>{let base=i*31;let z=-((base+worldZ*.72)%2800);tree.position.z=z;tree.position.x=(i%2?1:-1)*(11+Math.sin((base+worldZ)*.001)*3+Math.abs(z)*.004)});
+ roadGroup.children.forEach((seg,i)=>{let z=-((i*38+worldZ)%2090);seg.position.z=z;let absolute=worldZ+i*38;seg.position.x=Math.sin(absolute*CURVE)*5.2});
+ scenery.forEach((tree,i)=>{let base=i*31;let z=-((base+worldZ*.72)%2800);tree.position.z=z;tree.position.x=(i%2?1:-1)*(16+Math.sin((base+worldZ)*.001)*3+Math.abs(z)*.004)});
  traffic.forEach(v=>{
   v.z-=Math.max(0,speed-v.speed)*dt*.62+speed*dt*.12;
   if(v.z< -15){v.z=360+Math.random()*180;v.x=(Math.random()-.5)*1.45;v.speed=35+Math.random()*70}
-  v.mesh.position.z=2-v.z;v.mesh.position.x=v.x*4.2+Math.sin((worldZ+v.z)*.0017)*5.2;
-  v.mesh.rotation.y=Math.sin((worldZ+v.z)*.0017)*-.08;
+  v.mesh.position.z=2-v.z;v.mesh.position.x=v.x*4.2+Math.sin((v.z-2)*CURVE)*5.2;
+  v.mesh.rotation.y=Math.sin((v.z-2)*CURVE)*-.08;
   v.mesh.userData.wheels.forEach(w=>w.rotation
 .x-=v.speed*dt*.055);
  });
