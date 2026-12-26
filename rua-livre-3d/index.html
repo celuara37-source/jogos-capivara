@@ -630,6 +630,9 @@ const SAVE_BAK_KEY = 'ruaLivreSaveV2_bak';
 // v2.1: estatísticas acumuladas (totalCoins, nearMiss e maxCombo começam em 0 —
 // moedas e quase-bateu chegam na v3.1; os campos já ficam prontos aqui).
 const SAVE_STATS_DEFAULT = { races: 0, totalDistance: 0, totalOvertakes: 0, totalCash: 0, totalCoins: 0, nearMiss: 0, maxCombo: 0, bestSpeed: 0 };
+// v4.1 (M09/M10): whitelist das 8 chaves de stats — o loadCode só aceita
+// estas; qualquer outra chave em o.stats rejeita o código inteiro.
+const SAVE_STATS_KEYS = Object.keys(SAVE_STATS_DEFAULT);
 let saveIndicatorEl = null; // "Salvo ✓ às HH:MM" (v2.1, criado via JS na garagem)
 let save = { best: 0, cash: 0, car: 'sport', upg: { motor: 0, turbo: 0, dir: 0 }, muted: false, quality: 'auto', stats: Object.assign({}, SAVE_STATS_DEFAULT) };
 function saveRead(key) {
@@ -678,10 +681,26 @@ function unb64url(s) {
   while (s.length % 4) s += '=';
   return decodeURIComponent(escape(atob(s)));
 }
+// v4.1: checksum do código de save (FNV-1a sobre os campos canônicos em ordem
+// fixa — o mesmo conteúdo gera sempre o mesmo sum). Códigos antigos (v2.1/v4,
+// sem sum) continuam carregando: o sum só é verificado quando está presente.
+function rl3Checksum(o) {
+  const canon = [Math.floor(o.best) || 0, Math.floor(o.cash) || 0, o.car || '',
+    o.upg ? [o.upg.motor | 0, o.upg.turbo | 0, o.upg.dir | 0] : null,
+    !!o.muted,
+    o.stats ? SAVE_STATS_KEYS.map(function (k) { const v = o.stats[k]; return (typeof v === 'number' && isFinite(v)) ? Math.floor(v) : 0; }) : null];
+  const s = JSON.stringify(canon);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h;
+}
 function saveCodeObject(full) {
   const o = { v: 1, best: Math.floor(save.best) || 0, cash: Math.floor(save.cash) || 0, car: save.car,
     upg: { motor: save.upg.motor | 0, turbo: save.upg.turbo | 0, dir: save.upg.dir | 0 }, muted: !!save.muted };
-  if (full) o.stats = save.stats || Object.assign({}, SAVE_STATS_DEFAULT);
+  // v4.1: monta as stats só com as 8 chaves conhecidas — chave lixo de um
+  // save antigo nunca sai no código (nem entra no checksum).
+  if (full) { const st = {}; for (const k of SAVE_STATS_KEYS) st[k] = (save.stats && typeof save.stats[k] === 'number') ? save.stats[k] : 0; o.stats = st; }
+  o.sum = rl3Checksum(o); // v4.1: carimba o checksum (o sum não entra no cálculo)
   return o;
 }
 function makeCode() {
@@ -689,7 +708,7 @@ function makeCode() {
     let code = 'RL3-' + b64url(JSON.stringify(saveCodeObject(true)));
     if (code.length > 800) code = 'RL3-' + b64url(JSON.stringify(saveCodeObject(false)));
     // Guarda C7: se ainda passar de ~800, cai p/ o menor objeto válido.
-    if (code.length > 800) code = 'RL3-' + b64url(JSON.stringify({ v: 1, best: Math.floor(save.best) || 0, cash: Math.floor(save.cash) || 0, car: save.car }));
+    if (code.length > 800) { const o = { v: 1, best: Math.floor(save.best) || 0, cash: Math.floor(save.cash) || 0, car: save.car }; o.sum = rl3Checksum(o); code = 'RL3-' + b64url(JSON.stringify(o)); }
     return code;
   } catch (e) { return ''; }
 }
@@ -711,10 +730,21 @@ function loadCode(code) {
       }
     }
     if (o.stats !== undefined) {
-      if (typeof o.stats !== 'object' || o.stats === null) return { ok: false, error: 'Estatísticas inválidas.' };
+      // v4.1 (M09/M10): whitelist — valida o NOME da chave, não só o valor.
+      // Chave fora das 8 (ex.: "totalDistance" corrompida p/ "@otalDistance")
+      // rejeita o código inteiro: o save atual fica intacto, nada zera em
+      // silêncio e nenhuma chave lixo é plantada no save.
+      if (typeof o.stats !== 'object' || o.stats === null || Array.isArray(o.stats)) return { ok: false, error: 'Estatísticas inválidas.' };
       for (const k in o.stats) {
+        if (SAVE_STATS_KEYS.indexOf(k) < 0) return { ok: false, error: 'Estatísticas inválidas.' };
         if (typeof o.stats[k] !== 'number' || !isFinite(o.stats[k]) || o.stats[k] < 0) return { ok: false, error: 'Estatísticas inválidas.' };
       }
+    }
+    // v4.1: checksum — se o código traz sum (v4.1+), ele tem que bater com o
+    // conteúdo. Códigos antigos (v2.1/v4, sem sum) passam sem ele. Uma troca
+    // de 1 caractere num valor (best, cash, stat) muda o sum e é rejeitada.
+    if (o.sum !== undefined) {
+      if (typeof o.sum !== 'number' || !Number.isInteger(o.sum) || o.sum !== rl3Checksum(o)) return { ok: false, error: 'Código inválido ou corrompido.' };
     }
     // Só aplica DEPOIS de validar tudo — inválido não toca no save atual.
     save.best = Math.floor(o.best); best = save.best;
@@ -722,7 +752,7 @@ function loadCode(code) {
     save.car = o.car;
     if (o.upg) for (const k of ['motor', 'turbo', 'dir']) if (o.upg[k] !== undefined) save.upg[k] = o.upg[k];
     if (typeof o.muted === 'boolean') save.muted = o.muted;
-    if (o.stats) save.stats = Object.assign({}, SAVE_STATS_DEFAULT, o.stats);
+    if (o.stats) { const st = {}; for (const k of SAVE_STATS_KEYS) st[k] = (o.stats[k] !== undefined) ? o.stats[k] : SAVE_STATS_DEFAULT[k]; save.stats = st; }
     persist();
     buildPlayer(); updateGarageUI(); updateCash(); renderHearts(); updateMuteBtn();
     $('best').textContent = 'Recorde: ' + best + ' m';
@@ -803,9 +833,16 @@ function effStats() {
   if (!valid(save)) {
     const bak = saveRead(SAVE_BAK_KEY);
     if (bak && valid(Object.assign({}, save, bak))) {
-      const keepBest = Math.max(save.best || 0, bak.best || 0);
+      // v4.1 (defeito keepBest, V2.1-A): o principal ACABOU de falhar na
+      // validação — nenhum campo dele é confiável, nem o best. Casos
+      // provados: best "mil" → NaN → 0 (o recorde 1234 do backup se
+      // perdia); best 99999 / "99999" → recorde inflado. O best vem
+      // sempre do backup válido. (A guarda de tipo sugerida na auditoria
+      // — usar o best do principal se for número finito ≥ 0 — NÃO corrige
+      // o caso F, porque 99999 é número finito ≥ 0 e continuaria inflando
+      // o recorde; por isso a regra conservadora.)
       save = Object.assign(save, bak);
-      save.best = keepBest;
+      save.best = (typeof bak.best === 'number' && isFinite(bak.best) && bak.best >= 0) ? Math.floor(bak.best) : 0;
     } else {
       if (!(typeof save.best === 'number' && isFinite(save.best) && save.best >= 0)) save.best = 0;
       if (!(typeof save.cash === 'number' && isFinite(save.cash) && save.cash >= 0)) save.cash = 0;
@@ -10049,21 +10086,21 @@ v4try(function () {
   updateCash();
 });
 
-// Rótulo v4 no menu + handles p/ teste headless.
+// Rótulo v4.1 no menu + handles p/ teste headless.
 v4try(function () {
   var h1 = document.querySelector('#menu .card h1');
   if (h1 && !document.getElementById('rl3VersionTag')) {
     var tag = document.createElement('div');
     tag.id = 'rl3VersionTag';
-    tag.textContent = 'v4 • pôr do sol + chuva + dia/noite + rádio + garagem completa';
+    tag.textContent = 'v4.1 • pôr do sol + chuva + dia/noite + rádio + garagem completa + save corrigido';
     tag.style.cssText = 'font-size:10px;color:#8ea0b2;letter-spacing:1px;font-weight:700;margin:-4px 0 8px;';
     h1.parentNode.insertBefore(tag, h1.nextSibling);
   }
 });
-try { if (window.ruaLivreSave) window.ruaLivreSave.version = 'v4'; } catch (e) {}
+try { if (window.ruaLivreSave) window.ruaLivreSave.version = 'v4.1'; } catch (e) {}
 try {
   window.ruaLivreV4 = {
-    version: 'v4',
+    version: 'v4.1',
     mods: function () {
       var out = {};
       try {
