@@ -5428,8 +5428,12 @@ function tentarSuper(f){
   if(f.ehJogador)toast("💥 SUPER precisa de energia CHEIA ("+Math.floor(f.energia)+"/100) — continua batendo!");
   return;
  }
- if(!livre(f)&&!(op.estado==="raio"||op.estado==="raioCarga"))return;
+ if(!livre(f)&&!(op.estado==="raio"||op.estado==="raioCarga")){
+  if(f.ehJogador){toast("💥 Segura aí, tchê! Termina o movimento antes do SUPER!");tremerBotao("#btn-super")}
+  return;
+ }
  f.estado="raioCarga";f.tEstado=0;f.bloqueando=false;f.vx=0;f.golpeAcertou=false;
+ f.invencivel=Math.max(f.invencivel,1.2);
  S.stats.supers+=(f.ehJogador?1:0);if(f.ehJogador){S.diario.supers++;salvar()}
  $("#super-quem").textContent=nomeComForma(f).toUpperCase();
  $("#super-banner").style.setProperty("--cor-super",corRaioDe(f));
