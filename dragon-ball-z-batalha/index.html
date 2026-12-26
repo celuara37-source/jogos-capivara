@@ -396,7 +396,7 @@ textarea.campo{width:100%;min-height:74px;resize:none;font-size:12.5px;word-brea
 #joy-rotulo{font-family:"Baloo 2";font-weight:800;font-size:13px;letter-spacing:2px;margin-top:4px;text-shadow:0 2px 5px #000}
 #botoes-luta{pointer-events:auto;display:grid;gap:8px;width:min(44vw,350px);
  grid-template-columns:1fr 1fr 1.25fr;
- grid-template-areas:"super super transformar" "ki esquiva soco" "defesa chute soco"}
+ grid-template-areas:"super super transformar" "golpe golpe golpe" "ki esquiva soco" "defesa chute soco"}
 .btn-luta{min-height:62px;border-radius:18px;border:3px solid #fff;font-family:"Baloo 2";font-weight:800;
  font-size:clamp(15px,2.6vh,19px);line-height:1.05;padding:4px 6px;color:#fff;
  box-shadow:0 5px 0 rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.45);text-shadow:0 2px 4px rgba(0,0,0,.55);
@@ -414,6 +414,11 @@ textarea.campo{width:100%;min-height:74px;resize:none;font-size:12.5px;word-brea
  animation:superPulsa .45s ease-in-out infinite alternate}
 @keyframes superPulsa{from{box-shadow:0 5px 0 rgba(0,0,0,.5),0 0 8px rgba(255,190,0,.7)}
  to{box-shadow:0 5px 0 rgba(0,0,0,.5),0 0 36px rgba(255,200,0,1)}}
+.btn-luta.golpe{grid-area:golpe;background:linear-gradient(180deg,#7b2ff2,#4a1fb8);min-height:52px}
+.btn-luta.golpe.pronto{background:linear-gradient(180deg,#ffe27a,#b04dff);color:#2a0a4a;text-shadow:none;
+ animation:superPulsa .45s ease-in-out infinite alternate}
+.projetil-2d.disco{width:56px;height:14px;border-radius:50%;animation:discoGira .3s linear infinite}
+@keyframes discoGira{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .btn-luta.sem-energia{filter:saturate(.35) brightness(.75)}
 #topo-botoes{position:absolute;left:12px;top:218px;z-index:22;display:flex;gap:8px}
 #topo-botoes button{min-height:48px;border-radius:999px;border:2.5px solid #fff;font-family:"Baloo 2";font-weight:800;
@@ -1052,6 +1057,7 @@ body.graf-muitoalto #vinheta{background:radial-gradient(ellipse at 50% 44%,trans
     </div>
     <div id="botoes-luta">
      <button class="btn-luta super" id="btn-super">💥 SUPER ATAQUE<small>energia cheia = raio gigante</small></button>
+     <button class="btn-luta golpe" id="btn-golpe">✨ GOLPE<small>especial do guerreiro</small></button>
      <button class="btn-luta transformar" id="btn-transformar-luta">🔥 TRANSFORMAR<small>50 de energia</small></button>
      <button class="btn-luta ki" id="btn-ki">⚡ KI<small>20 de energia</small></button>
      <button class="btn-luta esquiva" id="btn-esquiva">💨 ESQUIVA</button>
@@ -1320,6 +1326,207 @@ H("184","Botamo","Torneio (U6 x U7)","Forca","R",1500,1200,900,9,"Corpo Elástic
 H("185","Damon","Torneio do Poder","Agilidade","R",1000,900,700,8,"Mordida Invisível",["#f7d7b5","#2637b8","#1565d8","#15151f","#3a1c7a",0.6,0.85,""],[],"O ki de Damon tá fervendo, tchê!")
 ];
 var HEROI_POR_ID={};HEROIS.forEach(function(h){HEROI_POR_ID[h.id]=h});
+
+/* Marcadores únicos da onda 2 (exigidos na entrega) */
+var FORMA_SSJ="ssj",FORMA_SSJ2="ssj2",FORMA_SSJ3="ssj3",FORMA_DEUS="deus",
+    FORMA_BLUE="blue",FORMA_INSTINTO="instinto",FORMA_ROSE="rose",
+    FORMA_LENDARIO="lendario",FORMA_SSJ4="ssj4";
+
+/* AURA_FORMA: só os EFEITOS NOVOS por forma (raios / chama / halo).
+   Cor, intensidade, escala e velocidade continuam em perfilAuraForma (v26,
+   A6, linhas 1633–1645) — fonte única dos números, sem duplicar e divergir. */
+var AURA_FORMA={
+  ssj:{raios:false,chama:false,halo:false},
+  ssj2:{raios:true,chama:false,halo:false},      /* SSJ2: raios elétricos */
+  ssj3:{raios:false,chama:false,halo:false},     /* SSJ3: aura maior já vem do A6 */
+  deus:{raios:false,chama:true,halo:false},      /* Deus: chama vermelha */
+  blue:{raios:false,chama:false,halo:false},     /* Blue: pilar já existe na v26 */
+  instinto:{raios:false,chama:false,halo:true},  /* Instinto: halo prateado */
+  rose:{raios:false,chama:false,halo:false},
+  lendario:{raios:false,chama:false,halo:false},
+  ssj4:{raios:false,chama:false,halo:false}
+};
+
+/* Classifica a forma (objeto T) numa das chaves FORMA_*. Ordem importa:
+   SSJ3/SSJ2/SSJ4 antes do SSJ genérico; Blue antes de Deus não conflita. */
+function classificarFormaOnda2(forma){
+  if(!forma||typeof forma!=="object")return null;
+  var fn=forma.nome||"";
+  if(/Ultra Instinto/i.test(fn))return FORMA_INSTINTO;
+  if(/Super Saiyajin 3/i.test(fn))return FORMA_SSJ3;
+  if(/Super Saiyajin 2/i.test(fn))return FORMA_SSJ2;
+  if(/Super Saiyajin 4/i.test(fn))return FORMA_SSJ4;
+  if(/Blue/i.test(fn))return FORMA_BLUE;
+  if(/Deus/i.test(fn))return FORMA_DEUS;
+  if(/Rose|Rosé/i.test(fn))return FORMA_ROSE;
+  if(/Lendário|Lendario/i.test(fn))return FORMA_LENDARIO;
+  if(/Super Saiyajin/i.test(fn))return FORMA_SSJ;
+  return null;
+}
+
+/* Cabelo fiel por forma — sobrepõe o perfil A4 da v26 (linhas 9523–9530).
+   Deus (anime): cabelo vermelho, menos espetado que o SSJ, chama curta,
+   penteado mais para trás; Blue: como o SSJ, um pouco mais alto e fechado;
+   Instinto: prateado, comportado, penteado para trás (v26 já tinha, mantido);
+   Lendário (Broly): verde, mais alto e aberto. SSJ/SSJ2/SSJ3 mantêm o A4. */
+function perfilCabeloOnda2(h,forma,base){
+  var p={altura:base.altura,abertura:base.abertura,extra:base.extra,
+         fino:base.fino,paraTras:base.paraTras};
+  var k=classificarFormaOnda2(forma);
+  if(!k)return p;
+  if(k===FORMA_SSJ3){p.altura=1.3;p.abertura=1.1;p.extra=2;p.fino=0.9;p.paraTras=0;}
+  else if(k===FORMA_SSJ2){p.altura=1.55;p.abertura=1.25;p.extra=4;p.fino=0.8;p.paraTras=0;}
+  else if(k===FORMA_INSTINTO){p.altura=1.18;p.abertura=0.85;p.extra=1;p.fino=1.05;p.paraTras=0.18;}
+  else if(k===FORMA_DEUS){p.altura=1.12;p.abertura=0.95;p.extra=1;p.fino=0.85;p.paraTras=0.08;}
+  else if(k===FORMA_BLUE){p.altura=1.45;p.abertura=1.2;p.extra=3;p.fino=0.85;p.paraTras=0;}
+  else if(k===FORMA_ROSE){p.altura=1.35;p.abertura=1.15;p.extra=2;p.fino=0.9;p.paraTras=0;}
+  else if(k===FORMA_LENDARIO){p.altura=1.5;p.abertura=1.3;p.extra=4;p.fino=0.8;p.paraTras=0;}
+  else if(k===FORMA_SSJ){p.altura=1.35;p.abertura=1.15;p.extra=2;p.fino=0.9;p.paraTras=0;}
+  else if(k===FORMA_SSJ4){p.altura=1.1;p.abertura=1;p.extra=0;p.fino=1;p.paraTras=0;}
+  return p;
+}
+
+/* Olho fiel por herói/forma — complementa corOlhoForma (v26, 1648–1657),
+   que só olha a forma. Freeza tem olhos vermelhos, Cell rosa/vermelho,
+   Gohan Besta olhos vermelhos. Devolve `base` quando nada muda. */
+function corOlhoOnda2(h,forma,base){
+  if(!h)return base;
+  if(h.id==="015")return "#ff2a2a";                    /* Gohan Besta */
+  if(h.id==="003"||h.id==="017")return "#e01e1e";      /* Freeza / Freeza Dourado */
+  if(h.id==="004")return "#ff5e7a";                    /* Cell */
+  return base;
+}
+
+/* Efeitos novos da aura por forma. Só detalhe>=1 (Médio+); Baixo/Lite
+   (detalhe 0) não ganha mesh nenhum. Custo: SSJ2 +1 Points (10 pts),
+   Deus +1 cone, Instinto +1 toro — 1 draw call cada, só no transformado.
+   Devolve {raios,chama,halo}; o BLOCO 3 guarda isto em g.userData. */
+function criarEfeitosAuraFormaOnda2(g,forma,bulk,detalhe,corAura){
+  var out={raios:null,chama:null,halo:null};
+  if(!forma||detalhe<1||typeof THREE==="undefined")return out;
+  var k=classificarFormaOnda2(forma);
+  var flags=k?AURA_FORMA[k]:null;
+  if(!flags)return out;
+  if(flags.raios){
+    var q=10,pos=[];
+    for(var i=0;i<q;i++){
+      var a=Math.random()*Math.PI*2,r=0.4+Math.random()*0.45;
+      pos.push(Math.cos(a)*r*bulk,0.6+Math.random()*2.2,Math.sin(a)*r*bulk);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:0.13,
+      transparent:true,opacity:0.9,depthWrite:false,
+      blending:THREE.AdditiveBlending,color:new THREE.Color("#fff6b0")}));
+    pts.visible=true;pts.renderOrder=7;g.add(pts);out.raios=pts;
+  }else if(flags.chama){
+    var chama=new THREE.Mesh(new THREE.ConeGeometry(0.5*bulk,2.0,16,1,true),
+      new THREE.MeshBasicMaterial({color:new THREE.Color("#ff5a2a"),
+        transparent:true,opacity:0.10,blending:THREE.AdditiveBlending,
+        depthWrite:false,side:THREE.BackSide}));
+    chama.position.y=1.3;chama.renderOrder=6;g.add(chama);out.chama=chama;
+  }else if(flags.halo){
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.55*bulk,0.022,8,32),
+      new THREE.MeshBasicMaterial({color:new THREE.Color("#f2f6ff"),
+        transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,
+        depthWrite:false}));
+    halo.position.y=2.62;halo.rotation.x=Math.PI/2.4;halo.renderOrder=6;
+    g.add(halo);out.halo=halo;
+  }
+  return out;
+}
+
+/* Animação por frame dos efeitos do BLOCO 3 — chamada em sincronizarLutador.
+   Barato: só opacidade/rotação/escala de 1 objeto; nada é criado por frame.
+   SSJ2: faísca (opacidade pisca); Deus: chama pulsa; Instinto: halo gira
+   devagar, calmo — o oposto do SSJ, como no anime. */
+function sincronizarAuraFormaOnda2(f,u,forma,tempo){
+  if(!forma||!u)return;
+  var k=classificarFormaOnda2(forma);
+  if(k===FORMA_SSJ2&&u.raiosForma){
+    u.raiosForma.visible=true;
+    u.raiosForma.material.opacity=0.45+Math.random()*0.5;
+    u.raiosForma.rotation.y+=0.22;
+  }else if(k===FORMA_DEUS&&u.chamaDeus){
+    var p=1+Math.sin(tempo*9+(u.fase||0))*0.08;
+    u.chamaDeus.scale.set(p,1+Math.sin(tempo*7)*0.06,p);
+    u.chamaDeus.rotation.y+=0.05;
+  }else if(k===FORMA_INSTINTO&&u.haloUI){
+    u.haloUI.rotation.z+=0.012;
+    u.haloUI.material.opacity=0.45+Math.sin(tempo*2)*0.1;
+  }
+}
+
+/* Expressão por forma — mapeia a expressão da pose para a variante da
+   forma. As variantes são criadas pelo BLOCO 6 (depois de EXPRESSOES_ROSTO).
+   Instinto Superior transformando: olhar calmo, não arregalado (o UI não
+   grita); Broly Lendário golpeando: sobrancelha no máximo. */
+function expressaoPorFormaOnda2(forma,expr){
+  var k=classificarFormaOnda2(forma);
+  if(!k)return expr;
+  if(k===FORMA_INSTINTO&&expr==="transformando")return "transformandoUI";
+  if(k===FORMA_LENDARIO&&expr==="golpe")return "golpeFera";
+  return expr;
+}
+
+/* Pose fiel por forma — SÓ inclinação da cabeça, aplicada DEPOIS de
+   `u.cabeca.rotation.x=pose.cabecaX` (que é reescrito todo frame, então o
+   delta não acumula). Não toca ombro/quadril/perna: soco, chute, guarda,
+   passo e SUPER continuam idênticos. UI: queixo levantado, calmo;
+   SSJ3: cabeça levemente baixa (peso do cabelo comprido). */
+function aplicarPoseFormaOnda2(f,u,forma){
+  if(!forma||!u||!u.cabeca)return;
+  var k=classificarFormaOnda2(forma);
+  if(k===FORMA_INSTINTO)u.cabeca.rotation.x-=0.05;
+  else if(k===FORMA_SSJ3)u.cabeca.rotation.x+=0.04;
+  else if(k===FORMA_LENDARIO)u.cabeca.rotation.x+=0.03;
+}
+
+/* Correções de dados canônicos (heróis + transformações). Roda UMA vez,
+   logo após HEROI_POR_ID (linha 1322). Idempotente: cada item verifica se
+   já existe antes de inserir (rodar 2x não duplica).
+   SEGURANÇA: f.forma é só de batalha (novoLutador, linha 5427: forma:-1,
+   nunca salvo em S), então reordenar/inserir transformações NÃO quebra
+   save nenhum. Custo/energia/duração de transformar não mudam
+   (tentarTransformar, CUSTO_TRANSFORMAR=50, intactos). */
+function aplicarCorrecoesHeroisOnda2(){
+  if(typeof HEROI_POR_ID==="undefined")return;
+  function temTrans(h,re){return h.trans.some(function(t){return re.test(t.nome)});}
+  var goku=HEROI_POR_ID["001"],vegeta=HEROI_POR_ID["002"],
+      trunks=HEROI_POR_ID["022"],caulifla=HEROI_POR_ID["027"];
+  /* Goku 001: faltava o Blue canônico (SSJ→SSJ2→SSJ3→Deus→BLUE→UI).
+     Insere antes do Ultra Instinto (último); mult 2.2 entre Deus 2.05 e UI 2.4. */
+  if(goku&&!temTrans(goku,/Blue/i))
+    goku.trans.splice(goku.trans.length-1,0,
+      T("Super Saiyajin Blue","#35c8ff",AZULAURA,2.2));
+  /* Vegeta 002: faltavam SSJ2 e Deus canônicos. Insere antes do Blue. */
+  if(vegeta){
+    var ib=-1;
+    vegeta.trans.forEach(function(t,i){if(/Blue/i.test(t.nome))ib=i;});
+    if(ib<0)ib=vegeta.trans.length;
+    var ins=[];
+    if(!temTrans(vegeta,/Super Saiyajin 2/i))
+      ins.push(T("Super Saiyajin 2","#ffe27a",AUREO,1.55));
+    if(!temTrans(vegeta,/Deus/i))
+      ins.push(T("Super Saiyajin Deus","#e63e2e",VERMELHOAURA,1.75));
+    if(ins.length)vegeta.trans.splice.apply(vegeta.trans,[ib,0].concat(ins));
+  }
+  /* Trunks do Futuro 022: SSJ2 canônico (só tinha SSJ). */
+  if(trunks&&!temTrans(trunks,/Super Saiyajin 2/i))
+    trunks.trans.push(T("Super Saiyajin 2","#ffe27a",AUREO,1.6));
+  /* Caulifla 027: pulava direto para o SSJ2; SSJ1 canônico vem antes. */
+  if(caulifla&&!caulifla.trans.some(function(t){return t.nome==="Super Saiyajin";}))
+    caulifla.trans.unshift(T("Super Saiyajin","#ffd54a",AUREO,1.35));
+  /* Gohan Besta 015: cabelo preto estava errado — no anime é prateado/cinza. */
+  var besta=HEROI_POR_ID["015"];
+  if(besta)besta.cabelo="#e8e8f0";
+  /* Goku SSJ4 019: cabelo comprido preto até a cintura (extra "cabelao"
+     já existe na v26 e desenha as mechas longas nas costas). */
+  var ssj4=HEROI_POR_ID["019"];
+  if(ssj4)ssj4.extra="cabelao";
+}
+aplicarCorrecoesHeroisOnda2();
+
 function custoTime(){return S.time.reduce(function(a,id){return a+(HEROI_POR_ID[id]?HEROI_POR_ID[id].custo:0)},0)}
 function tetoCustoTime(){return Math.min(200,60+Math.max(0,S.nivel-1)*2)}
 
@@ -1374,8 +1581,8 @@ F("S4-F05","O Super Saiyajin 3",[E("Majin Buu (gordo, fúria)","005",20000,11000
 F("S4-F06","A fusão dos pequenos",[E("Super Buu","144",22000,12000)],25500,4500,5,"terra",{"fusao": "F6 Super Buu"}),
 F("S4-F07","O Buu absorve tudo",[E("Super Buu (Gotenks absorvido)","141",24000,13000)],26500,5000,5,"terra",{"fusao": "F7 Gotenks Super Saiyajin 3"}),
 F("S4-F08","O guerreiro místico",[E("Super Buu (Gohan absorvido)","140",26000,14000)],27500,6000,6,"terra",{"fusao": "F8 Gohan Místico + F9 A Absorção e a Fusão"}),
-F("S4-F09","A dança da fusão",[E("Kid Buu","139",28000,15000)],28500,7000,7,"kaioh",{"fusao": "F10 Vegetto + F11 Kid Buu"}),
-F("S4-F10","A Genki Dama do universo",[E("Kid Buu (poder total)","139",30000,16000)],30000,10000,12,"kaioh",{"fusao": "F12 A Genki Dama Final", "carta": "007", "titulo": "Herói da Genki Dama"})]},
+F("S4-F09","A dança da fusão",[E("Kid Buu","139",28000,15000)],28500,7000,7,"terra",{"fusao": "F10 Vegetto + F11 Kid Buu"}),
+F("S4-F10","A Genki Dama do universo",[E("Kid Buu (poder total)","139",30000,16000)],30000,10000,12,"kaioshin",{"fusao": "F12 A Genki Dama Final", "carta": "007", "titulo": "Herói da Genki Dama"})]},
 {id:"S5",nome:"Saga Bills",desc:"O Deus da Destruição acordou com fome!",energia:12,desbloqueio:"Completar S4 + nível 20",fases:[
 F("S5-F01","A profecia do Super Saiyajin Deus",[E("Soldado de Bills","084",1500,1200),E("Soldado de Bills","084",1500,1200),E("Soldado de Bills","084",1500,1200)],2000,500,1,"terra",{}),
 F("S5-F02","O deus acorda com fome",[E("Bills (forma contida)","009",3000,2000)],3000,800,1,"terra",{}),
@@ -1385,8 +1592,8 @@ F("S5-F05","Goku vira Deus",[E("Goku Super Saiyajin Deus (treino)","174",8000,50
 F("S5-F06","O ritual dos saiyajins",[E("Gohan","020",6000,3800),E("Goten","048",5000,3200),E("Trunks","049",5000,3200),E("Vegeta (apoio)","002",7000,4200)],9000,2500,3,"terra",{}),
 F("S5-F07","O soco que abala o universo",[E("Bills (80%)","009",12000,7000)],11000,3000,4,"terra",{}),
 F("S5-F08","A energia que some",[E("Bills (100%)","009",14000,8000)],13000,4000,4,"terra",{}),
-F("S5-F09","Whis intervém",[E("Whis (treino cronometrado)","033",16000,9000)],15000,5000,5,"kaioh",{"fusao": "cena: treino com o Whis"}),
-F("S5-F10","O deus vira amigo",[E("Bills (poder total)","009",20000,11000)],18000,8000,10,"terra",{"carta": "033"})]},
+F("S5-F09","Whis intervém",[E("Whis (treino cronometrado)","033",16000,9000)],15000,5000,5,"bills",{"fusao": "cena: treino com o Whis"}),
+F("S5-F10","O deus vira amigo",[E("Bills (poder total)","009",20000,11000)],18000,8000,10,"bills",{"carta": "033"})]},
 {id:"S6",nome:"Saga Goku Black",desc:"O futuro em ruínas chama por ajuda!",energia:15,desbloqueio:"Completar S5 + nível 25",fases:[
 F("S6-F01","O futuro em ruínas",[E("Soldado de Black","084",3000,2200),E("Soldado de Black","084",3000,2200),E("Soldado de Black","084",3000,2200),E("Soldado de Black","084",3000,2200)],4000,1000,2,"destruida",{"fusao": "B1 O Mensageiro do Futuro"}),
 F("S6-F02","O homem de preto",[E("Goku Black","011",6500,4200)],6000,1500,2,"destruida",{"fusao": "B2 O Homem de Preto"}),
@@ -1535,12 +1742,38 @@ var CHEFES=[
 var CHEFE_POR_ID={};CHEFES.forEach(function(c){CHEFES&& (CHEFE_POR_ID[c.id]=c)});
 var ARENAS={
  terra:{nome:"Planície da Terra",idCanonico:"terra-planicie",ceu:"#35b6ff",ceu2:"#bdeaff",chao:"#4fae4a",rocha:"#8a7a66",neblina:"#bdeaff",poeira:"#b8a88a",sol:"#fff2d0",solInt:2.1,solPos:[7,13,7],hemiCeu:"#cfeaff",hemiChao:"#3a5a2e",hemiInt:0.95,rim:"#7ae2ff"},
- namek:{nome:"Planeta Namekusei",idCanonico:"namekusei",ceu:"#7ad98a",ceu2:"#d8ffd0",chao:"#2e8b8b",rocha:"#3fae5a",neblina:"#c9ffd8",poeira:"#7ab87a",sol:"#fff8dc",solInt:2.0,solPos:[8,12,6],hemiCeu:"#d8ffd0",hemiChao:"#1c5a3a",hemiInt:0.95,rim:"#a5ffcb"},
+ namek:{nome:"Planeta Namekusei",idCanonico:"namekusei",ceu:"#7ad98a",ceu2:"#d8ffd0",chao:"#2e8b8b",rocha:"#3fae5a",neblina:"#c9ffd8",poeira:"#7ab87a",sol:"#fff8dc",solInt:2.0,solPos:[8,12,6],hemiCeu:"#d8ffd0",hemiChao:"#1c5a3a",hemiInt:0.95,rim:"#a5ffcb",sois:3},
  torneio:{nome:"Torneio de Artes Marciais",idCanonico:"torneio-artes-marciais",ceu:"#35b6ff",ceu2:"#ffe9a8",chao:"#e8dcc0",rocha:"#b8a888",neblina:"#ffe9a8",poeira:"#d8c890",porSol:true,sol:"#ff9a3c",solInt:2.4,solPos:[10,4.5,6],hemiCeu:"#ffd9a8",hemiChao:"#5a3a2e",hemiInt:0.9,rim:"#ff9a5c"},
  kaioh:{nome:"Planeta do Kaioh do Norte",idCanonico:"planeta-kaioh",ceu:"#1c2a6e",ceu2:"#5e7bff",chao:"#57c96e",rocha:"#8a7a66",neblina:"#3a4a9e",poeira:"#b8a88a",noturna:true,sol:"#9db8ff",solInt:1.1,solPos:[-6,12,-5],hemiCeu:"#9db8ff",hemiChao:"#1c2a4e",hemiInt:0.6,rim:"#7aa5ff"},
  poder:{nome:"Arena do Torneio do Poder",idCanonico:"torneio-do-poder",ceu:"#12082e",ceu2:"#3a1c7a",chao:"#4a3a6e",rocha:"#6e5a9e",neblina:"#24124e",poeira:"#999999",noturna:true,sol:"#b9a5ff",solInt:1.5,solPos:[6,12,-6],hemiCeu:"#b9a5ff",hemiChao:"#24124e",hemiInt:0.65,rim:"#b9a5ff"},
  destruida:{nome:"Terra destruída",idCanonico:"terra-destruida",ceu:"#2a0a12",ceu2:"#6e1c2a",chao:"#4a3a3a",rocha:"#6e5a5a",neblina:"#3a1218",poeira:"#999999",noturna:true,porSol:true,sol:"#ff6a3c",solInt:1.9,solPos:[9,5,-7],hemiCeu:"#ff9a7a",hemiChao:"#2a1218",hemiInt:0.7,rim:"#ff7a5c"},
- nave:{nome:"Nave do Cooler em órbita",idCanonico:"terra-destruida",ceu:"#04081e",ceu2:"#0b3d91",chao:"#3a4a6e",rocha:"#8a9ab8",neblina:"#0a1a3a",poeira:"#999999",noturna:true,sol:"#cfe4ff",solInt:1.6,solPos:[5,14,4],hemiCeu:"#8fb8ff",hemiChao:"#0a1a3a",hemiInt:0.55,rim:"#8fb8ff"}
+ nave:{nome:"Nave do Cooler em órbita",idCanonico:"terra-destruida",ceu:"#04081e",ceu2:"#0b3d91",chao:"#3a4a6e",rocha:"#8a9ab8",neblina:"#0a1a3a",poeira:"#999999",noturna:true,sol:"#cfe4ff",solInt:1.6,solPos:[5,14,4],hemiCeu:"#8fb8ff",hemiChao:"#0a1a3a",hemiInt:0.55,rim:"#8fb8ff"},
+ /* PLANETA_VEGETA: ceu vermelho/laranja, terreno rochoso e arido (anime: o
+    Planeta Vegeta, lar dos Saiyajins, tem ceu avermelhado e pedras por todo lado). */
+ vegeta:{nome:"Planeta Vegeta",idCanonico:"planeta-vegeta",ceu:"#c93a1a",ceu2:"#ff9a4a",chao:"#8a4a2a",rocha:"#6e2a1a",neblina:"#e08a5a",poeira:"#c98a5a",porSol:true,sol:"#ffb37a",solInt:2.2,solPos:[9,6,6],hemiCeu:"#ffb37a",hemiChao:"#4a1a0e",hemiInt:0.9,rim:"#ff7a3c"},
+ /* PLANETA_KAIOSHIN: mundo sagrado, calmo e luminoso (anime: o planeta dos
+    Kaioshins, verde-claro, com construcoes brancas e douradas e a Espada Z). */
+ kaioshin:{nome:"Planeta dos Kaioshins",idCanonico:"planeta-kaioshin",ceu:"#6ec2ff",ceu2:"#eafaff",chao:"#7ac96e",rocha:"#c9b8a8",neblina:"#d8f4ff",poeira:"#b8d8a8",sol:"#fff8dc",solInt:2.3,solPos:[7,14,6],hemiCeu:"#eafaff",hemiChao:"#3a6a3e",hemiInt:1.0,rim:"#a5e2ff"},
+ /* PLANETA_BILLS: roxo, templo do Bills (anime: o planeta do Bills e roxo,
+    com o templo onde ele dorme e onde o Goku treina com o Whis). */
+ bills:{nome:"Planeta do Bills",idCanonico:"planeta-bills",ceu:"#2a0e4e",ceu2:"#7a3adf",chao:"#5a3a8a",rocha:"#8a6ac9",neblina:"#3a1a6e",poeira:"#9a8ac9",noturna:true,sol:"#c9a5ff",solInt:1.5,solPos:[6,12,-6],hemiCeu:"#c9a5ff",hemiChao:"#1c0e3a",hemiInt:0.7,rim:"#b9a5ff"}
+};
+
+/* ============ PLANETA_SAGA_MAP (onda 2 v27, informativo p/ o integrador) ============
+   Tabela saga -> planeta (a arena de cada fase vive no arg "arena" do F() em
+   SAGAS; este mapa e a referencia canonica. Edits S1-S4 abaixo aplicam as
+   4 trocas de fase. "sem fase" = planeta sem fase de saga; entra no Duelo
+   e na Batalha Rapida (sorteio, edit P9). */
+var SAGA_PLANETA={
+ S1:{saga:"Saga Saiyajin",planeta:"terra",motivo:"Os Saiyajins chegam a Terra"},
+ S2:{saga:"Saga Freeza",planeta:"namek",motivo:"Toda a saga acontece em Namekusei"},
+ S3:{saga:"Saga Cell",planeta:"terra/torneio",motivo:"F01-F06 Terra; F07-F10 ringue do torneio"},
+ S4:{saga:"Saga Majin Buu",planeta:"terra/kaioshin",motivo:"F08 Terra; F09 Terra (fusao no Templo Sagrado); F10 kaioshin (luta final vs Kid Buu no planeta dos Kaioshins)"},
+ S5:{saga:"Saga Bills",planeta:"terra/bills",motivo:"F01-F08 Terra (luta na Terra); F09-F10 bills (treino com o Whis no planeta do Bills)"},
+ S6:{saga:"Saga Goku Black",planeta:"destruida",motivo:"O futuro em ruinas (Terra destruida)"},
+ S7:{saga:"Saga Torneio do Poder",planeta:"poder",motivo:"Arena do Torneio do Poder"},
+ S8:{saga:"Saga GT",planeta:"terra/destruida",motivo:"F01-F06 Terra; F07-F10 Terra destruida (dragoes)"},
+ EXTRA:{saga:"(sem fase de saga)",planeta:"vegeta",motivo:"Planeta Vegeta foi destruido pelo Freeza antes de S1; arena de Duelo/Batalha Rapida"}
 };
 
 
@@ -1657,6 +1890,7 @@ function corOlhoForma(forma){
 }
 /* cor do raio por super ataque */
 function corRaioDe(f){
+ if(f&&f.golpeAtivo&&f.golpeAtivo.cor)return f.golpeAtivo.cor;
  var nome=(f&&f.superNome)||"";
  if(/Kamehameha/i.test(nome))return"#7fd4ff";
  if(/Galick/i.test(nome))return"#b04dff";
@@ -1930,6 +2164,405 @@ Object.keys(FALAS_MAIS).forEach(function(ch){
    if(lista.indexOf(f)<0)lista.push(f)});
  });
 });
+/* ============================================================================
+   PATCH ONDA 2 — HISTÓRIA E DIÁLOGOS (v27) — Dragon Ball Z — Batalha em 3D
+   Esquadrão HISTÓRIA E DIÁLOGOS. Base: v26 (SHA1 24f967cffccebd1cbd723fe30fb991864c7fc910).
+   NÃO edita nada existente: só ADICIONA dados e funções novas, e mescla
+   textos novos nos grupos que já existem (mesmo padrão v24: NARRADOR_MAIS2
+   e FALAS_MAIS, com dedup). Nenhuma mudança em save/código curto (DBZ1. +
+   JSON continuam carregando saves antigos), nenhum áudio novo, nenhum
+   controle de volume, nada de multiplayer real, nada de APK.
+   Integração: ver NOTAS-INTEGRACAO.md — 4 pontos de gancho pequenos.
+   Marcadores únicos: SAGA_PLANETA, PLANETAS_DBZ, PLANETA_DA_FASE,
+   ARENA_PLANETA, SAGA_RESUMO, DIALOGO_FASES, DIALOGO_CHEFES,
+   NARRADOR_ANIME, MOMENTO_NARRADOR, FALAS_ANIME, DIALOGO_.
+   ========================================================================== */
+
+/* ================= 1. TABELA SAGA -> PLANETA (mesma tabela do esquadrão
+   de planetas — nomes combinados: TERRA, NAMEK, VEGETA, KAIOSHIN,
+   OUTRO_MUNDO, BILLS. A saga inteira fica no planeta principal; fases
+   que mudam de planeta usam PLANETA_DA_FASE abaixo. ================= */
+var SAGA_PLANETA={
+ S1:"TERRA",   /* Saga Saiyajin: os Saiyajins chegam à Terra */
+ S2:"NAMEK",   /* Saga Freeza: Namekusei */
+ S3:"TERRA",   /* Saga Cell: Terra */
+ S4:"TERRA",   /* Saga Majin Buu: Terra (final no planeta do Kaioshin) */
+ S5:"BILLS",   /* Saga Bills: festa na Terra, luta no planeta do Bills */
+ S6:"TERRA",   /* Saga Goku Black: Terra do futuro, em ruínas */
+ S7:"OUTRO_MUNDO", /* Torneio do Poder: Mundo do Vazio, fora dos universos */
+ S8:"TERRA",   /* Saga GT: começa na Terra, viagem pelo espaço */
+ H1:"BILLS",   /* Extra H1 — Treino do Whis: planeta do Bills */
+ H2:"TERRA",   /* Extra H2 — Ressurreição de Freeza: Terra */
+ H3:"VEGETA",  /* Extra H3 — Bardock: Planeta Vegeta */
+ H4:"TERRA"    /* Extra H4 — Trunks do Futuro: Terra do futuro */
+};
+/* Fases que acontecem noutro planeta que não o da saga. */
+var PLANETA_DA_FASE={
+ "S4-F09":"TERRA",    /* RECONCILIADO v27: fusao no Templo Sagrado (Terra) — troca S1 do esquadrão planetas; S4-F10 fica KAIOSHIN */
+ "S4-F10":"KAIOSHIN", /* Genki Dama final no planeta do Kaioshin */
+ "S5-F09":"BILLS",    /* Treino com o Whis no planeta do Bills */
+ "S5-F10":"BILLS"     /* Bills poder total no planeta do Bills */
+};
+/* Dados de exibição dos planetas (mesmos códigos do esquadrão de planetas). */
+var PLANETAS_DBZ={
+ TERRA:{nome:"Terra",icone:"🌍",desc:"O planeta do Goku — casa dos Guerreiros Z."},
+ NAMEK:{nome:"Namekusei",icone:"🟢",desc:"Planeta verde dos namekuseijins e das Esferas do Dragão."},
+ VEGETA:{nome:"Planeta Vegeta",icone:"🔴",desc:"Planeta natal dos Saiyajins, destruído pelo Freeza."},
+ KAIOSHIN:{nome:"Planeta do Kaioshin",icone:"✨",desc:"Mundo sagrado dos Kaioshins, onde a Genki Dama final nasceu."},
+ OUTRO_MUNDO:{nome:"Outro Mundo",icone:"🌌",desc:"O Mundo do Vazio, onde o Torneio do Poder decide os universos."},
+ BILLS:{nome:"Planeta do Bills",icone:"🐱",desc:"Casa do Deus da Destruição Bills e do anjo Whis."}
+};
+/* Arena v26 -> planeta (para o esquadrão de planetas). ATENÇÃO: a arena
+   "kaioh" é usada na v26 tanto para o Planeta do Kaioh (S4-F09/F10) quanto
+   para o planeta do Bills (H1 e S5-F09/F10). A chave da arena SOZINHA não
+   distingue os dois: use sempre planetaDaFase(faseId) / planetaDaSaga(). */
+var ARENA_PLANETA={
+ terra:"TERRA",namek:"NAMEK",torneio:"TERRA",kaioh:"KAIOSHIN",
+ poder:"OUTRO_MUNDO",destruida:"TERRA",nave:"TERRA"
+};
+function planetaDaSaga(sagaId){return SAGA_PLANETA[sagaId]||"TERRA"}
+function planetaDaFase(faseId){
+ if(PLANETA_DA_FASE[faseId])return PLANETA_DA_FASE[faseId];
+ if(typeof SAGA_DA_FASE!=="undefined"&&SAGA_DA_FASE[faseId])
+  return planetaDaSaga(SAGA_DA_FASE[faseId].id);
+ return"TERRA";
+}
+function nomePlaneta(cod){var p=PLANETAS_DBZ[cod];return p?p.nome:cod}
+function iconePlaneta(cod){var p=PLANETAS_DBZ[cod];return p?p.icone:"🌍"}
+
+/* ================= 2. RESUMO CANÔNICO DE CADA SAGA (mostrado no modal
+   de diálogo antes da luta, 1-2 frases fiéis ao anime). ================= */
+var SAGA_RESUMO={
+ S1:"Raditz revela que Goku é um Saiyajin e sequestra Gohan. Goku e Piccolo se unem, e um ano depois Vegeta e Nappa chegam à Terra.",
+ S2:"Goku e os amigos viajam a Namekusei atrás das Esferas do Dragão. Freeza mata Kuririn, e a fúria de Goku desperta o Super Saiyajin.",
+ S3:"Um androide do futuro avisa da ameaça. Cell absorve os Androides 17 e 18, fica perfeito e cria os Jogos de Cell. Gohan desperta o Super Saiyajin 2.",
+ S4:"O mago Babidi desperta Majin Buu. Vegeta se sacrifica, Gotenks e Gohan lutam, Vegetto surge, e a Genki Dama final decide tudo.",
+ S5:"O Deus da Destruição Bills acorda procurando o Deus Super Saiyajin. Goku vira Deus com o ritual e luta com Bills no espaço.",
+ S6:"Trunks volta do futuro: um Goku do mal, o Goku Black, e o deus Zamasu querem o Plano Zero Mortais. A esperança vira espada.",
+ S7:"Oito universos lutam no Torneio do Poder. Quem perde, some. Goku desperta o Instinto Superior contra Jiren, o mais forte.",
+ S8:"Goku vira criança de novo. Baby toma a Terra, os dragões malignos nascem das Esferas, e o Super Saiyajin 4 é a última esperança.",
+ H1:"Whis treina Goku e Vegeta no planeta do Bills. O ki divino não se sente — se aprende.",
+ H2:"Freeza é ressuscitado e treina quatro meses. Ele volta dourado para se vingar de Goku.",
+ H3:"Bardock, pai do Goku, vê o futuro: Freeza vai destruir o Planeta Vegeta. Ele luta sozinho até o fim.",
+ H4:"No futuro de Trunks, os Androides 17 e 18 mataram todos. Gohan do Futuro treina Trunks, que volta no tempo para avisar."
+};
+
+/* ================= 3. DIÁLOGOS POR FASE — DIALOGO_FASES =================
+   Formato: DIALOGO_FASES["S1-F01"]={antes:[["QUEM","fala"],...],
+   depois:[["QUEM","fala"],...]}. "antes" abre antes da luta (modal);
+   "depois" aparece na tela de vitória. Falas adaptadas do anime
+   (dublagem brasileira clássica), curtas para caber no balão/modal.
+   "🐱 GATO MALUCO" é o narrador gaúcho comentando dentro da cena. */
+var DIALOGO_FASES={
+"S1-F01":{antes:[["RADITZ","Kakarotto! Você esqueceu quem é? É um Saiyajin, um guerreiro!"],["GOKU","Eu não sou Kakarotto! Eu sou o Goku, e a Terra é a minha casa!"],["PICCOLO","Goku, esse cara é mais forte que nós dois juntos. Vamos ter que lutar juntos."]],depois:[["GOHAN","Papai! Eu... eu bati nele!"],["GOKU","Isso aí, Gohan! Você tem um poder escondido aí dentro!"]]},
+"S1-F02":{antes:[["RADITZ","Seu irmãozinho tem um poder incrível... vou levá-lo comigo!"],["GOKU","Solta o meu filho, Raditz!"],["PICCOLO","Goku, segura ele! Eu vou usar o Makankosappo!"]],depois:[["PICCOLO","Goku... você se sacrificou para salvar a Terra."],["GOKU","Cuida do Gohan por mim, Piccolo. Eu volto... um dia."]]},
+"S1-F03":{antes:[["PICCOLO","Gohan, de hoje em diante eu sou o seu mestre. Nada de moleza!"],["GOHAN","Mas... mas eu só tenho quatro anos!"],["PICCOLO","E daí? Saiyajin não chora. Treina!"]],depois:[["GOHAN","Eu consegui! Eu sobrevivi sozinho no deserto!"],["PICCOLO","Hmph. O garoto tem garra... talvez vire um guerreiro."]]},
+"S1-F04":{antes:[["NAPPA","Vegeta, esses vermes da Terra vão pagar por terem matado o Raditz."],["VEGETA","Calma, Nappa. Primeiro a gente se diverte com os Saibamen."],["KURIRIN","Saibamen... aqueles bichinhos verdes explodem! Cuidado!"]],depois:[["YAMCHA","Eu... eu não vou deixar vocês passarem!"],["🐱 GATO MALUCO","Bah, que luta braba, tchê! O pampa inteiro sentiu essa!"]]},
+"S1-F05":{antes:[["VEGETA","Plante mais Saibamen, Nappa. Quero ver esses fracos caírem um por um."],["TIEN","Não vamos recuar! A Terra é nossa!"],["CHAOS","Eu também luto! Mesmo pequenininho!"]],depois:[["KURIRIN","A gente aguentou... mas o Nappa ainda está aí."],["PICCOLO","Segurem firme. O Goku está a caminho."]]},
+"S1-F06":{antes:[["NAPPA","HA! Vocês são insetos perto de mim!"],["PICCOLO","Ele é forte demais... alguém precisa parar esse monstro!"],["GOHAN","Eu não tenho medo de você, Nappa!"]],depois:[["NAPPA","Impossível... um pirralho me acertou?!"],["VEGETA","Nappa, seu inútil! Você me envergonha!"]]},
+"S1-F07":{antes:[["VEGETA","Nappa, chega de brincadeira. Acaba com eles de uma vez."],["PICCOLO","Gohan! Fica atrás de mim!"],["GOHAN","Não, senhor Piccolo! Eu também vou lutar!"]],depois:[["PICCOLO","Gohan... você vai ser um grande guerreiro. Eu... eu acredito em você."],["GOHAN","SENHOR PICCOLO! NÃO!"]]},
+"S1-F08":{antes:[["GOKU","Cheguei, pessoal! Desculpa a demora, o caminho da serpente é comprido!"],["VEGETA","Kakarotto! Então você voltou dos mortos?"],["GOKU","Voltei. E agora a luta é comigo!"]],depois:[["NAPPA","Vegeta... me perdoa..."],["VEGETA","Um Saiyajin que não serve para lutar não serve para nada!"]]},
+"S1-F09":{antes:[["VEGETA","Você é um guerreiro de classe baixa, Kakarotto! Um Saiyajin de verdade não perde!"],["GOKU","Eu sou um Saiyajin criado na Terra! E é por ela que eu luto!"],["VEGETA","Olha a lua cheia, Kakarotto... agora você vai ver o verdadeiro poder Saiyajin!"]],depois:[["GOKU","Ele virou um macaco gigante... o Oozaru!"],["YAJIROBE","Corta o rabo dele, Goku! É o ponto fraco!"]]},
+"S1-F10":{antes:[["VEGETA","Você não pode me vencer, Kakarotto! Eu sou o príncipe dos Saiyajins!"],["GOKU","Gohan, Kuririn... me deem as suas energias! GENKI DAMA!"],["KURIRIN","É agora! Todo mundo da Terra, levanta a mão!"]],depois:[["VEGETA","Eu... derrotado... por um classe baixa..."],["GOKU","Vai embora, Vegeta. Da próxima vez, a gente resolve isso direito."]]},
+"S2-F01":{antes:[["BULMA","Namekusei! O planeta das Esferas do Dragão!"],["GOHAN","A gente vai ressuscitar o Piccolo e os outros!"],["KURIRIN","Espero que o Freeza não esteja aqui..."]],depois:[["DENDÊ","Vocês vieram da Terra? O nosso vilarejo precisa de ajuda!"],["GOHAN","A gente vai ajudar, Dendê!"]]},
+"S2-F02":{antes:[["DODORIA","Ho! Mais terráqueos? O Freeza manda lembranças!"],["GOHAN","Você machucou os namekuseijins!"],["DODORIA","E daí? Eles são fracos, como vocês!"]],depois:[["VEGETA","Dodoria... você sempre foi um cachorrinho do Freeza."],["DODORIA","Vegeta! Você traiu o Freeza?!"]]},
+"S2-F03":{antes:[["ZARBON","Que coisa feia, Vegeta. Você estragou meu dia... e a minha beleza."],["VEGETA","Fala menos, Zarbon. Luta!"],["ZARBON","Você não sabe com quem está se metendo!"]],depois:[["VEGETA","Você é bonito, Zarbon. Pena que é fraco."],["ZARBON","Você vai pagar por isso, Vegeta!"]]},
+"S2-F04":{antes:[["ZARBON","Olha só para mim agora! Essa é a minha verdadeira forma!"],["VEGETA","Um monstro feio... ainda bem que a beleza não ganha luta."],["ZARBON","Vou te esmagar, Vegeta!"]],depois:[["VEGETA","Hmph. Nem transformado você me vence."],["🐱 GATO MALUCO","Bah, o Vegeta tá impossível hoje, tchê!"]]},
+"S2-F05":{antes:[["RECOOME","RECOOME! O grandão das Forças Especiais Ginyu!"],["BURTER","Eu sou o mais rápido do universo!"],["JEICE","E eu sou o mais bonito! Preparados para perder?"]],depois:[["GOKU","Vocês lutam bem... mas lutam pelo cara errado."],["RECOOME","O quê?! Ninguém nunca me venceu assim!"]]},
+"S2-F06":{antes:[["GINYU","Eu sou o Capitão Ginyu! E vou trocar de corpo com você, Goku!"],["GOKU","Trocar de corpo?! Nem pensar!"],["GINYU","TROCA DE CORPOS!"]],depois:[["GOKU","Meu corpo de volta! Essa foi por pouco!"],["VEGETA","Ginyu virou um sapo... que final ridículo."]]},
+"S2-F07":{antes:[["FREEZA","Ho ho ho... então você é o famoso Goku. Que poder de luta patético."],["GOKU","Você é o Freeza? O tirano que destruiu o Planeta Vegeta?"],["FREEZA","Eu destruo planetas antes do café da manhã."]],depois:[["VEGETA","Freeza! Eu vou te matar com as minhas próprias mãos!"],["FREEZA","Você? O príncipezinho chorão? Ho ho ho!"]]},
+"S2-F08":{antes:[["FREEZA","Você me obrigou a me transformar, Goku. Ninguém nunca me viu assim."],["PICCOLO","Ele ficou ainda mais forte..."],["FREEZA","Segunda forma... terceira forma... eu sou perfeito em todas!"]],depois:[["GOHAN","Papai, ele não para de ficar mais forte!"],["GOKU","Calma, Gohan. Eu ainda não mostrei tudo."]]},
+"S2-F09":{antes:[["FREEZA","Ho ho ho... o seu amiguinho careca vai explodir!"],["KURIRIN","Goku! Me ajuda!"],["GOKU","KURIRIN!!! NÃO!!!"]],depois:[["GOKU","Você... você matou o Kuririn... EU SOU O SUPER SAIYAJIN!"],["FREEZA","O quê?! Esse cabelo dourado... é a lenda?!"]]},
+"S2-F10":{antes:[["FREEZA","Namekusei vai explodir em cinco minutos, Goku! E você vai junto!"],["GOKU","Então a gente resolve isso agora! KAMEHAMEHA!"],["FREEZA","Você não pode me vencer! Eu sou o imperador do universo!"]],depois:[["GOKU","Freeza... você ainda está vivo? Toma metade da minha energia e vai embora."],["FREEZA","Seu idiota! Você vai se arrepender!"]]},
+"S3-F01":{antes:[["TRUNKS","Eu sou o Trunks. Vim do futuro para avisar: os Androides vão destruir tudo!"],["GOKU","Do futuro? E você é filho de quem?"],["TRUNKS","Isso não importa agora. Toma esse remédio — ele salva a sua vida."]],depois:[["TRUNKS","O Freeza mecânico caiu com um golpe só..."],["VEGETA","Quem é esse garoto? Ele é um Super Saiyajin!"]]},
+"S3-F02":{antes:[["ANDROIDE 19","Energia... preciso de energia..."],["GOKU","Meu coração... está doendo..."],["VEGETA","Sai daí, Kakarotto! Agora é a minha vez! EU SOU SUPER SAIYAJIN!"]],depois:[["VEGETA","Viu só, Kakarotto? Eu também sou um Super Saiyajin!"],["PICCOLO","O Vegeta conseguiu... ele treinou sem parar."]]},
+"S3-F03":{antes:[["DR. GERO","Eu sou o Androide 20! O Dr. Gero! E vou me vingar de você, Goku!"],["GOKU","Você criou os Androides para me matar?"],["DR. GERO","E eu vou absorver a energia de todos vocês!"]],depois:[["DR. GERO","Meu laboratório... os Androides 17 e 18 vão acordar!"],["TRUNKS","Não! Se eles acordarem, é o fim!"]]},
+"S3-F04":{antes:[["ANDROIDE 17","Acordei... e estou entediado. Vamos passear, 18?"],["ANDROIDE 18","Primeiro vamos resolver umas contas com o Dr. Gero."],["TRUNKS","São eles! Os Androides que destruíram o meu futuro!"]],depois:[["ANDROIDE 17","Vocês são fracos demais para nos entreter."],["VEGETA","Eu vou quebrar os dois no braço!"]]},
+"S3-F05":{antes:[["CELL","Eu sou o Cell... e preciso absorver os Androides para ficar perfeito."],["PICCOLO","Essa criatura tem o ki de todo mundo... Freeza, Vegeta, Goku..."],["CELL","Fujam, se quiserem. Eu sempre acho vocês."]],depois:[["TRUNKS","Ele absorveu uma cidade inteira..."],["PICCOLO","A gente precisa parar ele antes que fique perfeito."]]},
+"S3-F06":{antes:[["CELL","Androide 17... venha para mim. Você é parte da minha perfeição!"],["ANDROIDE 17","Sai de perto de mim, monstro!"],["CELL","Semiperfeito... falta só a 18!"]],depois:[["CELL","A Androide 18 é minha próxima refeição!"],["VEGETA","Eu vou te impedir, Cell!"]]},
+"S3-F07":{antes:[["CELL","Bem-vindos aos Jogos de Cell! O mundo inteiro está assistindo!"],["GOKU","Eu vou lutar com você, Cell. De homem para homem."],["CELL","Que emocionante! O campeão da Terra contra a perfeição!"]],depois:[["GOKU","Você é forte, Cell. Mas eu ainda não desisti."],["CELL","Desista, Goku. A perfeição não perde."]]},
+"S3-F08":{antes:[["CELL","Filhos! Brinquem com os amiguinhos do Goku!"],["CELL JR.","Kya kya kya!"],["GOHAN","Parem! Não machuquem os meus amigos!"]],depois:[["GOHAN","Eu... eu não aguento mais ver isso!"],["ANDROIDE 16","Gohan... solte a sua fúria. É o que o seu pai sempre soube."]]},
+"S3-F09":{antes:[["CELL","O que é isso?! O poder do garoto está explodindo!"],["GOHAN","Você matou o Androide 16... VOCÊ VAI PAGAR, CELL!"],["GOKU","É isso aí, Gohan! SUPER SAIYAJIN 2!"]],depois:[["CELL","Impossível... um garoto... me superou?!"],["GOHAN","A minha fúria é maior que a sua perfeição!"]]},
+"S3-F10":{antes:[["CELL","Se eu vou morrer, vou levar a Terra junto! KAMEHAMEHA!"],["GOKU","Gohan! Junta o seu ki com o meu! É o Kamehameha Pai e Filho!"],["GOHAN","Papai! Eu sinto a sua energia!"]],depois:[["GOHAN","A gente conseguiu... papai, você está vendo isso?"],["VEGETA","O garoto fez o que nenhum de nós conseguiu."]]},
+"S4-F01":{antes:[["BABIDI","O selo de Majin Buu vai se abrir... preciso de energia!"],["SPOPOVICH","Vamos sugar a energia desses lutadores do torneio!"],["GOHAN","Tem alguma coisa errada com esses dois..."]],depois:[["KAIOSHIN","O selo está quase aberto! Precisamos impedir o Babidi!"],["GOKU","Então bora! Antes que esse Buu acorde!"]]},
+"S4-F02":{antes:[["DABURA","Eu sou o Dabura, senhor das trevas! O meu cuspe vira pedra!"],["GOHAN","Cuidado! Não deixa ele cuspir em você!"],["DABURA","O meu mestre Babidi vai libertar o Majin Buu!"]],depois:[["DABURA","O meu mestre... vai me punir..."],["BABIDI","Inútil! O selo está quase aberto!"]]},
+"S4-F03":{antes:[["BABIDI","Vegeta... o seu coração tem ódio. Vire Majin e ganhe poder!"],["VEGETA","Eu só quero lutar com o Kakarotto! De novo!"],["GOKU","Vegeta! Não deixa o Babidi te controlar!"]],depois:[["VEGETA","Adeus, Bulma... Trunks... e até você, Kakarotto."],["GOKU","VEGETA! NÃO FAZ ISSO!"]]},
+"S4-F04":{antes:[["BABIDI","Acorde, Majin Buu! O seu mestre chegou!"],["BUU","Buu acordou... Buu quer doce!"],["GOKU","Esse é o monstro mais forte do universo?! Ele parece um... marshmallow?"]],depois:[["BUU","Buu quer chocolate!"],["VEGETA","Eu vou resolver isso sozinho. É a minha culpa."]]},
+"S4-F05":{antes:[["GOKU","Buu! Olha só o que eu aprendi no Outro Mundo... SUPER SAIYAJIN 3!"],["BUU","Cabelo comprido... Buu não gostou!"],["GOKU","É só o começo, Buu!"]],depois:[["GOKU","Eu ganhei tempo para o Trunks aprender a fusão."],["PICCOLO","O Goku confiou tudo nas crianças..."]]},
+"S4-F06":{antes:[["GOTENKS","Eu sou o Gotenks! O guerreiro mais forte e mais bonito do universo!"],["BUU","Criança chata... Buu vai te comer!"],["TRUNKS","A fusão deu certo! A gente é o Gotenks!"]],depois:[["GOTENKS","Viu só, Buu? A gente é demais!"],["BUU","Buu... Buu vai absorver vocês!"]]},
+"S4-F07":{antes:[["BUU","Buu absorveu o Gotenks! Agora Buu é o mais forte!"],["GOHAN","Eu voltei mais forte! Eu vou te parar, Buu!"],["BUU","Gohan... Buu quer absorver você também!"]],depois:[["BUU","Hahaha! O poder do Gohan agora é meu!"],["PICCOLO","Ele absorveu o Gohan... isso é muito ruim."]]},
+"S4-F08":{antes:[["GOHAN","Velho Kaiohshin, desbloqueia o meu poder! Eu vou salvar todo mundo!"],["KAIOSHIN","O poder místico... ele estava dormindo dentro de você, Gohan!"],["GOHAN","Agora eu sou o Gohan Místico!"]],depois:[["GOHAN","O Buu absorveu até o meu poder..."],["GOKU","Calma, Gohan. Eu e o Vegeta temos um plano: a fusão!"]]},
+"S4-F09":{antes:[["VEGETA","Kakarotto, vamos fazer a fusão! Os brincos Potara!"],["GOKU","Juntos somos o Vegetto! O guerreiro mais forte do universo!"],["KID BUU","Buu mau... Buu destrói tudo!"]],depois:[["VEGETTO","Você absorveu a gente, Buu? Que pena... a gente estava dentro de você!"],["GOKU","A fusão acabou, mas a gente libertou todo mundo!"]]},
+"S4-F10":{antes:[["GOKU","Vegeta, pede para todo mundo levantar as mãos! A Genki Dama precisa da energia de todos!"],["VEGETA","Povo da Terra! Levantem as mãos! É a última chance!"],["KID BUU","Buu não deixa! Buu destrói a bola!"]],depois:[["GOKU","A Genki Dama... conseguiu! O Buu se foi!"],["VEGETA","Kakarotto... você é o número um. Eu admito."]]},
+"S5-F01":{antes:[["WHIS","O senhor Bills sonhou com o Deus Super Saiyajin. Ele acordou... com fome."],["BILLS","Whis... cadê o meu pudim?"],["GOKU","Um Deus da Destruição? Isso é coisa séria!"]],depois:[["BILLS","Um Deus Super Saiyajin... existe mesmo? Vou descobrir."],["WHIS","Ele vai à Terra, senhor Goku. Prepare-se."]]},
+"S5-F02":{antes:[["BILLS","Então você é o Goku? O Saiyajin que derrotou o Freeza?"],["GOKU","Sou eu! E você é o Bills, o Deus da Destruição?"],["BILLS","Lute comigo. Quero ver se você é o guerreiro da profecia."]],depois:[["GOKU","Ele é forte demais... nem o Super Saiyajin 3 chegou perto!"],["BILLS","Fraco. O Deus Super Saiyajin não pode ser você."]]},
+"S5-F03":{antes:[["BULMA","Festa na Capsule Corp! Todo mundo convidado!"],["BILLS","Uma festa? Com comida? Eu adoro festas!"],["VEGETA","Não estraga a festa da Bulma, Bills... por favor."]],depois:[["BILLS","Cadê o pudim?! Quem comeu o MEU pudim?!"],["MAJIN BUU","Buu comeu... Buu comeu tudo!"]]},
+"S5-F04":{antes:[["BILLS","Você bateu na minha... quer dizer, VOCÊ ME DEU UM TAPA?!"],["VEGETA","NINGUÉM BATE NA MINHA BULMA!"],["BILLS","Interessante... um Saiyajin com coragem."]],depois:[["VEGETA","Eu... eu bati num Deus da Destruição!"],["BULMA","Vegeta! Você foi incrível!"]]},
+"S5-F05":{antes:[["SHENLONG","O Deus Super Saiyajin nasce quando seis Saiyajins justos juntam o poder!"],["GOKU","Seis Saiyajins... Gohan, Goten, Trunks, Vegeta, Pan... e eu!"],["GOKU","Eu sinto... um poder divino!"]],depois:[["GOKU","Eu virei um Deus Super Saiyajin!"],["BILLS","Finalmente! Um adversário de verdade!"]]},
+"S5-F06":{antes:[["GOHAN","Papai, a gente vai te dar o nosso poder!"],["GOTEN","A gente também!"],["TRUNKS","O ritual começou!"]],depois:[["VEGETA","Kakarotto... virou um deus. Inacreditável."],["GOKU","Vamos lá, Bills! Agora é de igual para igual!"]]},
+"S5-F07":{antes:[["BILLS","Os nossos socos estão abalando o universo inteiro, Goku!"],["GOKU","É sério isso?! A gente pode destruir o universo lutando?!"],["BILLS","Por isso eu gosto de você. Lute mais!"]],depois:[["WHIS","Se eles continuarem, o universo acaba em três socos."],["GOKU","Então eu vou segurar a onda... e atacar mais forte!"]]},
+"S5-F08":{antes:[["BILLS","A sua energia divina está sumindo, Goku. O tempo acabou?"],["GOKU","O poder de deus sumiu... mas eu aprendi a lutar com ele!"],["BILLS","Você absorveu o poder divino no seu corpo. Impressionante."]],depois:[["GOKU","Eu ainda consigo lutar! O poder ficou em mim!"],["BILLS","Você é o segundo mais forte que já enfrentei."]]},
+"S5-F09":{antes:[["WHIS","Para treinar comigo, primeiro você precisa me acertar. Ninguém nunca conseguiu."],["GOKU","Nem um golpezinho?"],["WHIS","Nem um golpezinho."]],depois:[["WHIS","Você melhorou, Goku. O seu corpo está aprendendo sozinho."],["VEGETA","Eu também quero treinar! Não vou ficar para trás!"]]},
+"S5-F10":{antes:[["BILLS","Goku, você me divertiu. Mas agora eu vou usar o meu poder total!"],["GOKU","Pode vir, Bills! Eu não vou fugir de um deus!"],["BILLS","HAKAI!"]],depois:[["BILLS","Você é um bom rival, Goku. Vou deixar a Terra viver... por enquanto."],["GOKU","Valeu, Bills! Na próxima, eu ganho de você!"]]},
+"S6-F01":{antes:[["TRUNKS","O futuro está em ruínas! Um homem igual ao Goku está matando todo mundo!"],["BULMA","Trunks! Você voltou!"],["TRUNKS","Preciso do Goku e do Vegeta. É o Plano Zero Mortais."]],depois:[["MAI","Trunks! A resistência ainda está viva!"],["TRUNKS","Eu vou voltar com ajuda. Prometo."]]},
+"S6-F02":{antes:[["BLACK","Eu sou o Goku Black... e vou apagar todos os mortais."],["TRUNKS","Você tem o rosto do Goku, mas o seu ki é de um deus!"],["BLACK","Os mortais são um erro. Eu sou a justiça."]],depois:[["BLACK","Interessante... você escapou de novo, Trunks."],["TRUNKS","Eu vou trazer o Goku de verdade!"]]},
+"S6-F03":{antes:[["ZAMASU","Os mortais só destroem. O Plano Zero Mortais é a justiça divina."],["GOKU","Você é um Kaioshin? E quer matar todo mundo?!"],["BLACK","Nós dois somos um só ideal, Goku."]],depois:[["VEGETA","Dois inimigos... um com o meu rosto de rival e um deus maluco."],["GOKU","A gente resolve os dois juntos!"]]},
+"S6-F04":{antes:[["ZAMASU","Eu fui aprendiz de Kaioshin... até ver o que os mortais fazem."],["GOWASU","Zamasu, o seu coração se perdeu no ódio."],["ZAMASU","Os deuses erraram ao criar os mortais. Eu vou corrigir."]],depois:[["ZAMASU","O meu mestre não entende... só o Black entende."],["GOKU","Um deus com ódio no coração é pior que qualquer vilão."]]},
+"S6-F05":{antes:[["BLACK","Olha a minha forma, Goku... SUPER SAIYAJIN ROSÉ!"],["GOKU","Rosé?! O seu cabelo é rosa!"],["BLACK","É a cor da divindade. A cor da justiça."]],depois:[["VEGETA","O Rosé dele é forte... mas o meu orgulho é maior!"],["BLACK","O seu orgulho é de mortal. E mortal morre."]]},
+"S6-F06":{antes:[["ZAMASU","Eu bebi do cálice da imortalidade! Nenhum golpe me mata!"],["GOKU","Imortal? Então a gente vai ter que te selar!"],["ZAMASU","Tentem. Eu sou eterno."]],depois:[["ZAMASU","Vocês não podem me matar... mas podem me irritar."],["VEGETA","Imortal ou não, eu vou te moer na porrada!"]]},
+"S6-F07":{antes:[["BLACK","Zamasu, vamos nos fundir! Os brincos Potara!"],["ZAMASU","Juntos somos a justiça perfeita! ZAMASU FUNDIDO!"],["GOKU","Ele se fundiu! Agora são dois em um só!"]],depois:[["ZAMASU","Eu sou a ordem! Eu sou a justiça! Eu sou eterno!"],["VEGETA","Fusão ou não, você vai cair!"]]},
+"S6-F08":{antes:[["TRUNKS","Eu não vou deixar vocês destruírem o meu futuro!"],["ZAMASU","Um mortal com uma espada? Que piada!"],["TRUNKS","Essa espada carrega a esperança de todo mundo!"]],depois:[["TRUNKS","A Espada da Esperança... ela brilha com o ki de todos!"],["GOKU","Vai, Trunks! Acaba com ele!"]]},
+"S6-F09":{antes:[["GOKU","Zeno! O senhor precisa ver isso! O Zamasu virou o próprio universo!"],["ZENO","Que bagunça... eu vou apagar tudo."],["TRUNKS","Não! O meu futuro..."]],depois:[["ZENO","Pronto! Apaguei! Foi divertido!"],["GOKU","O futuro do Trunks... sumiu. Mas ele está vivo."]]},
+"S6-F10":{antes:[["BLACK","Nós somos a justiça! Os mortais vão sumir!"],["ZAMASU","O Plano Zero Mortais está quase completo!"],["TRUNKS","Não enquanto eu respirar!"]],depois:[["TRUNKS","O futuro ainda existe... dentro de mim. Eu vou reconstruir."],["GOKU","Trunks, você é o herói do futuro."]]},
+"S7-F01":{antes:[["ZENO","O Torneio do Poder vai começar! O universo que perder, some!"],["GOKU","Oito universos... e só um continua existindo?!"],["GRANDE SACERDOTE","Lutem com honra. O Zeno está assistindo."]],depois:[["VEGETA","O Universo 7 não vai perder. Eu garanto."],["GOKU","A gente luta por todo mundo que a gente ama!"]]},
+"S7-F02":{antes:[["GOKU","A arena não tem chão embaixo... caiu, sumiu!"],["ANDROIDE 17","Então não cai. Simples assim."],["FREEZA","Ho ho ho... eu vou me divertir nesse torneio."]],depois:[["KURIRIN","A gente passou da primeira leva!"],["ANDROIDE 18","Ainda faltam dezenas de guerreiros."]]},
+"S7-F03":{antes:[["BERGAMO","Nós somos o Trio de Perigo! O Universo 9 vai esmagar vocês!"],["LAVENDA","O meu veneno cega qualquer um!"],["BASIL","E os meus chutes não erram nunca!"]],depois:[["GOKU","O Trio de Perigo é forte... mas a gente é mais esperto."],["BERGAMO","Isso não acabou, Universo 7!"]]},
+"S7-F04":{antes:[["KALE","Eu... eu não quero machucar ninguém!"],["CAULIFLA","Kale! Solta o seu poder! Você é uma Saiyajin lendária!"],["KALE","AAAAH! O MEU PODER NÃO PARA!"]],depois:[["KALE","Desculpa... eu perdi o controle."],["CAULIFLA","Você é forte demais, Kale! A gente treina juntas!"]]},
+"S7-F05":{antes:[["CAULIFLA","Kale, vamos nos fundir! Os brincos Potara!"],["KEFLA","Eu sou a Kefla! A fusão mais forte do Universo 6!"],["GOKU","Duas Saiyajins em uma só... que poder é esse?!"]],depois:[["KEFLA","Você é forte, Goku... mas eu sou mais!"],["GOKU","Ela é forte... vou precisar de tudo que eu tenho!"]]},
+"S7-F06":{antes:[["TOPPO","Eu sou o Toppo, o guerreiro da justiça do Universo 11!"],["VEGETA","Justiça? A minha justiça é o meu punho!"],["TOPPO","A minha justiça não perdoa o mal!"]],depois:[["TOPPO","Você lutou bem, Vegeta. Mas a justiça é maior."],["VEGETA","A minha justiça é a minha família. E por ela eu não perco!"]]},
+"S7-F07":{antes:[["JIREN","Eu sou o Jiren. O mais forte do multiverso."],["GOKU","Então é você... o muro que ninguém passa."],["JIREN","Você não vai passar. Ninguém passa."]],depois:[["JIREN","Você é persistente, Goku. Mas persistência não é poder."],["GOKU","Eu vou te mostrar o meu poder total!"]]},
+"S7-F08":{antes:[["JIREN","O que é essa energia?! O corpo dele está se movendo sozinho!"],["WHIS","É o Instinto Superior! O corpo reage antes do pensamento!"],["GOKU","Eu... eu não estou pensando. O meu corpo está lutando sozinho!"]],depois:[["JIREN","O Instinto Superior... então existe mesmo."],["GOKU","Eu ainda não domino isso... mas vou dominar!"]]},
+"S7-F09":{antes:[["GOKU","Jiren! Agora somos três contra você: eu, o Vegeta e o Freeza!"],["VEGETA","Eu não vou perder para você, Jiren!"],["FREEZA","Ho ho ho... uma aliança improvável, não é?"]],depois:[["JIREN","Vocês três juntos... ainda não são o bastante."],["GOKU","A gente não desiste! Nunca!"]]},
+"S7-F10":{antes:[["JIREN","Só resta você, Goku. O Universo 7 vai desaparecer."],["GOKU","Enquanto eu respirar, o Universo 7 não some!"],["ANDROIDE 17","Não está sozinho, Goku! Eu ainda estou aqui!"]],depois:[["ANDROIDE 17","Eu desejo que todos os universos voltem!"],["ZENO","Que desejo bonito! Tá bom, todo mundo volta!"]]},
+"S8-F01":{antes:[["PILAF","Com as Esferas do Dragão, eu vou dominar o mundo!"],["GOKU","Eu virei criança de novo?! Que bagunça!"],["PAN","Vovô, você ficou baixinho! Que engraçado!"]],depois:[["GOKU","Ser criança de novo... até que é divertido!"],["TRUNKS","A gente precisa juntar as Esferas pelo universo!"]]},
+"S8-F02":{antes:[["GOKU","O espaço é grande demais, tchê! Que viagem!"],["PAN","Vovô, olha aquele planeta!"],["TRUNKS","Cada planeta tem uma Esfera. Vamos com calma."]],depois:[["GOKU","Mais uma Esfera na conta!"],["PAN","A aventura está só começando!"]]},
+"S8-F03":{antes:[["BABY","Eu sou o Baby! O último dos Tsufurujins! E vou me vingar dos Saiyajins!"],["GOKU","Tsufurujin? O povo que os Saiyajins derrotaram?"],["BABY","Vocês destruíram o meu povo! Agora eu destruo vocês!"]],depois:[["BABY","Eu vou entrar no corpo de alguém forte..."],["GOKU","Cuidado! Ele é um parasita!"]]},
+"S8-F04":{antes:[["BABY VEGETA","Eu sou o Baby Vegeta! O príncipe agora é meu!"],["GOKU","Vegeta! Sai daí de dentro!"],["BABY VEGETA","O Vegeta não existe mais. Só existe o Baby!"]],depois:[["BABY VEGETA","A Terra inteira vai ser minha!"],["GOKU","Eu não vou deixar você tomar a Terra!"]]},
+"S8-F05":{antes:[["BABY VEGETA","Olha a lua, Goku! O macaco dourado acordou!"],["GOKU","Um Oozaru dourado... ele é gigante!"],["BABY VEGETA","O poder do macaco dourado é meu!"]],depois:[["GOKU","Ele é forte... mas eu vou achar um jeito!"],["PAN","Vovô! Não desiste!"]]},
+"S8-F06":{antes:[["GOKU","O meu rabo voltou... e o poder também! SUPER SAIYAJIN 4!"],["BABY VEGETA","O quê?! Essa forma... é impossível!"],["GOKU","O poder do macaco e do Saiyajin juntos!"]],depois:[["GOKU","O Super Saiyajin 4... o poder é incrível!"],["VEGETA","Kakarotto... você sempre vai na frente."]]},
+"S8-F07":{antes:[["DRAGÃO 4 ESTRELAS","Eu sou o Dragão de Quatro Estrelas! As Esferas racharam por causa do uso!"],["GOKU","Os dragões malignos nasceram das Esferas do Dragão?!"],["DRAGÃO 4 ESTRELAS","Cada desejo tem um preço, Goku."]],depois:[["GOKU","A gente vai ter que derrotar os sete dragões!"],["PAN","Sete dragões... que trabalhão!"]]},
+"S8-F08":{antes:[["SYN SHENLONG","Eu sou o Syn Shenlong! O dragão de uma estrela! O mais forte!"],["GOKU","Você engoliu as outras Esferas! Devolve!"],["SYN SHENLONG","As Esferas são minhas agora!"]],depois:[["SYN SHENLONG","Você é forte, Goku... mas eu sou o dragão final!"],["GOKU","Falta pouco! Só mais um!"]]},
+"S8-F09":{antes:[["ÔMEGA SHENLONG","Eu sou o Ômega Shenlong! O dragão supremo!"],["GOKU","O poder dele é... maior que tudo que eu já senti!"],["ÔMEGA SHENLONG","A Terra vai pagar por todos os desejos!"]],depois:[["ÔMEGA SHENLONG","Ninguém nunca chegou tão perto de me vencer!"],["GOKU","Eu não vou parar! A Terra precisa de mim!"]]},
+"S8-F10":{antes:[["GOKU","Essa é a última luta, Ômega. Por todos os meus amigos!"],["ÔMEGA SHENLONG","Você não pode me vencer, Goku!"],["GOKU","Genki Dama! Com a energia de todo o universo!"]],depois:[["GOKU","Obrigado, Shenlong. Cuida das Esferas... até um dia."],["SHENLONG","Adeus, Goku. Você foi o maior guerreiro da Terra."]]},
+"H1-F01":{antes:[["WHIS","Bem-vindo ao planeta do Bills, Goku. O treino começa agora."],["GOKU","O planeta do Bills... que lugar bonito!"],["BILLS","Não quebra nada, Goku. E não come a minha comida."]],depois:[["WHIS","Primeiro passo: sobreviva aos robôs de treino."],["GOKU","Robôs? Isso vai ser moleza!"]]},
+"H1-F02":{antes:[["WHIS","O meu bastão pesa mais que um planeta. Segura ele, se conseguir."],["GOKU","Pesado... muito pesado!"],["WHIS","O peso ensina o corpo a não depender da força."]],depois:[["GOKU","Eu segurei! Por um segundo!"],["WHIS","Um segundo é um começo."]]},
+"H1-F03":{antes:[["WHIS","O ki divino não se sente. Você precisa aprender a lutar sem sentir o inimigo."],["GOKU","Lutar sem sentir o ki? Como?!"],["WHIS","Com os olhos, com o corpo... com a calma."]],depois:[["GOKU","Eu... eu senti alguma coisa! Por um instante!"],["WHIS","O seu corpo está aprendendo. Continue."]]},
+"H1-F04":{antes:[["VEGETA","Kakarotto, hoje eu vou te vencer no treino!"],["GOKU","Pode vir, Vegeta! O Whis está assistindo!"],["WHIS","Dois Saiyajins... que barulho."]],depois:[["VEGETA","Empate... de novo. Da próxima, eu ganho!"],["GOKU","Boa luta, Vegeta!"]]},
+"H1-F05":{antes:[["WHIS","O ki divino despertou em você, Goku. Sente?"],["GOKU","Eu sinto... uma energia diferente! Azul!"],["WHIS","É o Super Saiyajin Deus. O poder dos deuses."]],depois:[["GOKU","O ki divino... eu consegui!"],["WHIS","Você deu o primeiro passo. O caminho é longo."]]},
+"H1-F06":{antes:[["WHIS","Hoje eu luto sério, Goku. Mostre tudo que aprendeu."],["GOKU","O senhor nunca lutou sério comigo!"],["WHIS","Porque você nunca esteve pronto. Agora está."]],depois:[["WHIS","Muito bem, Goku. Você é um bom discípulo."],["GOKU","Obrigado, Whis! Eu vou ficar mais forte ainda!"]]},
+"H2-F01":{antes:[["SORBET","Senhor Freeza! Nós te ressuscitamos!"],["FREEZA","Eu... estou vivo? Depois de tanto tempo no inferno?"],["SORBET","O senhor precisa treinar. O Goku ficou mais forte."]],depois:[["FREEZA","Goku... eu vou me vingar. Quatro meses de treino bastam."],["SORBET","O senhor vai voltar dourado!"]]},
+"H2-F02":{antes:[["FREEZA","Quatro meses... eu nunca treinei na vida. Mas o ódio é um bom mestre."],["TAGOMA","Senhor Freeza, o seu poder está crescendo!"],["FREEZA","Silêncio, Tagoma. Eu treino sozinho."]],depois:[["FREEZA","O meu poder... dobrou... triplicou!"],["FREEZA","Goku, prepare-se. O Freeza Dourado vem aí!"]]},
+"H2-F03":{antes:[["TAGOMA","A Terra! Finalmente chegamos!"],["SHISAMI","O exército do Freeza está de volta!"],["GOHAN","O Freeza voltou?! Todo mundo em posição!"]],depois:[["GOHAN","Os soldados são muitos... mas a gente segura!"],["PICCOLO","O Freeza mesmo ainda não apareceu."]]},
+"H2-F04":{antes:[["FREEZA","Ho ho ho... olá, terráqueos. Sentiram a minha falta?"],["GOKU","Freeza! Você voltou mesmo!"],["FREEZA","E dessa vez eu treinei. Você vai ver."]],depois:[["FREEZA","O meu exército caiu... mas eu não preciso dele."],["GOKU","Então vem, Freeza! Resolve comigo!"]]},
+"H2-F05":{antes:[["FREEZA","Olha a minha nova forma, Goku... FREEZA DOURADO!"],["GOKU","Dourado?! Você ficou... dourado!"],["FREEZA","O ouro é a cor da vingança!"]],depois:[["GOKU","Ele é forte... mais forte que nunca!"],["VEGETA","Sai daí, Kakarotto! Agora é a minha vez!"]]},
+"H2-F06":{antes:[["FREEZA","Eu vou destruir a Terra! Se eu não posso ter vingança, ninguém tem nada!"],["VEGETA","Você não vai tocar na Terra, Freeza!"],["FREEZA","Adeus, Terra!"]],depois:[["WHIS","Eu voltei o tempo em três minutos. Resolva isso, Goku."],["GOKU","Valeu, Whis! Agora acaba, Freeza!"]]},
+"H3-F01":{antes:[["BARDOCK","Eu tive um pressentimento... uma visão do futuro."],["TOMA","Bardock, você está estranho. O que você viu?"],["BARDOCK","Eu vi o Planeta Vegeta... explodindo."]],depois:[["BARDOCK","A visão não sai da minha cabeça..."],["BARDOCK","Eu preciso avisar todo mundo!"]]},
+"H3-F02":{antes:[["DODORIA","Bardock! O Freeza mandou te calar para sempre!"],["BARDOCK","Dodoria! Você traiu os Saiyajins!"],["DODORIA","Os Saiyajins são descartáveis. Como você."]],depois:[["BARDOCK","Os meus companheiros... caíram. Eu vou vingar todos!"],["DODORIA","Você não pode com o Freeza, Bardock!"]]},
+"H3-F03":{antes:[["BARDOCK","Toma... Celipa... eu vou vingar vocês!"],["DODORIA","O seu time morreu, Bardock. E você é o próximo!"],["BARDOCK","Um Saiyajin não foge! NUNCA!"]],depois:[["BARDOCK","Eu vi o futuro... e o futuro é o meu filho, Kakarotto!"],["BARDOCK","Ele vai ser o guerreiro que o Freeza teme!"]]},
+"H3-F04":{antes:[["BARDOCK","Freeza vai destruir o nosso planeta! Eu preciso contar para todos!"],["SOLDADO","Bardock, você enlouqueceu! O Freeza é o nosso senhor!"],["BARDOCK","Abram os olhos! Ele vai matar todos nós!"]],depois:[["BARDOCK","Ninguém acredita em mim... então eu vou sozinho!"],["BARDOCK","O meu filho vai viver. Eu garanto."]]},
+"H3-F05":{antes:[["BARDOCK","Eu vou voar até a nave do Freeza! Sozinho, se for preciso!"],["FREEZA","Um Saiyajin voando para cá? Que inseto corajoso."],["BARDOCK","FREEZA! EU VOU TE PARAR!"]],depois:[["BARDOCK","Eu... eu estou chegando, Freeza..."],["BARDOCK","Kakarotto... meu filho..."]]},
+"H3-F06":{antes:[["FREEZA","Você é o Bardock? O Saiyajin das visões? Que patético."],["BARDOCK","Eu vi o futuro, Freeza! E o meu filho vai te derrotar!"],["FREEZA","O seu filho é um bebê. E você vai morrer agora."]],depois:[["BARDOCK","Kakarotto... você vai mudar o universo..."],["FREEZA","Supernova! Acabou, Planeta Vegeta."]]},
+"H4-F01":{antes:[["TRUNKS","O futuro está em ruínas... os Androides mataram todo mundo."],["MAI","Trunks, a resistência precisa de você."],["TRUNKS","Eu vou treinar. Eu vou ficar forte. Eu prometo."]],depois:[["TRUNKS","Um dia eu vou voltar no tempo e avisar todo mundo."],["MAI","Eu acredito em você, Trunks."]]},
+"H4-F02":{antes:[["GOHAN DO FUTURO","Trunks, eu vou te treinar. Você tem o sangue do Vegeta e o coração do Goku."],["TRUNKS","Mestre Gohan! Eu vou me esforçar!"],["GOHAN DO FUTURO","Um Saiyajin nunca desiste. Lembra disso."]],depois:[["GOHAN DO FUTURO","Você melhorou muito, Trunks. Continue assim."],["TRUNKS","Um dia eu vou ser forte como você, mestre!"]]},
+"H4-F03":{antes:[["ANDROIDE 17","Olha só, 18... mais uma cidade para brincar."],["ANDROIDE 18","Que tédio... vamos acabar logo com isso."],["TRUNKS","Vocês destruíram tudo! Eu vou parar vocês!"]],depois:[["ANDROIDE 17","Esse garoto tem coragem... pena que é fraco."],["TRUNKS","Eu vou ficar mais forte! Eu juro!"]]},
+"H4-F04":{antes:[["GOHAN DO FUTURO","Trunks, fica aqui! Eu vou lutar sozinho contra os dois!"],["TRUNKS","Não, mestre! Eu vou com você!"],["GOHAN DO FUTURO","Você é a esperança do futuro. Viva!"]],depois:[["TRUNKS","MESTRE GOHAN! NÃO!"],["TRUNKS","A minha fúria... eu virei Super Saiyajin!"]]},
+"H4-F05":{antes:[["TRUNKS","Três anos de treino... eu vou voltar no tempo."],["BULMA","A máquina do tempo está pronta, Trunks. Vai com cuidado."],["TRUNKS","Eu vou avisar o Goku. Eu vou salvar todo mundo."]],depois:[["TRUNKS","A máquina do tempo... funciona!"],["BULMA","Boa sorte, meu filho. O futuro depende de você."]]},
+"H4-F06":{antes:[["FREEZA","Eu sou o Freeza... e a Terra é minha agora."],["REI COLD","Meu filho, acaba com esse garoto de cabelo roxo."],["TRUNKS","Vocês dois... eu acabo com vocês agora!"]],depois:[["TRUNKS","O Freeza e o Rei Cold caíram... eu consegui!"],["GOKU","Quem é você, garoto? Você é forte demais!"]]}
+};
+
+/* ================= 4. DIÁLOGOS DOS CHEFES LENDÁRIOS (Chefe Rush) =======
+   Chave = chefeId de CHEFE_POR_ID (v26): cell, buu, freeza, broly, jiren,
+   zamasu, hit, janemba, cooler, bills, vegeta-majin. Mesmo formato. */
+var DIALOGO_CHEFES={
+cell:{antes:[["CELL","Bem-vindo aos Jogos de Cell! Eu sou a perfeição em pessoa."],["GOKU","Eu vou lutar com você, Cell. Até o fim."],["CELL","Que emocionante! O mundo inteiro vai assistir à sua derrota!"]],depois:[["CELL","Impossível... a perfeição... derrotada..."],["GOHAN","A minha fúria é maior que a sua perfeição, Cell!"]]},
+buu:{antes:[["BUU","Buu quer doce! Buu quer lutar! Buu quer TUDO!"],["GOKU","Você é o monstro mais forte do universo, Buu. Mas eu não tenho medo!"],["BUU","Buu vai te transformar em chocolate!"]],depois:[["BUU","Buu... Buu não entende... Buu perdeu?"],["GOKU","A Genki Dama levou a energia de todo mundo, Buu. Até a sua."]]},
+freeza:{antes:[["FREEZA","Ho ho ho... então você quer me enfrentar? Eu sou o imperador do universo!"],["GOKU","Você matou o Kuririn, Freeza. Isso eu nunca vou perdoar!"],["FREEZA","Um inseto a menos. O que é um Kuririn perto de mim?"]],depois:[["FREEZA","O quê?! Esse cabelo dourado... a lenda... é verdade?!"],["GOKU","Eu sou o Super Saiyajin, Freeza! E a sua hora chegou!"]]},
+broly:{antes:[["BROLY","KAKAROTTO!!!"],["GOKU","Broly! O Saiyajin Lendário!"],["BROLY","KAKAROTTO! EU VOU TE DESTRUIR!"]],depois:[["BROLY","Kakarotto... por que... por que você é sempre mais forte..."],["GOKU","Broly, a sua fúria não precisa ser o seu destino."]]},
+jiren:{antes:[["JIREN","Eu sou o Jiren. O mais forte do multiverso. Você não vai passar."],["GOKU","Eu vou passar! O Universo 7 não vai desaparecer!"],["JIREN","Força é justiça. E a minha força é absoluta."]],depois:[["JIREN","O que é isso...? Eu... perdi? Para o Universo 7?"],["GOKU","A força de verdade vem dos amigos, Jiren. Um dia você entende."]]},
+zamasu:{antes:[["ZAMASU","Eu sou a justiça! Os mortais são um erro que eu vou apagar!"],["GOKU","Um deus que odeia os mortais não é um deus. É só um vilão!"],["ZAMASU","O Plano Zero Mortais está completo. Adeus, mortais!"]],depois:[["ZAMASU","Impossível... eu sou imortal... eu sou eterno..."],["TRUNKS","A esperança dos mortais é maior que a sua eternidade!"]]},
+hit:{antes:[["HIT","Eu sou o Hit. O assassino lendário do Universo 6."],["GOKU","Um assassino? Eu quero lutar com você! De verdade!"],["HIT","Você não vai nem ver o meu golpe. É o Salto no Tempo."]],depois:[["HIT","Você... quebrou o meu Salto no Tempo? Impressionante, Goku."],["GOKU","Foi a melhor luta da minha vida, Hit! Vamos lutar de novo um dia!"]]},
+janemba:{antes:[["JANEMBA","Grrraaa! Janemba destrói tudo!"],["GOKU","O Outro Mundo virou uma bagunça por sua causa, Janemba!"],["JANEMBA","Janemba... Janemba quer brigar!"]],depois:[["JANEMBA","Janemba... Janemba perdeu..."],["GOGETA","O Punidor de Almas resolveu. O Outro Mundo está em paz."]]},
+cooler:{antes:[["COOLER","Eu sou o Cooler! O irmão mais velho do Freeza! E mais forte que ele!"],["GOKU","Mais um da família Freeza? Que família chata!"],["COOLER","Eu vou vingar o meu irmãozinho, Goku!"]],depois:[["COOLER","Impossível... eu tenho uma quinta forma... e mesmo assim..."],["GOKU","A sua quinta forma não foi o bastante, Cooler!"]]},
+bills:{antes:[["BILLS","Então você quer lutar com um Deus da Destruição? Que coragem... ou que loucura."],["GOKU","Eu quero ver o poder de um deus de perto, Bills!"],["BILLS","Cuidado com o que deseja, Goku. O meu Hakai apaga tudo."]],depois:[["BILLS","Você me impressionou, Goku. Poucos mortais chegam tão longe."],["GOKU","Valeu, Bills! Na próxima eu ganho de você!"]]},
+"vegeta-majin":{antes:[["VEGETA","Kakarotto! Eu vendi a minha alma para o Babidi só para lutar com você!"],["GOKU","Vegeta! Volta a si! O Babidi está te controlando!"],["VEGETA","Ninguém me controla! Eu só quero a nossa luta!"]],depois:[["VEGETA","Eu... o que eu fiz? O Buu acordou por minha culpa..."],["GOKU","Vegeta, a gente resolve isso juntos. Você não está sozinho."]]}
+};
+
+/* ================= 5. NARRADOR GAÚCHO NO CLIMA DO ANIME ================
+   Mesclado em NARRADOR_GRUPOS com dedup (padrão v24 NARRADOR_MAIS2).
+   sagaS1..S8 e sagaH1..H4 já são sorteados na abertura da luta (v26);
+   genki/ssj/fusao/instinto/kaioken são momentos especiais, narrados
+   por narrarMomentoFase (gancho 4 das notas). */
+var NARRADOR_ANIME={
+sagaS1:["Saga Saiyajin, {nome}! O Raditz chegou e o Goku descobriu que é um Saiyajin, tchê!","O Vegeta tá chegando, {nome}! O príncipe dos Saiyajins não veio pra chimarrão!","O Gohan é só um guri, {nome}, mas o poder dele é de gente grande!","A Genki Dama tá carregando, {nome}! Todo mundo da Terra com a mão pra cima!","Kaioken, {nome}! O Goku multiplica o poder e o corpo aguenta o tranco!"],
+sagaS2:["Saga Freeza, {nome}! Namekusei tá em perigo e o tirano chegou, tchê!","O Kuririn caiu, {nome}... e o Goku virou Super Saiyajin de tanta fúria!","Cabelo dourado, {nome}! A lenda do Super Saiyajin é verdade!","Namekusei vai explodir em cinco minutos, {nome}! Corre que a luta é agora!","O Freeza não perdoa ninguém, {nome}! Nem as esferas do dragão!"],
+sagaS3:["Saga Cell, {nome}! O bicho absorve androide que nem chimarrão, tchê!","Os Jogos do Cell começaram, {nome}! O mundo inteiro tá assistindo!","O Gohan tá com a fúria guardada, {nome}! Quando soltar, ninguém segura!","Kamehameha Pai e Filho, {nome}! O Goku luta do lado do filho mesmo do outro mundo!","O Cell se acha perfeito, {nome}! Mostra que perfeito é só o teu soco!"],
+sagaS4:["Saga Majin Buu, {nome}! O monstro cor-de-rosa acordou com fome, tchê!","O Vegeta se sacrificou, {nome}! O príncipe deu a vida pela Terra!","Fusão, {nome}! Dois viram um e o poder dobra!","O Vegetto tá na área, {nome}! A fusão mais braba do universo!","A Genki Dama final, {nome}! Todo o universo com a mão pra cima!"],
+sagaS5:["Saga Bills, {nome}! O Deus da Destruição acordou com fome de pudim!","O Bills pode apagar o planeta, {nome}! Luta com respeito... e com tudo!","O Goku virou Deus, {nome}! Seis Saiyajins, um ritual, e o cabelo ficou vermelho!","O Whis tá assistindo, {nome}! O anjo mais rápido do universo não perde uma!","Ninguém bate na Bulma, {nome}! O Vegeta mostrou isso pro próprio deus!"],
+sagaS6:["Saga Goku Black, {nome}! Um Goku do mal ameaça o futuro, tchê!","O Rosé brilha, {nome}! Mas o teu ki brilha mais!","O Trunks veio do futuro, {nome}! A esperança dele tá na tua mão!","A Espada da Esperança, {nome}! O ki de todo mundo num golpe só!","O Zamasu é imortal, {nome}! Mas imortal não quer dizer invencível!"],
+sagaS7:["Torneio do Poder, {nome}! O universo inteiro tá em jogo, tchê!","Caiu da arena, sumiu o universo, {nome}! Não cai!","O Jiren tá esperando, {nome}! O homem mais forte do multiverso!","Instinto Superior, {nome}! O corpo luta sozinho, sem pensar!","O Androide 17 salvou todo mundo, {nome}! O herói mais inesperado!"],
+sagaS8:["Saga GT, {nome}! O Goku virou criança e a aventura recomeçou!","O Baby tomou conta de todo mundo, {nome}! Até do Vegeta!","Super Saiyajin 4, {nome}! O rabo voltou e o poder explodiu!","Os Dragões Malignos tão soltos, {nome}! As esferas racharam!","O Ômega Shenlong é o dragão mais brabo, {nome}! Cuidado!"],
+sagaH1:["Treino do Whis, {nome}! O anjo mais rápido do universo vai te ensinar!","O bastão do Whis pesa mais que planeta, {nome}! Segura ele!","O ki divino não se sente, {nome}! Aprende a lutar sem sentir o inimigo!"],
+sagaH2:["O Freeza voltou, {nome}! E treinou 4 meses pra te pegar!","Freeza Dourado, {nome}! O tirano voltou mais forte que nunca!","Ele voltou dos mortos, {nome}! Manda ele de volta!"],
+sagaH3:["Bardock, o pai do Goku, {nome}! A última luta dele é lenda!","O pai do Goku não foge, {nome}! Nem do Freeza!","Bardock viu o futuro, {nome}! E lutou mesmo assim!"],
+sagaH4:["Trunks do Futuro, {nome}! O guerreiro que veio do amanhã!","O futuro do Trunks é cinza, {nome}! Ajuda ele a mudar!","A espada do Trunks, {nome}! Corta até androide!"],
+genki:["A Genki Dama tá carregando, {nome}! Todo mundo com a mão pra cima, tchê!","A energia do povo tá subindo, {nome}! A bola de luz tá crescendo!","GENKI DAMA, {nome}! A energia de todo mundo num golpe só!"],
+ssj:["O cabelo tá dourando, {nome}! A fúria virou Super Saiyajin!","A lenda acordou, {nome}! O Super Saiyajin tá na arena!","A aura dourada explodiu, {nome}! Isso aí é Super Saiyajin de verdade!"],
+fusao:["FUSÃO, {nome}! Dois guerreiros viraram um só!","A dança da fusão deu certo, {nome}! O poder dobrou na hora!","Os brincos Potara brilharam, {nome}! Nasceu um guerreiro novo!"],
+instinto:["O corpo tá se movendo sozinho, {nome}! É o Instinto Superior!","Ele nem pensou, {nome}! O corpo desviou sozinho! Isso é Instinto Superior!","O Whis tá sorrindo, {nome}! O Instinto Superior despertou!"],
+kaioken:["KAIOKEN, {nome}! O poder multiplicou e o corpo tá no limite!","Vezes dez, vezes vinte, {nome}! O Kaioken não tem medo de nada!"]
+};
+/* Fase -> grupo de momento do narrador (gancho 4). */
+var MOMENTO_NARRADOR={
+ "S1-F10":"genki","S2-F09":"ssj","S2-F10":"ssj","S3-F09":"ssj",
+ "S3-F10":"genki","S4-F09":"fusao","S4-F10":"genki","S5-F05":"ssj",
+ "S5-F07":"kaioken","S6-F08":"genki","S7-F08":"instinto","S7-F09":"instinto",
+ "S8-F06":"ssj","S8-F10":"genki","H4-F04":"ssj"
+};
+
+/* ================= 6. FALAS DOS INIMIGOS FIÉIS AO ANIME ================
+   Mesclado em FALAS_INIMIGOS com dedup (padrão v24 FALAS_MAIS).
+   Chaves E##/C## = FALAS_NOMES da v26. Gatilhos: 0 provocação, 1 atacando,
+   2 dano, 3 transformando, 4 vencendo, 5 perdendo. */
+var FALAS_ANIME={
+"E01":{"0":["Eu sou o Raditz, irmão do Kakarotto! E vim buscar ele!","O seu poder de luta é uma piada, terráqueo!"],"1":["Toma o meu golpe, Kakarotto!"],"4":["O meu poder de luta é 1.500! Vocês são insetos!"],"5":["Impossível... o meu rastreador quebrou?!"]},
+"E04":{"0":["Eu sou o Nappa! O braço direito do Vegeta!","Vocês são insetos perto de mim!"],"1":["Toma essa, inseto!"],"2":["Ai! Isso doeu... seu vermezinho!"],"5":["Vegeta... me ajuda..."]},
+"E05":{"0":["Você é um guerreiro de classe baixa, Kakarotto!","Eu sou o príncipe dos Saiyajins! Ajoelha!"],"1":["Galick Ho!"],"2":["Você me acertou?! Um classe baixa?!"],"5":["Isso... não pode estar acontecendo..."]},
+"E07":{"0":["Eu sou o príncipe dos Saiyajins! Ninguém me vence!"],"5":["Derrotado... por um classe baixa... que vergonha..."]},
+"E16":{"0":["Ho ho ho... eu sou o Freeza, o imperador do universo!"],"1":["Raio da Morte!"],"4":["O seu poder de luta é patético!"],"5":["Como ousa... me acertar?!"]},
+"E19":{"0":["Ho ho ho... essa é a minha forma final. A mais bonita e a mais cruel."],"1":["Você vai virar poeira espacial!"],"3":["Olha só... a minha forma final é perfeita!"],"4":["Eu destruo planetas antes do café da manhã!"],"5":["O quê?! Um macaco me acertou?!"]},
+"E20":{"0":["Eu estou usando 100% do meu poder! Ninguém sobrevive a isso!"],"1":["Agora você vai ver o poder total do imperador!"],"5":["Eu... o imperador... perdendo para um Saiyajin?!"]},
+"E26":{"0":["Eu sou o Cell... a perfeição em pessoa."],"1":["Você não passa de energia para mim!"],"4":["A perfeição não perde. Nunca."]},
+"E28":{"0":["Eu sou o Cell Perfeito! O ser mais forte do universo!"],"1":["Kamehameha! Eu também sei fazer!"],"3":["Olha a minha forma perfeita! Sem defeitos!"],"4":["Os Jogos de Cell são meus. E o prêmio é a Terra!"],"5":["Perfeito... e mesmo assim... derrotado?!"]},
+"E30":{"0":["Eu voltei... mais perfeito ainda! Super Cell Perfeito!"],"1":["O meu Kamehameha vai engolir o seu!"],"5":["Não... a minha perfeição..."]},
+"E34":{"0":["Eu vendi a minha alma para lutar com o Kakarotto! E valeu a pena!","O Babidi me deu poder... e eu dei a ele o meu ódio!"],"1":["Toma o meu Final Flash!"],"5":["Eu... eu fiz tudo isso... por orgulho..."]},
+"E35":{"0":["Buu quer doce! Buu quer lutar!","Hihihi! Buu vai te transformar em chocolate!"],"1":["Raio de chocolate!"],"4":["Buu é o mais forte! Buu é o melhor!"],"5":["Buu... Buu perdeu? Buu não gostou..."]},
+"E40":{"0":["Buu mau! Buu destrói tudo! Buu não tem medo!","Grrraaa! Kid Buu vai explodir o planeta!"],"1":["Buu vai te esmagar!"],"5":["Buu... Buu..."]},
+"E42":{"0":["Eu sou o Bills, o Deus da Destruição. Você tem pudim?"],"1":["Você ousa lutar com um deus?"],"4":["Um deus não perde para mortais. Nunca."]},
+"E43":{"0":["QUEM COMEU O MEU PUDIM?!","Você me deu um tapa?! NINGUÉM me dá um tapa!"],"1":["Hakai!"],"5":["Interessante... você me divertiu, mortal."]},
+"E49":{"0":["Agora eu vou usar o meu poder total, Goku. Se prepare."],"5":["Você é o segundo mortal mais forte que já enfrentei."]},
+"E51":{"0":["Eu sou o Goku Black... e vou apagar todos os mortais."],"1":["A justiça divina não perdoa!"],"5":["Os mortais... não podem... me vencer..."]},
+"E53":{"0":["Olha a minha forma... SUPER SAIYAJIN ROSÉ! A cor da divindade!"],"3":["O Rosé brilha! O poder de um deus em corpo de Saiyajin!"],"5":["O Rosé... apagando..."]},
+"E55":{"0":["Eu sou a justiça perfeita! Zamasu Fundido! Imortal e eterno!"],"1":["O Plano Zero Mortais não pode falhar!"],"5":["Eu sou eterno... eu não posso... cair..."]},
+"E62":{"0":["Eu não quero machucar ninguém... mas o meu poder não para!"],"3":["AAAAH! O MEU PODER NÃO PARA!"],"5":["Desculpa... eu perdi o controle..."]},
+"E65":{"0":["Eu sou o Jiren. O mais forte do multiverso."],"1":["A minha força é justiça."],"4":["Você não vai passar. Ninguém passa."],"5":["O que é isso...? Eu... perdi?"]},
+"E67":{"0":["Eu vou mostrar o meu poder total, Goku. Se prepare."],"3":["O meu poder não tem limite!"],"5":["O Universo 11... derrotado..."]},
+"E81":{"0":["Olha a minha nova forma... FREEZA DOURADO!"],"3":["O ouro é a cor da vingança!"],"1":["O meu poder dobrou! Triplicou!"],"5":["Dourado... e mesmo assim... derrotado?!"]},
+"C03":{"0":["Eu sou o Cell Perfeito! O ser mais forte do universo!"],"4":["A perfeição não perde. Nunca."],"5":["Perfeito... e mesmo assim..."]},
+"C04":{"0":["Eu voltei... mais perfeito ainda!"],"5":["Não... a minha perfeição..."]},
+"C09":{"0":["Buu mau! Buu destrói tudo!"],"5":["Buu... Buu..."]},
+"C13":{"0":["Ho ho ho... essa é a minha forma final."],"5":["O quê?! Um macaco me acertou?!"]},
+"C14":{"0":["FREEZA DOURADO! O ouro é a cor da vingança!"],"5":["Dourado... e mesmo assim..."]},
+"C17":{"0":["KAKAROTTO!!! EU VOU TE DESTRUIR!"],"1":["KAKAROTTO!"],"5":["Kakarotto... por que... você é sempre mais forte..."]},
+"C19":{"0":["Eu sou a justiça perfeita! Zamasu Fundido!"],"5":["Eu sou eterno... eu não posso... cair..."]},
+"C32":{"0":["Você quer lutar com um Deus da Destruição? Que coragem..."],"5":["Você me impressionou, mortal."]}
+};
+
+/* ================= 7. MESCLAS (padrão v24 — só adiciona, nunca apaga) == */
+Object.keys(NARRADOR_ANIME).forEach(function(g){
+ if(!NARRADOR_GRUPOS[g])NARRADOR_GRUPOS[g]=[];
+ NARRADOR_ANIME[g].forEach(function(f){
+  if(NARRADOR_GRUPOS[g].indexOf(f)<0)NARRADOR_GRUPOS[g].push(f)});
+});
+Object.keys(FALAS_ANIME).forEach(function(ch){
+ if(!FALAS_INIMIGOS[ch])FALAS_INIMIGOS[ch]=[[],[],[],[],[],[]];
+ Object.keys(FALAS_ANIME[ch]).forEach(function(g){
+  var gi=+g,lista=FALAS_INIMIGOS[ch][gi];
+  if(!lista)FALAS_INIMIGOS[ch][gi]=lista=[];
+  FALAS_ANIME[ch][g].forEach(function(f){
+   if(lista.indexOf(f)<0)lista.push(f)});
+ });
+});
+
+/* ================= 8. FUNÇÕES DE DIÁLOGO (DIALOGO_) =====================
+   Gancho 1 (pré-luta, fase): em iniciarBatalhaFase, ANTES de cobrarEnergia:
+     if(!pularDialogo&&mostrarDialogoPreFase(faseId,lutadorId,rapida))return;
+   e adicionar o 4º parâmetro pularDialogo na assinatura.
+   Gancho 2 (pré-luta, chefe): em iniciarBatalhaChefe, ANTES de
+   cobrarEnergia(20,...):
+     if(mostrarDialogoPreChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida))return;
+   Gancho 3 (pós-luta): na tela de vitória, logo após a linha do
+   falaPerdendo, inserir: (dialogoDepoisHTML()||"")+
+   Gancho 4 (momento do narrador): em iniciarBatalha > comecar(), após
+   narrarGrupo(grupoAbertura,...): narrarMomentoFase(cfg);
+   Gancho 5 (opcional, reativar diálogos): toggle em renderConfiguracoes,
+   ver NOTAS-INTEGRACAO.md. Sem ele, quem desligou não religa no jogo.
+   S.dialogosHistoria: undefined (save antigo) = MOSTRAR; false = não mostrar.
+   Nenhum campo novo é salvo em disco além desse boolean. */
+function dialogoAtivo(){return typeof S!=="undefined"&&S.dialogosHistoria!==false}
+function dialogoLinhasHTML(d){
+ if(!d)return"";
+ return d.map(function(l){
+  return '<p class="fala-resultado">💬 <b>'+esc(l[0])+'</b>: “'+esc(l[1])+'”</p>';
+ }).join("");
+}
+function mostrarDialogoPreFase(faseId,lutadorId,rapida){
+ if(!dialogoAtivo())return false;
+ var d=DIALOGO_FASES[faseId];if(!d||!d.antes||!d.antes.length)return false;
+ var fase=FASE_POR_ID[faseId],saga=SAGA_DA_FASE[faseId];
+ var plan=planetaDaFase(faseId),pl=PLANETAS_DBZ[plan]||PLANETAS_DBZ.TERRA;
+ modalHTML('<div style="font-size:44px;line-height:1">🐉</div><h3>'+
+  esc(saga.nome)+' — '+esc(fase.nome)+'</h3>'+
+  '<p style="font-weight:700;color:var(--suave)">'+esc(SAGA_RESUMO[saga.id]||"")+'</p>'+
+  '<p>📍 Planeta: <b>'+esc(pl.icone+" "+pl.nome)+'</b> — '+esc(pl.desc)+'</p>'+
+  dialogoLinhasHTML(d.antes)+
+  '<div class="botoes"><button class="btn grande verde" id="m-dialogo-lutar">⚔️ LUTAR!</button>'+
+  '<button class="btn grande" id="m-dialogo-pular">⏭ Pular diálogo</button></div>'+
+  '<p style="text-align:center"><a href="#" id="m-dialogo-nunca" style="color:#90a4ae;font-size:12px">não mostrar mais os diálogos da história</a></p>');
+ $("#m-dialogo-lutar").addEventListener("click",function(){
+  fecharModal();iniciarBatalhaFase(faseId,lutadorId,rapida,true);});
+ $("#m-dialogo-pular").addEventListener("click",function(){
+  fecharModal();iniciarBatalhaFase(faseId,lutadorId,rapida,true);});
+ $("#m-dialogo-nunca").addEventListener("click",function(ev){
+  ev.preventDefault();S.dialogosHistoria=false;salvar();
+  fecharModal();iniciarBatalhaFase(faseId,lutadorId,rapida,true);});
+ return true;
+}
+function mostrarDialogoPreChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida){
+ if(!dialogoAtivo())return false;
+ var d=DIALOGO_CHEFES[chefeId];if(!d||!d.antes||!d.antes.length)return false;
+ var chefe=CHEFE_POR_ID[chefeId];
+ modalHTML('<div style="font-size:44px;line-height:1">👑</div><h3>Chefe Lendário: '+
+  esc(chefe.nome)+'</h3>'+
+  '<p style="font-weight:700;color:var(--suave)">'+esc(chefe.desc||"")+'</p>'+
+  dialogoLinhasHTML(d.antes)+
+  '<div class="botoes"><button class="btn grande verde" id="m-dialogo-lutar">⚔️ LUTAR!</button>'+
+  '<button class="btn grande" id="m-dialogo-pular">⏭ Pular diálogo</button></div>'+
+  '<p style="text-align:center"><a href="#" id="m-dialogo-nunca" style="color:#90a4ae;font-size:12px">não mostrar mais os diálogos da história</a></p>');
+ function ir(){fecharModal();
+  iniciarBatalhaChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida,true)}
+ /* O 6º parâmetro pularDialogo precisa existir em iniciarBatalhaChefe
+    (gancho 2): function iniciarBatalhaChefe(chefeId,lutadorId,
+    dificuldadeNome,rota,rapida,pularDialogo){ if(!pularDialogo&&
+    mostrarDialogoPreChefe(...))return; ... } */
+ $("#m-dialogo-lutar").addEventListener("click",ir);
+ $("#m-dialogo-pular").addEventListener("click",ir);
+ $("#m-dialogo-nunca").addEventListener("click",function(ev){
+  ev.preventDefault();S.dialogosHistoria=false;salvar();ir();});
+ return true;
+}
+/* Pós-luta: linhas "depois" da fase ou do chefe atual. Devolve "" quando
+   não há diálogo (nada muda na tela de vitória). Usa B.cfg, que já existe. */
+function dialogoDepoisHTML(){
+ if(typeof B==="undefined"||!B||!B.cfg)return"";
+ var d=null;
+ if(B.cfg.faseId&&DIALOGO_FASES[B.cfg.faseId])d=DIALOGO_FASES[B.cfg.faseId];
+ else if(B.cfg.chefeId&&DIALOGO_CHEFES[B.cfg.chefeId])d=DIALOGO_CHEFES[B.cfg.chefeId];
+ if(!d||!d.depois||!d.depois.length)return"";
+ return dialogoLinhasHTML(d.depois);
+}
+/* Momento do narrador: narra o grupo especial da fase (genki/ssj/fusão/
+   instinto/kaioken) alguns segundos depois da abertura da luta. */
+function narrarMomentoFase(cfg){
+ if(!cfg||!cfg.faseId)return;
+ var g=MOMENTO_NARRADOR[cfg.faseId];if(!g)return;
+ if(typeof NARRADOR_GRUPOS==="undefined"||!NARRADOR_GRUPOS[g])return;
+ setTimeout(function(){
+  if(typeof B!=="undefined"&&B&&!B.acabou&&typeof narrarGrupo==="function")
+   narrarGrupo(g);
+ },2600);
+}
+
+/* ================= 9. AUTO-CHECAGEM (não roda nada no jogo) ==============
+   Rodar no node: carrega só este arquivo com stubs mínimos e valida
+   as tabelas. Ver relatorio-teste-v27-historia.md. */
+if(typeof module!=="undefined"&&module.exports){
+ module.exports={SAGA_PLANETA:SAGA_PLANETA,PLANETA_DA_FASE:PLANETA_DA_FASE,
+  PLANETAS_DBZ:PLANETAS_DBZ,ARENA_PLANETA:ARENA_PLANETA,
+  SAGA_RESUMO:SAGA_RESUMO,DIALOGO_FASES:DIALOGO_FASES,
+  DIALOGO_CHEFES:DIALOGO_CHEFES,NARRADOR_ANIME:NARRADOR_ANIME,
+  MOMENTO_NARRADOR:MOMENTO_NARRADOR,FALAS_ANIME:FALAS_ANIME};
+}
+
 var CHEFE_FALAS={cell:["C01","C02","C03","C04"],buu:["C05","C06","C07","C08","C09"],
  freeza:["C10","C11","C12","C13","C14"],broly:["C15","C16","C17"],
  jiren:["E65","E66","E67"],zamasu:["C18","C19","C20"],hit:["C21","C22","C23"],
@@ -3426,6 +4059,7 @@ function renderConfiguracoes(){
  if(!S.config)S.config={efeitos:true,vibracao:true};
  el.innerHTML=
   linhaInterruptor("cfg-narrador","🗣️ Narração gaúcha","O narrador fala contigo chamando pelo nome.",S.narrador)+
+  linhaInterruptor("cfg-dialogos","💬 Diálogos da história","Mostra as conversas antes e depois das lutas das sagas.",S.dialogosHistoria!==false)+
   '<div class="cfg-linha"><div><b>🎙️ Voz do narrador</b><br><small>Gaúcho, Animado, Prenda, Grave ou Calmo.</small></div>'+
   '<button class="btn" id="cfg-voz">'+esc((VOZES[S.voz]||VOZES.gaucho).rotulo)+'</button></div>'+
   linhaInterruptor("cfg-efeitos","✨ Efeitos","Faíscas, explosões, tremor e câmera dramática.",S.config.efeitos!==false)+
@@ -3446,6 +4080,9 @@ function renderConfiguracoes(){
  $("#cfg-narrador").addEventListener("click",function(){
   S.narrador=!S.narrador;salvar();atualizarHUD();renderConfiguracoes();
   if(S.narrador)narrarGrupo("saudacao");else if(window.speechSynthesis)speechSynthesis.cancel();
+ });
+ $("cfg-dialogos").addEventListener("click",function(){
+  S.dialogosHistoria=S.dialogosHistoria===false;salvar();renderConfiguracoes();
  });
  $("#cfg-voz").addEventListener("click",function(){
   var chaves=Object.keys(VOZES),i=chaves.indexOf(S.voz);
@@ -3587,7 +4224,7 @@ function batalhaRapidaHome(){
  var escala=Math.max(0.8,Math.min(1.2,pl/Math.max(1,(inimigo.hp+inimigo.atk*2)*2.2)));
  iniciarBatalha({
   titulo:"⚡ Batalha Rápida — "+inimigo.nome,lutadorId:S.time[0],destino:"home",modo:"duelo",
-  arena:sorteia(["terra","namek","torneio","kaioh","destruida"]),
+  arena:sorteia(["terra","namek","torneio","kaioh","destruida","vegeta","kaioshin","bills"]),
   oponentes:[{id:inimigo.id,nome:inimigo.nome,
    hp:Math.round(inimigo.hp*escala*1.6),atk:Math.round(inimigo.atk*escala)}],
   aoVencer:function(){return{pedras:0,zeni:150,xp:25,extra:"Batalha Rápida vencida, tchê!"}},
@@ -5276,7 +5913,8 @@ function concederCarta(cid){
  S.herois[cid].copias++;S.herois[cid].nivel++;S.medalhas=(S.medalhas||0)+10;
  return" Carta repetida de "+HEROI_POR_ID[cid].nome+": +10 🎖️ Medalhas de Despertar!";
 }
-function iniciarBatalhaFase(faseId,lutadorId,rapida){
+function iniciarBatalhaFase(faseId,lutadorId,rapida,pularDialogo){
+ if(!pularDialogo&&mostrarDialogoPreFase(faseId,lutadorId,rapida))return;
  var fase=FASE_POR_ID[faseId];var saga=SAGA_DA_FASE[faseId];
  if(!cobrarEnergia(saga.energia,"A fase"))return;
  var fi=saga.fases.indexOf(fase);
@@ -5324,7 +5962,8 @@ function iniciarBatalhaHistoria(idx,lutadorId){
  var pos=fasePorIndice(idx);
  iniciarBatalhaFase(SAGAS[pos.saga].fases[pos.fase].id,lutadorId);
 }
-function iniciarBatalhaChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida){
+function iniciarBatalhaChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida,pularDialogo){
+ if(!pularDialogo&&mostrarDialogoPreChefe(chefeId,lutadorId,dificuldadeNome,rota,rapida))return;
  if(!cobrarEnergia(20,"O chefe"))return;
  var chefe=CHEFE_POR_ID[chefeId];
  var mods={facil:{hp:0.75,dano:0.8},normal:{hp:1,dano:1},dificil:{hp:1.25,dano:1.2}}[dificuldadeNome||"normal"];
@@ -5428,7 +6067,7 @@ function novoLutador(opcoes){
   danoBase:opcoes.danoBase,velocidade:opcoes.velocidade,velocidadeBase:opcoes.velocidade,cor:corKiDe({heroi:h,nome:opcoes.nome||h.nome}),
   estado:"parado",tEstado:0,golpe:null,golpeNome:null,golpeAcertou:false,golpeId:0,
   ultimoGolpe:null,tempoCombo:0,buffer:null,bufferT:0,hitsCombo:0,comboDano:0,
-  bloqueando:false,invencivel:0,cdEsquiva:0,cdKi:0,reagiuGolpe:-1,
+  bloqueando:false,invencivel:0,cdEsquiva:0,cdKi:0,cdGolpe:0,golpeAtivo:null,corOriginal:null,reagiuGolpe:-1,
   limiares:[0.5,0.25],furia:1,aiT:0,aiMx:0,aiMz:0,aiPlano:[],aiPlanoT:0,
   superNome:opcoes.superNome||h.superAtaque,anim:Math.random()*6.28};
 }
@@ -5504,6 +6143,7 @@ function iniciarBatalha(cfg){
   narrarGrupo(grupoAbertura,
    {extra:"É "+B.inimigo.nome+" do outro lado!"+
    (cfg.oponentes.length>1?" São "+cfg.oponentes.length+" guerreiros, um de cada vez!":"")});
+  narrarMomentoFase(cfg);
   som("ki");
   if(B.tutorial)mostrarTutorial();
   B.ultimoTS=performance.now();
@@ -5739,6 +6379,299 @@ function tentarSuper(f){
  else{narrar("Cuidado, "+(S.nome||"guerreiro")+"! É o "+f.superNome+" do "+f.nome+"!",true);
   mostrarBalaoInimigo(1)}
 }
+/* ============================================================================
+   ONDA 2 — GOLPES DO ANIME (v27) — Dragon Ball Z: Batalha em 3D
+   ----------------------------------------------------------------------------
+   BLOCO NOVO (nao edita nada do que ja existe): tabela de golpes + disparo.
+   Os golpes REUTILIZAM a maquina de estados do SUPER v23 (raioCarga ->
+   raio -> raioImpacto): o feixe, o choque de raios, a camera dramatica, o
+   banner e a pose de duas maos sao os mesmos. O que muda por golpe e o
+   conteudo de f.golpeAtivo (nome, cor, carga, custo, dano, largura,
+   espiral) e, para esfera/disco, o projetil lancado no fim da carga.
+   O SUPER continua intacto: sem golpeAtivo, todo o fluxo e o original.
+   ----------------------------------------------------------------------------
+   INSERCAO: colar este bloco INTEIRO logo depois da funcao tentarSuper(f)
+   (ancora: a linha "var FUSOES=[" que vem logo depois dela).
+   ============================================================================ */
+
+/* ---------- GOLPE_KAMEHAMEHA ---------- */
+var GOLPE_KAMEHAMEHA={id:"kamehameha",nome:"Kamehameha",tipo:"feixe",cor:"#4db8ff",
+ carga:1.0,custo:45,mult:6.5,largura:1,
+ fala:"KAMEHAMEHA! O golpe mais famoso do universo, tchê!"};
+/* ---------- GOLPE_GALICK_HO ---------- */
+var GOLPE_GALICK_HO={id:"galickHo",nome:"Galick Ho",tipo:"feixe",cor:"#b04dff",
+ carga:1.0,custo:45,mult:6.5,largura:1,
+ fala:"GALICK HO! O orgulho do príncipe dos Saiyajins!"};
+/* ---------- GOLPE_FINAL_FLASH ---------- */
+var GOLPE_FINAL_FLASH={id:"finalFlash",nome:"Final Flash",tipo:"feixe",cor:"#ffd700",
+ carga:1.4,custo:60,mult:8,largura:2.2,
+ fala:"FINAL FLASH! O brilho que apaga tudo, tchê!"};
+/* ---------- GOLPE_GENKI_DAMA ---------- */
+var GOLPE_GENKI_DAMA={id:"genkiDama",nome:"Genki Dama",tipo:"esfera",cor:"#7fd4ff",
+ carga:2.2,custo:60,mult:7.5,vel:7,grande:true,explosao:true,esfera:2.2,
+ raio:1.4,raioZ:1.4,
+ fala:"GENKI DAMA! A energia de todo mundo reunida numa esfera só!"};
+/* ---------- GOLPE_KIENZAN ---------- */
+var GOLPE_KIENZAN={id:"kienzan",nome:"Kienzan",tipo:"disco",cor:"#ffe93d",
+ carga:0.7,custo:40,mult:5.5,vel:22,ignoraDefesa:true,
+ fala:"KIENZAN! O disco que corta até montanha, tchê!"};
+/* ---------- GOLPE_MAKANKOSAPPO ---------- */
+var GOLPE_MAKANKOSAPPO={id:"makankosappo",nome:"Makankosappo",tipo:"feixe",cor:"#d8ff3d",
+ carga:1.1,custo:50,mult:7.5,largura:0.7,espiral:40,ignoraDefesa:true,
+ fala:"MAKANKOSAPPO! O feixe espiral que perfura tudo!"};
+/* ---------- GOLPE_DEATH_BALL ---------- */
+var GOLPE_DEATH_BALL={id:"deathBall",nome:"Death Ball",tipo:"esfera",cor:"#b04dff",
+ carga:0.9,custo:40,mult:5.5,vel:11,
+ fala:"DEATH BALL! A esfera da morte do Freeza!"};
+/* ---------- GOLPE_SUPERNOVA ---------- */
+var GOLPE_SUPERNOVA={id:"supernova",nome:"Supernova",tipo:"esfera",cor:"#ff5a2a",
+ carga:1.3,custo:55,mult:7,vel:8,grande:true,explosao:true,
+ fala:"SUPERNOVA! O Freeza vai explodir o planeta!"};
+/* ---------- GOLPE_SUPERNOVA_DOURADA ---------- */
+var GOLPE_SUPERNOVA_DOURADA={id:"supernovaDourada",nome:"Supernova Dourada",
+ tipo:"esfera",cor:"#ffd54a",carga:1.4,custo:60,mult:7.5,vel:8,grande:true,
+ explosao:true,
+ fala:"SUPERNOVA DOURADA! O Freeza Dourado não tá pra brincadeira!"};
+/* ---------- GOLPE_KAMEHAMEHA_PERFEITO ---------- */
+var GOLPE_KAMEHAMEHA_PERFEITO={id:"kamehamehaPerfeito",nome:"Kamehameha Perfeito",
+ tipo:"feixe",cor:"#8affff",carga:1.1,custo:50,mult:7,largura:1.1,
+ fala:"KAMEHAMEHA PERFEITO! A perfeição do Cell!"};
+/* ---------- GOLPE_KAMEHAMEHA_SOLAR ---------- */
+var GOLPE_KAMEHAMEHA_SOLAR={id:"kamehamehaSolar",nome:"Kamehameha Solar",
+ tipo:"feixe",cor:"#ffd54a",carga:1.2,custo:55,mult:7.5,largura:1.3,
+ fala:"KAMEHAMEHA SOLAR! O sol inteiro num feixe só!"};
+/* ---------- GOLPE_BOLA_ROSA ---------- */
+var GOLPE_BOLA_ROSA={id:"bolaRosa",nome:"Raio de Chocolate",tipo:"esfera",cor:"#ff88cc",
+ carga:0.9,custo:45,mult:5.5,vel:10,
+ fala:"RAIO DE CHOCOLATE! Vira chocolate, tchê!"};
+/* ---------- GOLPE_ESFERA_DESTRUICAO ---------- */
+var GOLPE_ESFERA_DESTRUICAO={id:"esferaDestruicao",nome:"Esfera de Destruição Planetária",
+ tipo:"esfera",cor:"#ff5e9e",carga:1.5,custo:60,mult:8,vel:7.5,grande:true,
+ explosao:true,
+ fala:"ESFERA DE DESTRUIÇÃO PLANETÁRIA! O Kid Buu não tá pra brincadeira!"};
+/* ---------- GOLPE_KAMEHAMEHA_REFLETIDO ---------- */
+var GOLPE_KAMEHAMEHA_REFLETIDO={id:"kamehamehaRefletido",nome:"Kamehameha Refletido",
+ tipo:"feixe",cor:"#ff8ab8",carga:1.1,custo:50,mult:7,largura:1,
+ fala:"KAMEHAMEHA REFLETIDO! O Buu devolveu teu próprio golpe!"};
+/* ---------- GOLPE_EXPLOSAO_FANTASMA ---------- */
+var GOLPE_EXPLOSAO_FANTASMA={id:"explosaoFantasma",nome:"Explosão Fantasma",
+ tipo:"esfera",cor:"#ff8ab8",carga:1.0,custo:50,mult:6.5,vel:10,explosao:true,
+ fala:"EXPLOSÃO FANTASMA! O Buu-Gotenks mandou um fantasma explosivo!"};
+/* ---------- GOLPE_EXPLOSAO_VAPOR ---------- */
+var GOLPE_EXPLOSAO_VAPOR={id:"explosaoVapor",nome:"Explosão de Vapor",
+ tipo:"esfera",cor:"#ff88cc",carga:1.2,custo:55,mult:7,vel:8,grande:true,
+ explosao:true,
+ fala:"EXPLOSÃO DE VAPOR! O Super Buu tá fervendo de raiva!"};
+/* ---------- GOLPE_MASENKO ---------- */
+var GOLPE_MASENKO={id:"masenko",nome:"Masenko",tipo:"feixe",cor:"#ffdd33",
+ carga:0.9,custo:45,mult:6,largura:1,
+ fala:"MASENKO! O golpe do Gohan!"};
+/* ---------- GOLPE_KAMEHAMEHA_PAI_FILHO ---------- */
+var GOLPE_KAMEHAMEHA_PAI_FILHO={id:"kamehamehaPaiFilho",nome:"Kamehameha Pai e Filho",
+ tipo:"feixe",cor:"#7fd4ff",carga:1.2,custo:55,mult:7.5,largura:1.3,
+ fala:"KAMEHAMEHA PAI E FILHO! O Goku tá lutando junto, tchê!"};
+/* ---------- GOLPE_KAMEHAMEHA_MISTICO ---------- */
+var GOLPE_KAMEHAMEHA_MISTICO={id:"kamehamehaMistico",nome:"Kamehameha Místico",
+ tipo:"feixe",cor:"#ffe27a",carga:1.1,custo:50,mult:7,largura:1.1,
+ fala:"KAMEHAMEHA MÍSTICO! O poder do Gohan Místico!"};
+/* ---------- GOLPE_MAKANKOSAPPO_BESTA ---------- */
+var GOLPE_MAKANKOSAPPO_BESTA={id:"makankosappoBesta",nome:"Makankosappo Besta",
+ tipo:"feixe",cor:"#ff6a3d",carga:1.2,custo:55,mult:8,largura:1.1,espiral:30,
+ ignoraDefesa:true,
+ fala:"MAKANKOSAPPO BESTA! O Gohan Besta perfurou tudo!"};
+/* ---------- GOLPE_KAMEHAMEHA_10X ---------- */
+var GOLPE_KAMEHAMEHA_10X={id:"kamehameha10x",nome:"Kamehameha 10x",
+ tipo:"feixe",cor:"#ff4a6a",carga:1.2,custo:55,mult:7.5,largura:1.4,
+ fala:"KAMEHAMEHA 10 VEZES! O Goku SSJ4 mandou o golpe vermelho!"};
+/* ---------- GOLPE_KAMEHAMEHA_INSTINTO ---------- */
+var GOLPE_KAMEHAMEHA_INSTINTO={id:"kamehamehaInstinto",
+ nome:"Kamehameha do Instinto Superior",tipo:"feixe",cor:"#e8e8f0",
+ carga:1.1,custo:55,mult:7.5,largura:1.2,
+ fala:"KAMEHAMEHA DO INSTINTO SUPERIOR! O corpo se move sozinho!"};
+/* ---------- GOLPE_FINISH_BUSTER ---------- */
+var GOLPE_FINISH_BUSTER={id:"finishBuster",nome:"Finish Buster",tipo:"feixe",
+ cor:"#7a7aff",carga:1.0,custo:45,mult:6,largura:1,
+ fala:"FINISH BUSTER! O Trunks finalizou, tchê!"};
+/* ---------- GOLPE_PUNIDOR_POEIRA ---------- */
+var GOLPE_PUNIDOR_POEIRA={id:"punidorPoeira",nome:"Punidor de Poeira Estelar",
+ tipo:"esfera",cor:"#ffd54a",carga:1.1,custo:55,mult:7,vel:12,explosao:true,
+ fala:"PUNIDOR DE POEIRA ESTELAR! O Gogeta purificou o mal!"};
+/* ---------- GOLPE_KAMEHAMEHA_FINAL ---------- */
+var GOLPE_KAMEHAMEHA_FINAL={id:"kamehamehaFinal",nome:"Kamehameha Final",
+ tipo:"feixe",cor:"#4db8ff",carga:1.2,custo:55,mult:7.5,largura:1.5,
+ fala:"KAMEHAMEHA FINAL! A fusão perfeita em um feixe só!"};
+/* ---------- GOLPE_CANHAO_APAGADOR ---------- */
+var GOLPE_CANHAO_APAGADOR={id:"canhaoApagador",nome:"Canhão Apagador",
+ tipo:"feixe",cor:"#7dff4a",carga:1.2,custo:55,mult:7.5,largura:1.6,
+ fala:"CANHÃO APAGADOR! O Broly tá apagando tudo, tchê!"};
+/* ---------- GOLPE_ESFERA_DESTRUICAO_BILLS ---------- */
+var GOLPE_ESFERA_DESTRUICAO_BILLS={id:"esferaBills",nome:"Esfera da Destruição",
+ tipo:"esfera",cor:"#b45cff",carga:1.2,custo:55,mult:7,vel:9,grande:true,
+ fala:"ESFERA DA DESTRUIÇÃO! O Bills apagou o golpe do mapa!"};
+/* ---------- GOLPE_IMPACTO_KI ---------- */
+var GOLPE_IMPACTO_KI={id:"impactoKi",nome:"Impacto de Ki",tipo:"feixe",cor:"#ff3b30",
+ carga:1.0,custo:50,mult:7,largura:1.2,
+ fala:"IMPACTO DE KI! O Jiren nem precisou se mexer muito!"};
+/* ---------- GOLPE_ROSE_KAMEHAMEHA ---------- */
+var GOLPE_ROSE_KAMEHAMEHA={id:"roseKamehameha",nome:"Rosé Kamehameha",
+ tipo:"feixe",cor:"#ff4da6",carga:1.1,custo:50,mult:7,largura:1,
+ fala:"ROSÉ KAMEHAMEHA! A beleza de um deus num feixe rosa!"};
+/* ---------- GOLPE_LAMINA_JUSTICA ---------- */
+var GOLPE_LAMINA_JUSTICA={id:"laminaJustica",nome:"Lâmina da Justiça",
+ tipo:"feixe",cor:"#e8e8f0",carga:0.8,custo:50,mult:7,largura:0.6,
+ ignoraDefesa:true,
+ fala:"LÂMINA DA JUSTIÇA! O Zamasu cortou até a defesa!"};
+/* ---------- GOLPE_GOLPE_VITAL ---------- */
+var GOLPE_GOLPE_VITAL={id:"golpeVital",nome:"Golpe Vital",tipo:"feixe",cor:"#b45cff",
+ carga:0.5,custo:40,mult:6,largura:0.5,ignoraDefesa:true,
+ fala:"GOLPE VITAL! O Hit achou o ponto fraco em 0,1 segundo!"};
+/* ---------- GOLPE_KIKOHO ---------- */
+var GOLPE_KIKOHO={id:"kikoho",nome:"Kikohô",tipo:"feixe",cor:"#ffd54a",
+ carga:1.2,custo:50,mult:7,largura:1.8,
+ fala:"KIKOHÔ! O Tenshinhan mandou o golpe que gasta a vida!"};
+/* ---------- GOLPE_KAMEHAMEHA_ORIGINAL ---------- */
+var GOLPE_KAMEHAMEHA_ORIGINAL={id:"kamehamehaOriginal",nome:"Kamehameha Original",
+ tipo:"feixe",cor:"#4db8ff",carga:1.0,custo:45,mult:6,largura:1,
+ fala:"KAMEHAMEHA ORIGINAL! O Mestre Kame mostrou como se faz!"};
+/* ---------- GOLPE_FANTASMA_KAMIKAZE ---------- */
+var GOLPE_FANTASMA_KAMIKAZE={id:"fantasmaKamikaze",nome:"Ataque Fantasma Kamikaze",
+ tipo:"esfera",cor:"#ffffff",carga:0.9,custo:45,mult:6,vel:11,explosao:true,
+ fala:"ATAQUE FANTASMA KAMIKAZE! O Gotenks mandou um fantasminha!"};
+/* ---------- GOLPE_ESPIRITO_FINAL ---------- */
+var GOLPE_ESPIRITO_FINAL={id:"espiritoFinal",nome:"Espírito Final de Bardock",
+ tipo:"feixe",cor:"#ff8a3d",carga:1.0,custo:45,mult:6.5,largura:1,
+ fala:"ESPÍRITO FINAL! O Bardock lutou pelo futuro!"};
+/* ---------- GOLPE_EXPLOSAO_CAULIFLA ---------- */
+var GOLPE_EXPLOSAO_CAULIFLA={id:"explosaoCaulifla",nome:"Explosão de Caulifla",
+ tipo:"feixe",cor:"#ff5e7a",carga:1.0,custo:45,mult:6,largura:1,
+ fala:"EXPLOSÃO DE CAULIFLA! Sai da frente, que eu quero lutar!"};
+/* ---------- GOLPE_FURIA_BERSERK ---------- */
+var GOLPE_FURIA_BERSERK={id:"furiaBerserk",nome:"Fúria Berserk",tipo:"feixe",
+ cor:"#7dff4a",carga:1.0,custo:45,mult:6.5,largura:1.4,
+ fala:"FÚRIA BERSERK! A Kale perdeu o controle, tchê!"};
+/* ---------- GOLPE_GOLPE_DO_ANJO ---------- */
+var GOLPE_GOLPE_DO_ANJO={id:"golpeAnjo",nome:"Golpe do Anjo",tipo:"esfera",
+ cor:"#aaeeff",carga:1.0,custo:45,mult:6,vel:12,
+ fala:"GOLPE DO ANJO! O Whis nem suou pra fazer isso!"};
+/* ---------- GOLPE_ONDA_ENERGIA (reserva: qualquer guerreiro sem golpe proprio) ---------- */
+var GOLPE_ONDA_ENERGIA={id:"ondaEnergia",nome:"Onda de Energia",tipo:"feixe",
+ cor:null,carga:0.9,custo:40,mult:5.5,largura:1,
+ fala:"ONDA DE ENERGIA! Ki puro na cara do inimigo!"};
+
+/* Golpe por heroi (id da carta). Quem nao esta aqui cai no GOLPE_ONDA_ENERGIA. */
+var GOLPES_POR_HEROI={
+ "001":GOLPE_KAMEHAMEHA,"012":GOLPE_KAMEHAMEHA_INSTINTO,"019":GOLPE_KAMEHAMEHA_10X,
+ "002":GOLPE_GALICK_HO,"013":GOLPE_FINAL_FLASH,
+ "003":GOLPE_SUPERNOVA,"112":GOLPE_DEATH_BALL,"113":GOLPE_DEATH_BALL,
+ "114":GOLPE_DEATH_BALL,"017":GOLPE_SUPERNOVA_DOURADA,
+ "004":GOLPE_KAMEHAMEHA_PERFEITO,"122":GOLPE_KAMEHAMEHA_SOLAR,
+ "125":GOLPE_KAMEHAMEHA,"126":GOLPE_KAMEHAMEHA,
+ "005":GOLPE_BOLA_ROSA,"139":GOLPE_ESFERA_DESTRUICAO,"140":GOLPE_KAMEHAMEHA_REFLETIDO,
+ "141":GOLPE_EXPLOSAO_FANTASMA,"144":GOLPE_EXPLOSAO_VAPOR,
+ "021":GOLPE_MAKANKOSAPPO,"016":GOLPE_MAKANKOSAPPO,"015":GOLPE_MAKANKOSAPPO_BESTA,
+ "043":GOLPE_KIENZAN,
+ "020":GOLPE_MASENKO,"014":GOLPE_KAMEHAMEHA_MISTICO,
+ "007":GOLPE_KAMEHAMEHA_FINAL,"008":GOLPE_PUNIDOR_POEIRA,
+ "022":GOLPE_FINISH_BUSTER,"006":GOLPE_CANHAO_APAGADOR,
+ "009":GOLPE_ESFERA_DESTRUICAO_BILLS,"010":GOLPE_IMPACTO_KI,
+ "011":GOLPE_ROSE_KAMEHAMEHA,"018":GOLPE_LAMINA_JUSTICA,"026":GOLPE_GOLPE_VITAL,
+ "029":GOLPE_KIKOHO,"031":GOLPE_KAMEHAMEHA_ORIGINAL,
+ "048":GOLPE_KAMEHAMEHA,"049":GOLPE_KAMEHAMEHA,"050":GOLPE_FANTASMA_KAMIKAZE,
+ "027":GOLPE_EXPLOSAO_CAULIFLA,"028":GOLPE_FURIA_BERSERK,
+ "024":GOLPE_ESPIRITO_FINAL,"033":GOLPE_GOLPE_DO_ANJO
+};
+/* Goku (001/012/019/106) so usa a Genki Dama contra Buu — o final do anime. */
+var GOKUS_GENKI_DAMA=["001","012","019","106"];
+
+/* Qual e o golpe especial deste lutador, agora, contra este oponente. */
+function golpeDe(f){
+ if(!f)return GOLPE_ONDA_ENERGIA;
+ if(GOKUS_GENKI_DAMA.indexOf(f.id)>=0&&typeof B!=="undefined"&&B){
+  var op=oponenteDe(f);
+  if(op&&/Buu/i.test(op.nome||""))return GOLPE_GENKI_DAMA;
+ }
+ /* Vegeta transformado troca o Galick Ho pelo Final Flash; Gohan
+    transformado troca o Masenko pelo Kamehameha Pai e Filho. */
+ if(f.id==="002"&&f.forma>=0)return GOLPE_FINAL_FLASH;
+ if(f.id==="020"&&f.forma>=0)return GOLPE_KAMEHAMEHA_PAI_FILHO;
+ var g=GOLPES_POR_HEROI[f.id];
+ if(g)return g;
+ /* chefe/vilao sem carta propria: resolve pelo nome da fase. */
+ var nm=f.nome||"";
+ if(/Freeza/i.test(nm))return GOLPE_DEATH_BALL;
+ if(/^Cell/i.test(nm))return GOLPE_KAMEHAMEHA_PERFEITO;
+ if(/Buu/i.test(nm))return GOLPE_BOLA_ROSA;
+ return GOLPE_ONDA_ENERGIA;
+}
+
+/* Devolve a cor original do lutador e solta o golpe ativo. */
+function limparGolpe(f){
+ if(!f)return;
+ f.golpeAtivo=null;
+ if(f.corOriginal){f.cor=f.corOriginal;f.corOriginal=null}
+}
+
+/* Dispara o golpe especial do lutador (botao GOLPE / tecla G).
+   Espelha tentarSuper(f), mas com custo de ki proprio (35-60, nunca 100)
+   e sem tocar no SUPER: o SUPER continua custando 100 e usando o
+   superNome do lutador. */
+function tentarGolpeEspecial(f){
+ if(!B||B.fase!=="lutando"||f.hp<=0)return;
+ if(f.ehJogador&&(B.chocolateT>0||B.congeladoT>0))return;
+ if(f.oozaru){if(f.ehJogador){toast("🦍 Oozaru não usa golpe especial, tchê! É só porrada gigante!");tremerBotao("#btn-golpe")}return}
+ if(B.choque)return;
+ var def=golpeDe(f);
+ if(f.cdGolpe>0){
+  if(f.ehJogador){toast("⏳ "+def.nome+" recarregando ("+Math.ceil(f.cdGolpe)+"s)...");tremerBotao("#btn-golpe")}
+  return;
+ }
+ if(f.energia<def.custo){
+  if(f.ehJogador){toast("✨ "+def.nome+" precisa de "+def.custo+" de energia ("+Math.floor(f.energia)+"/"+def.custo+") — bate no inimigo pra encher!");tremerBotao("#btn-golpe")}
+  return;
+ }
+ if(!livre(f)){
+  if(f.ehJogador){toast("✨ Segura aí, tchê! Termina o movimento antes do golpe!");tremerBotao("#btn-golpe")}
+  return;
+ }
+ f.golpeAtivo=def;
+ f.corOriginal=f.cor;f.cor=def.cor||f.cor;
+ f.estado="raioCarga";f.tEstado=0;f.bloqueando=false;f.vx=0;f.golpeAcertou=false;
+ f.invencivel=Math.max(f.invencivel,Math.min(1.2,def.carga));
+ if(f.ehJogador){S.stats.golpes=(S.stats.golpes||0)+1;salvar()}
+ $("#super-quem").textContent=nomeComForma(f).toUpperCase();
+ $("#super-banner").style.setProperty("--cor-super",def.cor||f.cor);
+ if(B.graf==="muitoalto")Efeitos.particulas("energia",50,40,40,def.cor||f.cor);
+ $("#super-texto").textContent=def.nome.toUpperCase()+"!";
+ $("#super-banner").style.display="flex";
+ setTimeout(function(){$("#super-banner").style.display="none"},1050);
+ congelarMusica(1.2);
+ som("kamehamehaCarga",f.ehJogador?-0.45:0.45);
+ gritoSintetizado(1.1,f.ehJogador?340:260,f.ehJogador?-0.45:0.45);
+ if(B.view){B.view.efeitoRelampagos(f,def.cor||f.cor,5);B.view.cameraDramatica(f,1.15)}
+ if(def.carga>=1.2)slowMo(0.35,0.55);
+ narrar(def.fala||("É o "+def.nome+"!"),true);
+ if(!f.ehJogador)mostrarBalaoInimigo(1);
+}
+
+/* Lanca o projetil de um golpe de esfera/disco (Genki Dama, Kienzan,
+   Death Ball, Supernova, Bola Rosa...). Espelha dispararProjetil(f), com
+   velocidade, tamanho e dano proprios do golpe. */
+function dispararProjetilGolpe(f,def){
+ var op=oponenteDe(f);
+ var dz=op.z-f.z;
+ B.projeteis.push({id:++B.projetilId,dono:f,x:f.x+f.dir*0.8,z:f.z,
+  y:def.tipo==="esfera"?2.1:1.55,
+  vx:f.dir*(def.vel||12),vz:Math.max(-2.4,Math.min(2.4,dz*1.6)),cor:def.cor||f.cor,
+  dano:f.danoBase*multDe(f)*(def.mult||6),
+  raio:def.raio||0.62,raioZ:def.raioZ||0.85,disco:def.tipo==="disco",
+  grande:!!def.grande,explosao:!!def.explosao,ignoraDefesa:!!def.ignoraDefesa,
+  golpe:def.nome});
+ som("raio",f.ehJogador?-0.3:0.3);
+ if(def.grande){tremerTela(6);if(B.view)B.view.efeitoOnda(f,def.cor||f.cor,4.5)}
+ if(def.id==="genkiDama")Efeitos.particulas("energia",posTela(f).x,50,24,def.cor);
+}
+/* ================= FIM ONDA 2 — GOLPES DO ANIME (v27) ================= */
+
 var FUSOES=[
  {par:["001","002"],danca:"008",potara:"007"},
  {par:["048","049"],danca:"050",potara:null},
@@ -6188,11 +7121,13 @@ function atualizarIA(f,dt){
  /* especial / transformação */
  if(f.energia>=100){
   if(f.heroi.trans.length>f.forma+1&&f.hp/f.hpMax<0.72&&Math.random()<0.75){tentarTransformar(f,false);return}
-  if(dist>2.2){tentarSuper(f);return}
+  if(dist>2.2){if(Math.random()<0.4){tentarGolpeEspecial(f);return} tentarSuper(f);return}
  }
  if(f.energia>=CUSTO_TRANSFORMAR&&f.heroi.trans.length>f.forma+1&&vidaBaixa&&Math.random()<0.6){
   tentarTransformar(f,false);return;
  }
+ /* ONDA 2 GOLPES: com energia pro golpe e longe, o vilao usa o especial dele */
+ if(f.energia>=golpeDe(f).custo&&dist>2.2&&Math.random()<0.25){tentarGolpeEspecial(f);return}
  var r=Math.random();
  if(dist>3.4){
   f.aiMx=dirX;f.aiMz=Math.sign(op.z-f.z)*0.7;
@@ -6223,6 +7158,9 @@ function atualizarLutador(f,dt){
  if(f.invencivel>0)f.invencivel-=dt;
  if(f.cdEsquiva>0)f.cdEsquiva-=dt;
  if(f.cdKi>0)f.cdKi-=dt;
+ if(f.cdGolpe>0)f.cdGolpe-=dt;
+ /* ONDA 2 GOLPES: interrompido no meio da carga (dano/KO/fim de round) — devolve a cor e solta o golpe */
+ if(f.golpeAtivo&&f.estado!=="raioCarga"&&f.estado!=="raio"&&f.estado!=="raioImpacto")limparGolpe(f);
  if(f.bufferT>0){f.bufferT-=dt;if(f.bufferT<=0)f.buffer=null}
  f.tempoCombo+=dt;
  /* BUG-1 (LUTA/SUPER): o combo zerava quando o oponente ficava "parado"
@@ -6310,10 +7248,21 @@ function atualizarLutador(f,dt){
   }
  }else if(f.estado==="raioCarga"){
   if(B.view&&Math.random()<0.7)B.view.rastro(f,f.cor);
-  if(f.tEstado>=1.2){
-   if(op.estado==="raio"||op.estado==="raioCarga"){iniciarChoque()}
+  /* ONDA 2 GOLPES: cada golpe tem seu tempo de carga; sem golpeAtivo e o SUPER (1,2 s) */
+  var cargaDur=f.golpeAtivo?(f.golpeAtivo.carga||1.2):1.2;
+  if(f.tEstado>=cargaDur){
+   var euFeixe=!f.golpeAtivo||f.golpeAtivo.tipo==="feixe";
+   var opFeixe=!op.golpeAtivo||op.golpeAtivo.tipo==="feixe";
+   if((op.estado==="raio"||op.estado==="raioCarga")&&euFeixe&&opFeixe){iniciarChoque()}
+   else if(f.golpeAtivo&&f.golpeAtivo.tipo!=="feixe"){
+    /* golpe de esfera/disco: lanca o projetil e vai pro recuo */
+    f.energia=Math.max(0,f.energia-f.golpeAtivo.custo);f.cdGolpe=2.5;
+    dispararProjetilGolpe(f,f.golpeAtivo);
+    f.estado="raioImpacto";f.tEstado=0;f.golpeAcertou=true;
+   }
    else{
-    f.energia=0; /* disparou: barra gasta */
+    f.energia=f.golpeAtivo?Math.max(0,f.energia-f.golpeAtivo.custo):0; /* SUPER: barra gasta */
+    if(f.golpeAtivo)f.cdGolpe=2.5;
     f.estado="raio";f.tEstado=0;f.golpeAcertou=false;
     som("kamehamehaDisparo",f.ehJogador?-0.35:0.35);somTravessiaRaio(f);tremerTela(8);
     if(B.view)B.view.cameraDramatica(f,0.95);
@@ -6326,17 +7275,17 @@ function atualizarLutador(f,dt){
    if(op.estado==="raioCarga"||op.estado==="raio"){
     danoFlutuante("OS RAIOS VÃO SE CHOCAR!",50,30,"#ffe27a",32);
    }else if(dx>0&&dz<=1.15&&op.estado!=="ko"){
-    aplicarDano(f,op,f.danoBase*multDe(f)*9,
-     {pesado:true,raio:true,empurrao:9,alto:5.5,som:"explosao"});
+    aplicarDano(f,op,f.danoBase*multDe(f)*(f.golpeAtivo?f.golpeAtivo.mult:9),
+     {pesado:true,raio:true,empurrao:9,alto:5.5,som:"explosao",ignoraDefesa:!!(f.golpeAtivo&&f.golpeAtivo.ignoraDefesa)});
    }else{
-    danoFlutuante("ERROU O RAIO!",posTela(op).x,30,"#7ae2ff",30);
+    danoFlutuante(f.golpeAtivo?("ERROU O "+f.golpeAtivo.nome.toUpperCase()+"!"):"ERROU O RAIO!",posTela(op).x,30,"#7ae2ff",30);
     if(B.view)B.view.efeitoImpacto({x:f.x+f.dir*7.4,z:f.z,y:1.2},f.cor,2.6,true);
    }
   }
   if(f.tEstado>=2.0){f.estado="raioImpacto";f.tEstado=0}
  }else if(f.estado==="raioImpacto"){
   /* impacto/recuo do raio: 0,8 s (spec 3.2.1) */
-  if(f.tEstado>=0.8){f.estado="parado";f.tEstado=0}
+  if(f.tEstado>=0.8){limparGolpe(f);f.estado="parado";f.tEstado=0}
  }else if(f.estado==="transformando"){
   var formaT=formaDe(f);
   var durT=f.transDur||2.5;
@@ -6405,12 +7354,13 @@ function atualizarProjeteis(dt){
   var p=B.projeteis[i];
   p.x+=p.vx*dt;p.z+=p.vz*dt;
   var alvo=oponenteDe(p.dono);
-  var acertou=Math.abs(p.x-alvo.x)<0.62&&Math.abs(p.z-alvo.z)<0.85&&alvo.y<1.7&&alvo.estado!=="ko";
+  var acertou=Math.abs(p.x-alvo.x)<(p.raio||0.62)&&Math.abs(p.z-alvo.z)<(p.raioZ||0.85)&&alvo.y<1.7&&alvo.estado!=="ko";
   if(acertou){
-   aplicarDano(p.dono,alvo,p.dano,{empurrao:3,alto:0.8,som:"explosao"});
+   aplicarDano(p.dono,alvo,p.dano,{empurrao:p.grande?7:3,alto:p.grande?3:0.8,som:"explosao",ignoraDefesa:!!p.ignoraDefesa,raio:!!p.explosao,pesado:!!p.grande});
+   if(p.explosao&&B.view){B.view.efeitoImpacto(alvo,p.cor,3.2,true,true);B.view.efeitoOnda(alvo,p.cor,5)}
    B.projeteis.splice(i,1);
   }else if(Math.abs(p.x)>8.4){
-   if(B.view)B.view.efeitoImpacto({x:p.x,z:p.z,y:1.2},p.cor,1.6,false);
+   if(B.view)B.view.efeitoImpacto({x:p.x,z:p.z,y:1.2},p.cor,p.grande?3:1.6,false);
    B.projeteis.splice(i,1);
   }
  }
@@ -6631,6 +7581,7 @@ async function vitoria(){
  cenaVitoriaCompleta(function(){
  modalHTML('<div style="font-size:70px;line-height:1">🏆</div><h3>VITÓRIA, '+esc(S.nome||"guerreiro")+'!</h3>'+
   '<p>'+esc(B.cfg.titulo)+' vencida na porrada! '+(premio.extra?esc(premio.extra):"")+'</p>'+
+  (dialogoDepoisHTML()||"")+
   (falaPerdendo?'<p class="fala-resultado">💬 '+esc(B.inimigo.nome)+': “'+esc(falaPerdendo.texto)+'”</p>':"")+
   (semPremio?'<p style="font-weight:900;color:#4be37a">🥋 Treino feito — sem prêmio, só prática, como combinado!</p>'
    :'<div class="recompensas"><span class="recompensa">★ +'+premio.pedras+' pedras</span>'+
@@ -7126,6 +8077,14 @@ function atualizarHUDLuta(forcar){
  var htmlSuper=j.energia>=100?"💥 SUPER PRONTO!<small>aperta pra soltar o "+esc(j.superNome)+"</small>"
   :"💥 SUPER ATAQUE<small>energia cheia = "+esc(j.superNome)+"</small>";
  if(B._htmlSuper!==htmlSuper){B._htmlSuper=htmlSuper;btnSuper.innerHTML=htmlSuper}
+ var btnGolpe=$("#btn-golpe");
+ if(btnGolpe){
+  var defGolpe=golpeDe(j);
+  btnGolpe.classList.toggle("pronto",j.energia>=defGolpe.custo&&!j.cdGolpe);
+  var htmlGolpe="✨ "+esc(defGolpe.nome.toUpperCase())+"<small>"+defGolpe.custo+" de energia • tecla G</small>";
+  if(B._htmlGolpe!==htmlGolpe){B._htmlGolpe=htmlGolpe;btnGolpe.innerHTML=htmlGolpe}
+  btnGolpe.classList.toggle("sem-energia",j.energia<defGolpe.custo||!!j.cdGolpe);
+ }
  var btnTrans=$("#btn-transformar-luta");
  var htmlTrans;
  if(j.fusao){
@@ -7226,6 +8185,7 @@ $("#tutorial-pular").addEventListener("click",function(){terminarTutorial()});
  botao("#btn-esquiva",function(f,apertou){if(apertou)tentarEsquiva(f)});
  botao("#btn-ki",function(f,apertou){if(apertou)tentarKi(f)});
  botao("#btn-super",function(f,apertou){if(apertou)tentarSuper(f)});
+ botao("#btn-golpe",function(f,apertou){if(apertou)tentarGolpeEspecial(f)});
  botao("#btn-transformar-luta",function(f,apertou){if(apertou)tentarTransformar(f,false)});
  botao("#btn-defesa",function(f,apertou){
   B.entrada.defesa=apertou;
@@ -7281,6 +8241,7 @@ $("#tutorial-pular").addEventListener("click",function(){terminarTutorial()});
   else if(k==="l"||k===" ")tentarEsquiva(f);
   else if(k==="u")tentarKi(f);
   else if(k==="i")tentarSuper(f);
+  else if(k==="g")tentarGolpeEspecial(f);
   else if(k==="o")tentarTransformar(f,false);
   else if(k==="p")tentarAgarrar(f);
   atualizarTeclas();
@@ -7476,6 +8437,65 @@ function poseDoLutador(f){
  return p;
 }
 
+/* ============ PLANETAS 2D (Lite, onda 2 v27) ============
+   Extras de ceu por planeta no modo Lite: o pintor 2D usa gradiente
+   (a.ceu/a.ceu2) + lua/estrelas (noturna). Estes divs sao so silhueta
+   com estilo inline — nenhuma regra de CSS nova, nenhum JS de luta
+   tocado. Retorna "" p/ arenas antigas (torneio, poder, destruida,
+   nave: visual inalterado). Horizonte 2D = bottom:35% (topo do .chao). */
+function ceuExtraPlaneta2D(arena,a){
+ var D=function(st){return '<div style="position:absolute;pointer-events:none;'+st+'"></div>'};
+ if(arena==="terra"){
+  /* PLANETA_TERRA: cidade ao fundo — predios escuros no horizonte */
+  var h='<div style="position:absolute;left:0;right:0;bottom:35%;height:16%;pointer-events:none">';
+  [[2,42,9],[10,30,13],[20,52,7],[30,36,11],[42,58,8],[55,32,12],[66,48,9],[78,34,11],[88,44,8]].forEach(function(pp){
+   h+='<div style="position:absolute;left:'+pp[0]+'%;bottom:0;width:7%;height:'+pp[1]+'%;background:#2a3a5e"></div>';
+   h+='<div style="position:absolute;left:'+(pp[0]+2)+'%;bottom:'+(pp[1]*0.45)+'%;width:1.2%;height:1.2%;background:#ffd54a"></div>';
+  });
+  return h+'</div>';
+ }
+ if(arena==="namek"){
+  /* PLANETA_NAMEK: 3 sois no ceu verde */
+  return D('top:6%;left:16%;width:9vh;height:9vh;border-radius:50%;background:radial-gradient(circle,#fff 30%,#fff8dc 60%,transparent 72%);box-shadow:0 0 18px 6px rgba(255,248,220,.7)')+
+   D('top:4%;left:44%;width:11vh;height:11vh;border-radius:50%;background:radial-gradient(circle,#fff 30%,#fff8dc 60%,transparent 72%);box-shadow:0 0 22px 8px rgba(255,248,220,.7)')+
+   D('top:8%;left:72%;width:8vh;height:8vh;border-radius:50%;background:radial-gradient(circle,#fff 30%,#fff8dc 60%,transparent 72%);box-shadow:0 0 16px 6px rgba(255,248,220,.7)');
+ }
+ if(arena==="vegeta"){
+  /* PLANETA_VEGETA: picos rochosos vermelhos no horizonte */
+  var v='';
+  [[0,26],[12,38],[26,30],[40,46],[55,32],[70,42],[85,28]].forEach(function(pp){
+   v+=D('left:'+pp[0]+'%;bottom:35%;width:16%;height:'+pp[1]+'%;background:#6e2a1a;clip-path:polygon(50% 0,100% 100%,0 100%)');
+  });
+  return v;
+ }
+ if(arena==="kaioshin"){
+  /* PLANETA_KAIOSHIN: pilares brancos e dourados do mundo sagrado */
+  var k='';
+  [8,24,62,80].forEach(function(x){
+   k+=D('left:'+x+'%;bottom:35%;width:2.2%;height:34%;background:linear-gradient(180deg,#ffd54a 0%,#f4f0e4 18%,#f4f0e4 100%)');
+  });
+  return k;
+ }
+ if(arena==="kaioh"){
+  /* PLANETA_OUTRO_MUNDO: Caminho da Serpente subindo no ceu amarelo */
+  var s='';
+  [[12,58],[22,50],[33,43],[45,37],[57,30],[68,24],[79,18]].forEach(function(pp){
+   s+=D('left:'+pp[0]+'%;bottom:'+pp[1]+'%;width:5%;height:2.4%;border-radius:99px;background:#ffcf4a;box-shadow:0 0 8px rgba(255,207,74,.6)');
+  });
+  s+=D('left:6%;bottom:30%;width:22%;height:7%;border-radius:50%;background:rgba(255,255,255,.9)');
+  s+=D('left:70%;bottom:27%;width:26%;height:8%;border-radius:50%;background:rgba(255,255,255,.9)');
+  return s;
+ }
+ if(arena==="bills"){
+  /* PLANETA_BILLS: templo roxo ao fundo */
+  return D('left:34%;bottom:35%;width:32%;height:30%;background:linear-gradient(180deg,#7a3adf 0%,#4a2a7a 70%,#3a1a6e 100%);clip-path:polygon(50% 0,62% 18%,62% 100%,38% 100%,38% 18%)')+
+   D('left:38%;bottom:35%;width:3%;height:26%;background:#e8e0f8')+
+   D('left:48.5%;bottom:35%;width:3%;height:26%;background:#e8e0f8')+
+   D('left:59%;bottom:35%;width:3%;height:26%;background:#e8e0f8');
+ }
+ return "";
+}
+
 /* ================= Arena 2D (modo Lite, mesmos controles) ================= */
 function criarView2D(){
  var wrap=$("#arena-2d");var gl=$("#gl");
@@ -7492,6 +8512,7 @@ function criarView2D(){
    for(var s2=0;s2<26;s2++)pts2d.push("radial-gradient(circle "+(1+rnd2d()*1.6).toFixed(1)+"px at "+(rnd2d()*100).toFixed(1)+"% "+(rnd2d()*55).toFixed(1)+"% ,rgba(255,255,255,"+(0.5+rnd2d()*0.5).toFixed(2)+") 50%,transparent 51%)");
    ceuExtra='<div class="lua-2d"></div><div class="estrelas-2d" style="background-image:'+pts2d.join(",")+';background-repeat:no-repeat"></div>';
   }
+  ceuExtra+=ceuExtraPlaneta2D(arena,a); /* PLANETA_2D: ceu do planeta no Lite */
   var ceuGrad=a.porSol?
    'linear-gradient(180deg,'+a.ceu+','+a.ceu2+' 42%,#ff8a3c 60%,'+a.chao+' 130%)':
    'linear-gradient(180deg,'+a.ceu+','+a.ceu2+' 62%,'+a.chao+' 130%)';
@@ -7540,6 +8561,8 @@ function criarView2D(){
    var el=projetilEls[pr.id];
    if(!el){
     el=document.createElement("div");el.className="projetil-2d";
+    if(pr.disco)el.classList.add("disco");
+    if(pr.grande){el.style.width="74px";el.style.height="74px"}
     el.style.background="radial-gradient(circle,#fff 18%,"+pr.cor+" 55%,transparent 78%)";
     el.style.boxShadow="0 0 26px 10px "+pr.cor;
     wrap.appendChild(el);projetilEls[pr.id]=el;
@@ -7566,7 +8589,7 @@ function criarView2D(){
     el.style.bottom="calc("+(de.bottom+13)+"% )";
     el.style.background="linear-gradient(90deg,#fff 0%,#fff 22%,"+f.cor+" 62%,"+f.cor+" 100%)";
     el.style.boxShadow="0 0 22px 8px #fff,0 0 34px 12px "+f.cor+",0 0 64px 24px "+f.cor;
-    el.style.height=(28+Math.sin(Date.now()/90)*4)+"px"; /* pulso do feixe 2D */
+    el.style.height=((28*(f.golpeAtivo?f.golpeAtivo.largura||1:1))+Math.sin(Date.now()/90)*4)+"px"; /* pulso do feixe 2D */
     el.style.display="block";
    }else if(el)el.style.display="none";
   });
@@ -8590,6 +9613,51 @@ function texturaChao(tipo,detalhe){
   }
  },t);
 }
+/* ===== C3 CEU-NUVENS — tabela movida p/ top-level (C-FIX, onda 2 v27) =====
+   Na v26 esta tabela + ceuSaga() estavam DENTRO de criarView3D e texturaCeu()
+   (top-level) nao as enxergava: ReferenceError em 3D Medio+. Valores identicos
+   aos da v26; entradas vegeta/kaioshin/bills sao o edit P2 dos planetas. */
+var CEU_SAGA={
+ terra:{nuvem:0xffffff,nuvemOp:0.92,nuvemTex:"255,255,255",sombraTex:"190,210,235",horizonte:"#eaf7ff",qtd:1,estrelas:1},
+ namek:{nuvem:0xe4ffe2,nuvemOp:0.92,nuvemTex:"228,255,224",sombraTex:"170,225,180",horizonte:"#eaffea",qtd:1.15,estrelas:1},
+ torneio:{nuvem:0xffe9c9,nuvemOp:0.9,nuvemTex:"255,233,201",sombraTex:"235,170,120",horizonte:"#ffd9a8",qtd:0.9,estrelas:0.6},
+ kaioh:{nuvem:0xaebfff,nuvemOp:0.55,nuvemTex:"174,191,255",sombraTex:"90,110,180",horizonte:"#7a90ff",qtd:0.6,estrelas:1.2},
+ poder:{semNuvens:true,nuvemTex:"186,140,255",sombraTex:"90,60,160",horizonte:"#4a2a8a",qtd:0,estrelas:1.6,nebula:true},
+ destruida:{nuvem:0x6e4a52,nuvemOp:0.5,nuvemTex:"150,90,100",sombraTex:"60,30,40",horizonte:"#8a2a3a",qtd:0.45,estrelas:1.1},
+ nave:{semNuvens:true,nuvemTex:"255,255,255",sombraTex:"120,140,180",horizonte:"#123a7a",qtd:0,estrelas:1.6},
+ /* PLANETA_VEGETA: nuvens de poeira vermelha */
+ vegeta:{nuvem:0xffc9a8,nuvemOp:0.85,nuvemTex:"255,180,130",sombraTex:"200,90,50",horizonte:"#ffb37a",qtd:0.9,estrelas:0.7},
+ /* PLANETA_KAIOSHIN: nuvens brancas e calmas */
+ kaioshin:{nuvem:0xffffff,nuvemOp:0.95,nuvemTex:"255,255,255",sombraTex:"190,215,240",horizonte:"#eafaff",qtd:1.1,estrelas:0.8},
+ /* PLANETA_BILLS: nuvens roxas + nebulosa fraca (como o vazio do Torneio do Poder) */
+ bills:{nuvem:0xb99aff,nuvemOp:0.6,nuvemTex:"170,130,255",sombraTex:"70,40,140",horizonte:"#7a3adf",qtd:0.7,estrelas:1.5,nebula:true}
+};
+function ceuSaga(arena){return CEU_SAGA[arena]||CEU_SAGA.terra}
+/* ===== L-FIX (onda 2 v27): texturaLua() — lua 3D com crateras/mares =====
+   Na v26 construirArena() chamava texturaLua() mas a funcao nao existia:
+   ReferenceError em 3D Medio+ em arena noturna (ou lua cheia). Textura
+   procedural no padrao das demais (cacheada, ~zero peso). */
+function texturaLua(detalhe){
+ var t=tamanhoTex(detalhe===undefined?2:detalhe);
+ return texturaProcedural("lua",function(g,t){
+  var rnd=semeado(4242);
+  g.fillStyle="#f7f3d8";g.fillRect(0,0,t,t);
+  /* mares escuros */
+  for(var i=0;i<7;i++){
+   var mx=t*(0.2+rnd()*0.6),my=t*(0.2+rnd()*0.6),mr=t*(0.08+rnd()*0.12);
+   g.fillStyle="rgba(160,150,120,"+(0.25+rnd()*0.25)+")";
+   g.beginPath();g.arc(mx,my,mr,0,6.29);g.fill();
+  }
+  /* crateras com borda clara */
+  for(var c=0;c<26;c++){
+   var cx=t*rnd(),cy=t*rnd(),cr=t*(0.008+rnd()*0.03);
+   g.fillStyle="rgba(120,110,85,"+(0.3+rnd()*0.35)+")";
+   g.beginPath();g.arc(cx,cy,cr,0,6.29);g.fill();
+   g.fillStyle="rgba(255,255,240,0.25)";
+   g.beginPath();g.arc(cx-cr*0.25,cy-cr*0.25,cr*0.6,0,6.29);g.fill();
+  }
+ },t);
+}
 function texturaCeu(a,detalhe,arena){
  /* C3 ceu-nuvens (v26): gradiente rico por saga + nuvens volumosas em
     cachos com a cor da saga. Baixo nao chama esta funcao (usa cor
@@ -8645,6 +9713,22 @@ function texturaCeu(a,detalhe,arena){
    g.fillStyle="#ffffff";g.globalAlpha=0.85;
    g.beginPath();g.arc(sx,sy,sr*0.55,0,6.29);g.fill();
    g.globalAlpha=1;
+   /* PLANETA_NAMEK: 3 sois no ceu de Namekusei (anime: o planeta tem 3 sois,
+      por isso nunca anoitece la). Desenha os 2 extras, menores. */
+   if(a.sois&&a.sois>1){
+    [[0.52,0.15,0.62],[0.88,0.27,0.5]].forEach(function(ps){
+     var ex=t*ps[0],ey=t*ps[1],er=sr*ps[2];
+     g.fillStyle=corSol;g.globalAlpha=0.14;
+     g.beginPath();g.arc(ex,ey,er*2.6,0,6.29);g.fill();
+     g.globalAlpha=0.3;
+     g.beginPath();g.arc(ex,ey,er*1.6,0,6.29);g.fill();
+     g.globalAlpha=1;
+     g.beginPath();g.arc(ex,ey,er,0,6.29);g.fill();
+     g.fillStyle="#ffffff";g.globalAlpha=0.8;
+     g.beginPath();g.arc(ex,ey,er*0.55,0,6.29);g.fill();
+     g.globalAlpha=1;
+    });
+   }
   }
   /* estrelas: densas e brilhantes a noite, poeira leve de dia */
   var nEst=a.noturna?t*1.2*cfg.estrelas:t*0.35,alfaMax=a.noturna?0.9:0.4;
@@ -9415,6 +10499,7 @@ function construirLutador(h,forma,escalaExtra,detalhe,modo){
  var ehSSJ=forma&&/Super Saiyajin/i.test(forma.nome);
  var rostoOlhos=[];
  var corOlho=corOlhoForma(forma);
+  corOlho=corOlhoOnda2(h,forma,corOlho); /* ONDA 2 v27 BLOCO 1 */
  if(ehOozaru)corOlho="#ff2a1a"; /* A7: olhos vermelhos brilhando */
  /* A8: olhos vermelhos do Saibamen e rosa do Cell Jr. (só a cor) */
  if(h.id==="104")corOlho="#ff2a1e";
@@ -9528,6 +10613,7 @@ function construirLutador(h,forma,escalaExtra,detalhe,modo){
   else if(/Ultra Instinto/i.test(_fn))perfilCabelo={altura:1.18,abertura:0.85,extra:1,fino:1.05,paraTras:0.18};
   else if(/Super Saiyajin|Blue/i.test(_fn))perfilCabelo={altura:1.35,abertura:1.15,extra:2,fino:0.9,paraTras:0};
  }
+  perfilCabelo=perfilCabeloOnda2(h,forma,perfilCabelo); /* ONDA 2 v27 BLOCO 2 */
  /* cabelo espetado */
  var cabelos=new THREE.Group();cabeca.add(cabelos);
  if(ehOozaru){
@@ -9932,6 +11018,7 @@ function construirLutador(h,forma,escalaExtra,detalhe,modo){
    color:new THREE.Color(corAura)}));
   auraPontos.visible=!!forma;g.add(auraPontos);
  }
+  var efeitosAuraO2=criarEfeitosAuraFormaOnda2(g,forma,bulk,detalhe,corAura); /* ONDA 2 v27 BLOCO 3 */
  /* C5 LUZ-DE-KI (v26): luz da aura — a aura projeta luz no guerreiro,
     no chao ao redor e no oponente proximo, na cor do ki. Medio+
     (detalhe>=1): 1 PointLight por guerreiro, sem sombra (PointLight
@@ -9961,6 +11048,7 @@ function construirLutador(h,forma,escalaExtra,detalhe,modo){
   aura:aura,auraInterna:auraInterna,auraExterna:auraExterna,auraPontos:auraPontos,
   pilar:pilar,detalhe:detalhe,baseY:0,fase:Math.random()*6.28,
   emblemaGi:emblema};
+  if(efeitosAuraO2){g.userData.raiosForma=efeitosAuraO2.raios;g.userData.chamaDeus=efeitosAuraO2.chama;g.userData.haloUI=efeitosAuraO2.halo;} /* ONDA 2 v27 BLOCO 3b */
  /* B6: marcas de batalha (suor/arranhões/machucados) — só Médio+ */
  g.userData.marcas=criarMarcasBatalhaB6(g,cabeca,bracos,mPele,bulk,detalhe);
  return g;
@@ -9990,6 +11078,8 @@ var EXPRESSOES_ROSTO={
  esquiva:{olho:1.15,pal:0.11,sob:0.25,sobY:0.17},
  vitoria:{olho:0.12,pal:0.035,sob:0.3,sobY:0.165}
 };
+EXPRESSOES_ROSTO.transformandoUI={olho:1.12,pal:0.11,sob:0.35,sobY:0.17}; /* ONDA 2 v27 BLOCO 6 */
+EXPRESSOES_ROSTO.golpeFera={olho:0.75,pal:0.075,sob:1,sobY:0.13}; /* ONDA 2 v27 BLOCO 6 */
 function aplicarExpressaoRosto(u,pose,f){
  var rosto=u.rosto;if(!rosto||rosto.detalhe<1||!rosto.olhos)return;
  var expr=pose.expressao||"neutro";
@@ -10444,6 +11534,19 @@ function criarView3D(graf){
      var colina=new THREE.Mesh(new THREE.ConeGeometry(6+Math.random()*3,5+Math.random()*2.5,6),mat("#3a6a4e",0.95));
      colina.position.set(-24+c*16,1.6,-23-Math.random()*4);grupoArena.add(colina);
     }
+    /* PLANETA_TERRA: cidade ao fundo (Capsule Corp / cidade do Oeste) —
+       predios com janelas acesas. Medio+ (Baixo mantem so as colinas). */
+    var alturasCidade=[5,7,4,8,6,9,5,7,4,6];
+    for(var pci=0;pci<10;pci++){
+     var predio=new THREE.Mesh(new THREE.BoxGeometry(2.4,alturasCidade[pci],2.4),mat(pci%3?"#3a4a6e":"#2a3a5e",0.85));
+     predio.position.set(-27+pci*6,alturasCidade[pci]/2,-31-(pci%3)*2);grupoArena.add(predio);
+     for(var jnc=0;jnc<3;jnc++){
+      var janelaC=new THREE.Mesh(new THREE.PlaneGeometry(0.35,0.5),
+       new THREE.MeshBasicMaterial({color:0xffd54a}));
+      janelaC.position.set(-27+pci*6+(jnc-1)*0.7,1.5+jnc*1.8,-29.7-(pci%3)*2);
+      grupoArena.add(janelaC);
+     }
+    }
    }
    if(graf==="muitoalto"){
     var coresFlor=["#ff5e7a","#ffd54a","#ffffff"];
@@ -10516,6 +11619,21 @@ function criarView3D(graf){
     });
     carro.position.set(5.2,0.3,3.4);carro.rotation.y=-0.7;grupoArena.add(carro);
     arvore(3.4,-7.5,1.1,"#2e8b47");arvore(-2.5,-8.5,1,"#35d461");
+    /* PLANETA_OUTRO_MUNDO: Caminho da Serpente — a estrada amarela e
+       sinuosa do Outro Mundo, subindo por tras do planeta do Kaioh, com
+       nuvens embaixo (anime: o Goku corre por ela ate o Kaioh). Medio+. */
+    for(var csSerp=0;csSerp<14;csSerp++){
+     var segSerp=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.35,1.7),mat(csSerp%2?"#ffcf4a":"#f0b429",0.85));
+     segSerp.position.set(Math.sin(csSerp*0.55)*7,2.5+csSerp*0.55,-18-csSerp*1.05);
+     segSerp.rotation.y=Math.cos(csSerp*0.55)*0.5;grupoArena.add(segSerp);
+    }
+    for(var nuvSerp=0;nuvSerp<4;nuvSerp++){
+     var puffSerp=new THREE.Mesh(new THREE.SphereGeometry(2.2+Math.random()*1.2,10,8),
+      new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.92}));
+     puffSerp.scale.y=0.45;
+     puffSerp.position.set(-12+nuvSerp*8,-1.5-Math.random(),-14-Math.random()*4);
+     grupoArena.add(puffSerp);
+    }
    }
    /* tufos de grama espalhados no planetinha (todos os niveis) */
    for(var tf=0;tf<12;tf++){
@@ -10596,6 +11714,34 @@ function criarView3D(graf){
      barra.position.set(-4+lb*4,6,-8-lb*1.5);grupoArena.add(barra);
     }
    }
+  }else if(arena==="vegeta"){
+   /* PLANETA_VEGETA (aderecos): pedras vermelhas ao redor da arena. */
+   for(var rv=0;rv<8;rv++){
+    var angV2=Math.random()*Math.PI*2,distV2=10+Math.random()*4;
+    rocha(Math.cos(angV2)*distV2,Math.sin(angV2)*distV2*0.55-5,0.3+Math.random()*0.6,a.rocha);
+   }
+   if(medio){
+    for(var pv2=0;pv2<4;pv2++){
+     var picoV=new THREE.Mesh(new THREE.ConeGeometry(2+Math.random()*1.5,5+Math.random()*3,5),mat("#7a2a18",0.95));
+     picoV.position.set(-20+pv2*13,2,-24-Math.random()*3);grupoArena.add(picoV);
+    }
+   }
+  }else if(arena==="kaioshin"){
+   /* PLANETA_KAIOSHIN (aderecos): flores sagradas + grama (todos os niveis). */
+   for(var fk=0;fk<14;fk++){
+    var florK=new THREE.Mesh(new THREE.SphereGeometry(0.11,6,5),mat(["#ff8ab0","#ffd54a","#ffffff"][fk%3],0.7));
+    var angK2=Math.random()*Math.PI*2,distK2=3.5+Math.random()*5;
+    florK.position.set(Math.cos(angK2)*distK2,0.09,Math.sin(angK2)*distK2*0.6-1);
+    grupoArena.add(florK);
+   }
+   if(medio){arvore(-14,-7,1.2,"#4a9e4a");arvore(14,-7.5,1.3,"#57c96e");}
+  }else if(arena==="bills"){
+   /* PLANETA_BILLS (aderecos): pedras roxas ao redor da arena (o templo
+      fica no chao, ramo do construirArena). */
+   for(var ob=0;ob<6;ob++){
+    var angB=Math.random()*Math.PI*2,distB=9+Math.random()*4;
+    rocha(Math.cos(angB)*distB,Math.sin(angB)*distB*0.55-5,0.3+Math.random()*0.5,"#6a4a9e");
+   }
   }
  }
 /* ===== C3 CEU-NUVENS (onda 1, v26): ceu e nuvens por saga =====
@@ -10604,16 +11750,8 @@ function criarView3D(graf){
    espaco (sem nuvens). Nao mexe na luz do sol (outra equipe), nos
    cenarios nem nas regras. Baixo/Lite nao usam isto: Baixo usa cor
    chapada de fundo e Lite e 2D. */
-var CEU_SAGA={
- terra:{nuvem:0xffffff,nuvemOp:0.92,nuvemTex:"255,255,255",sombraTex:"190,210,235",horizonte:"#eaf7ff",qtd:1,estrelas:1},
- namek:{nuvem:0xe4ffe2,nuvemOp:0.92,nuvemTex:"228,255,224",sombraTex:"170,225,180",horizonte:"#eaffea",qtd:1.15,estrelas:1},
- torneio:{nuvem:0xffe9c9,nuvemOp:0.9,nuvemTex:"255,233,201",sombraTex:"235,170,120",horizonte:"#ffd9a8",qtd:0.9,estrelas:0.6},
- kaioh:{nuvem:0xaebfff,nuvemOp:0.55,nuvemTex:"174,191,255",sombraTex:"90,110,180",horizonte:"#7a90ff",qtd:0.6,estrelas:1.2},
- poder:{semNuvens:true,nuvemTex:"186,140,255",sombraTex:"90,60,160",horizonte:"#4a2a8a",qtd:0,estrelas:1.6,nebula:true},
- destruida:{nuvem:0x6e4a52,nuvemOp:0.5,nuvemTex:"150,90,100",sombraTex:"60,30,40",horizonte:"#8a2a3a",qtd:0.45,estrelas:1.1},
- nave:{semNuvens:true,nuvemTex:"255,255,255",sombraTex:"120,140,180",horizonte:"#123a7a",qtd:0,estrelas:1.6}
-};
-function ceuSaga(arena){return CEU_SAGA[arena]||CEU_SAGA.terra}
+/* C-FIX: CEU_SAGA + ceuSaga() movidas p/ o top-level (antes de texturaCeu).
+   Na v26 estavam aqui dentro de criarView3D e texturaCeu nao as enxergava. */
 function construirNuvensCeu(arena,a){
  var cfg=ceuSaga(arena);
  if(cfg.semNuvens)return; /* Torneio do Poder: vazio escuro; nave: espaco */
@@ -10883,6 +12021,72 @@ function construirNuvensCeu(arena,a){
    tocha(-7.8,-4.5,graf!=="baixo");tocha(7.8,-4.5,graf!=="baixo");
    tocha(-7.8,3.8,graf==="alto"||graf==="muitoalto");tocha(7.8,3.8,graf==="alto"||graf==="muitoalto");
    construirNuvensCeu(arena,a); /* C3 ceu-nuvens: nuvens escuras de cinza */
+  }else if(arena==="vegeta"){
+   /* PLANETA_VEGETA: chao rochoso vermelho + picos de pedra (anime: ceu
+      vermelho/laranja e terreno arido e rochoso). Textura "pedra" (B5). */
+   chao=new THREE.Mesh(new THREE.CircleGeometry(46,40),matChao(a.chao,"pedra"));
+   chao.rotation.x=-Math.PI/2;chao.position.y=-0.02;chao.receiveShadow=true;grupoArena.add(chao);
+   for(var pv=0;pv<9;pv++){
+    var pico=new THREE.Mesh(new THREE.ConeGeometry(2.2+Math.random()*2.6,6+Math.random()*7,5),mat(pv%2?"#8a3a22":"#6e2a1a",0.95));
+    pico.position.set(-34+pv*8.5,2.5+Math.random()*2,-30-Math.random()*9);
+    pico.rotation.z=(Math.random()-0.5)*0.25;grupoArena.add(pico);
+   }
+   for(var cv=0;cv<5;cv++){
+    var cratV=new THREE.Mesh(new THREE.CircleGeometry(1.1+Math.random()*1.6,18),
+     new THREE.MeshBasicMaterial({color:0x2a0e08,transparent:true,opacity:0.85,depthWrite:false}));
+    cratV.rotation.x=-Math.PI/2;
+    cratV.position.set((Math.random()-0.5)*24,0.02,-2-Math.random()*10);
+    grupoArena.add(cratV);
+   }
+   rocha(-7,-2.4,1.1,a.rocha);rocha(7.4,-2,0.9,a.rocha);
+   rocha(-5.6,3,0.6,a.rocha);rocha(6.2,3.2,0.7,a.rocha);
+   construirNuvensCeu(arena,a); /* PLANETA_VEGETA: nuvens vermelhas de poeira */
+  }else if(arena==="kaioshin"){
+   /* PLANETA_KAIOSHIN: mundo sagrado — chao verde-claro, pilares brancos e
+      dourados e a rocha da Espada Z ao fundo (anime: planeta calmo, luminoso,
+      com construcoes brancas; a Espada Z fica cravada numa rocha). */
+   chao=new THREE.Mesh(new THREE.CircleGeometry(46,40),matChao(a.chao,"grama"));
+   chao.rotation.x=-Math.PI/2;chao.position.y=-0.02;chao.receiveShadow=true;grupoArena.add(chao);
+   [-9,-3,3,9].forEach(function(px){
+    var pilarK=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.62,6.5,10),mat("#f4f0e4",0.7));
+    pilarK.position.set(px,3.25,-13);pilarK.castShadow=true;grupoArena.add(pilarK);
+    var capitel=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.4,1.5),mat("#ffd54a",0.55));
+    capitel.position.set(px,6.7,-13);grupoArena.add(capitel);
+   });
+   var rochaZ=new THREE.Mesh(new THREE.ConeGeometry(2.6,5.5,6),mat("#b8a888",0.95));
+   rochaZ.position.set(0,2.2,-17);grupoArena.add(rochaZ);
+   var espadaZ=new THREE.Mesh(new THREE.BoxGeometry(0.16,2.6,0.06),mat("#e8e8f4",0.35));
+   espadaZ.position.set(0,5.6,-17);espadaZ.rotation.z=0.12;grupoArena.add(espadaZ);
+   var guardaZ=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.14,0.14),mat("#ffd54a",0.5));
+   guardaZ.position.set(0,4.6,-17);guardaZ.rotation.z=0.12;grupoArena.add(guardaZ);
+   orbeLuz(-6,3.4,-6,graf!=="baixo");orbeLuz(6,3.4,-6,graf!=="baixo");
+   construirNuvensCeu(arena,a); /* PLANETA_KAIOSHIN: nuvens brancas e calmas */
+  }else if(arena==="bills"){
+   /* PLANETA_BILLS: chao roxo, templo do Bills ao fundo com cupula e pilares,
+      arvores roxas (anime: o planeta do Bills e roxo, com o templo onde ele
+      dorme e treina o Goku com o Whis). Lua 3D vem do cabecalho noturno. */
+   chao=new THREE.Mesh(new THREE.CircleGeometry(46,40),matChao(a.chao,"pedra"));
+   chao.rotation.x=-Math.PI/2;chao.position.y=-0.02;chao.receiveShadow=true;grupoArena.add(chao);
+   var templo=new THREE.Group();
+   var baseT=new THREE.Mesh(new THREE.BoxGeometry(12,0.8,7),mat("#4a2a7a",0.8));
+   baseT.position.y=0.4;templo.add(baseT);
+   var degrau2=new THREE.Mesh(new THREE.BoxGeometry(9,0.7,5.5),mat("#5a3494",0.8));
+   degrau2.position.y=1.1;templo.add(degrau2);
+   [-4.5,-1.5,1.5,4.5].forEach(function(px){
+    var pilarB=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,5.5,10),mat("#e8e0f8",0.6));
+    pilarB.position.set(px,4.2,0);pilarB.castShadow=true;templo.add(pilarB);
+   });
+   var cupulaB=new THREE.Mesh(new THREE.SphereGeometry(3.4,20,12,0,Math.PI*2,0,Math.PI/2),mat("#7a3adf",0.55));
+   cupulaB.position.y=7;templo.add(cupulaB);
+   var topoB=new THREE.Mesh(new THREE.SphereGeometry(0.4,10,8),
+    new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0xf09a00,emissiveIntensity:1.4,roughness:0.3}));
+   topoB.position.y=10.6;templo.add(topoB);
+   templo.position.set(0,0,-16);grupoArena.add(templo);
+   arvore(-13,-7,1.3,"#7a4adf");arvore(13.5,-7.5,1.4,"#8a5adf");arvore(-15,0,1.1,"#6a3adf");
+   rocha(-7,-2.4,0.9,a.rocha);rocha(7.4,-2,0.8,a.rocha);
+   estrelasCeu3d(graf==="baixo"?180:380); /* PLANETA_BILLS: ceu roxo estrelado */
+   orbeLuz(-6,3.4,-6,graf!=="baixo");orbeLuz(6,3.4,-6,graf!=="baixo");
+   construirNuvensCeu(arena,a); /* PLANETA_BILLS: nuvens roxas */
   }else{
    chao=new THREE.Mesh(new THREE.CircleGeometry(46,40),matChao(a.chao,arena==="namek"?"areia":"grama"));
    chao.rotation.x=-Math.PI/2;chao.position.y=-0.02;chao.receiveShadow=true;grupoArena.add(chao);
@@ -10896,6 +12100,15 @@ function construirNuvensCeu(arena,a){
      arvore(p[0],p[1],p[2],"#57c96e");
     });
     rocha(-6.8,-2.6,0.8,a.rocha);rocha(7,-2.2,0.65,a.rocha);rocha(5.8,2.8,0.5,a.rocha);
+   if(arena==="namek"&&graf==="baixo"){
+    /* PLANETA_NAMEK (Baixo): 3 sois em sprites — o Baixo usa cor chapada
+       de fundo (sem texturaCeu), entao os sois da textura nao aparecem. */
+    [[-13,17,-30,7],[0,20,-32,8.5],[13,16,-30,6.5]].forEach(function(ps){
+     var solN=new THREE.Sprite(new THREE.SpriteMaterial({map:sprite,color:0xfff8dc,
+      transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+     solN.scale.set(ps[3],ps[3],1);solN.position.set(ps[0],ps[1],ps[2]);grupoArena.add(solN);
+    });
+   }
    }else{
     [[-9,-5,1.6],[9.5,-5.5,1.8],[-12,-1,1.3],[12,-0.5,1.4],[-4,-10,2],[5,-10.5,1.9]].forEach(function(p){
      arvore(p[0],p[1],p[2],"#2e8b47");
@@ -10922,7 +12135,7 @@ function construirNuvensCeu(arena,a){
    haloShen.scale.setScalar(15);haloShen.position.set(-2.2,6.2,-15.6);
    haloShen.userData.flutua=1.7;grupoArena.add(haloShen);
   }
-  if(graf==="muitoalto"&&(arena==="terra"||arena==="namek"||arena==="kaioh")){
+  if(graf==="muitoalto"&&(arena==="terra"||arena==="namek"||arena==="kaioh"||arena==="kaioshin")){
    /* vegetacao balancando no Muito Alto */
    for(var vg=0;vg<70;vg++){
     var tufo=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.55+Math.random()*0.5,5),
@@ -11075,7 +12288,7 @@ function construirNuvensCeu(arena,a){
   if(fx.ponta)fx.ponta.children[1].material.color.set(cor);
   return fx;
  }
- function desenharFeixe(chave,de,para,cor,grosso){
+ function desenharFeixe(chave,de,para,cor,grosso,velEspiral){
   var fx=obterFeixe(chave,cor);
   var dir=new THREE.Vector3().subVectors(para,de);
   var comprimento=Math.max(0.1,dir.length());
@@ -11086,7 +12299,7 @@ function construirNuvensCeu(arena,a){
   var pulso=grosso*(1+Math.sin(tempo*38)*0.14);
   fx.grupo.scale.set(pulso,comprimento,pulso);
   fx.grupo.children.forEach(function(c,i){
-   if(c.userData.espiral){c.rotation.y=tempo*14;
+   if(c.userData.espiral){c.rotation.y=tempo*(velEspiral||14);
     c.material.opacity=0.55+Math.sin(tempo*40+i*2.1)*0.2}});
   fx.luz.intensity=graf==="muitoalto"?85:graf==="alto"?65:55;
   fx.luz.position.copy(para);
@@ -11141,6 +12354,7 @@ function construirNuvensCeu(arena,a){
    });
   }
   u.cabeca.rotation.x=pose.cabecaX;
+   aplicarPoseFormaOnda2(f,u,formaDe(f)); /* ONDA 2 v27 BLOCO 4 */
   if(u.bocaAberta){
    var gritando=f.estado==="transformando"||f.estado==="raioCarga"||
     f.estado==="raio"||f.estado==="dano"||f.estado==="ko";
@@ -11155,6 +12369,7 @@ function construirNuvensCeu(arena,a){
      estado proprio — quem sabe e a camera de vitoria (closure aqui). */
   if(u.rosto&&u.rosto.detalhe>=1){
    if(camVitoriaFoco===f&&tempo<camVitoriaAte)pose.expressao="vitoria";
+   pose.expressao=expressaoPorFormaOnda2(formaDe(f),pose.expressao); /* ONDA 2 v27 BLOCO 5 */
    aplicarExpressaoRosto(u,pose,f);
   }
   var forma=formaDe(f);
@@ -11203,6 +12418,7 @@ function construirNuvensCeu(arena,a){
    var extra=f.estado==="transformando"?1+Math.sin(Math.min(1,f.tEstado/1.15)*Math.PI)*0.9:1;
    u.aura.scale.set(pulso*extra*escAura,1+Math.sin(tempo*13+u.fase)*0.08,pulso*extra*escAura);
    u.aura.rotation.y+=0.06*velAura;u.auraInterna.rotation.y-=0.08*velAura;
+    sincronizarAuraFormaOnda2(f,u,forma,tempo); /* ONDA 2 v27 BLOCO 7 */
    if(u.luzAura){ /* C5 LUZ-DE-KI: aura ilumina guerreiro + chao, pulsa
       com a chama; intensidade acompanha transformacao, carga e furia */
     u.luzAura.color.set(corAura);
@@ -11270,7 +12486,7 @@ function construirNuvensCeu(arena,a){
      grupoEfeitos.add(anelCarga);esfera.userData.anel=anelCarga;
     }
    }
-   var prog=f.estado==="raioCarga"?Math.min(1,f.tEstado/1.2):Math.min(1,f.tEstado/0.16);
+   var prog=f.estado==="raioCarga"?Math.min(1,f.tEstado/(f.golpeAtivo?f.golpeAtivo.carga||1.2:1.2)):Math.min(1,f.tEstado/0.16);
    /* B4 Onda 1 — esfera: fraca no começo da carga, forte no fim */
    if(graf!=="baixo"){
     var chaveEsf=familiaKi(f.cor)+"-"+nivelKi(prog);
@@ -11280,7 +12496,7 @@ function construirNuvensCeu(arena,a){
    esfera.visible=true;
    esfera.material.color.set(f.cor);
    esfera.position.set(f.x+f.dir*0.85,f.y+1.5,f.z);
-   var s=0.4+prog*1.7+Math.sin(tempo*30)*0.12;
+   var s=(0.4+prog*1.7+Math.sin(tempo*30)*0.12)*(f.golpeAtivo&&f.golpeAtivo.esfera?f.golpeAtivo.esfera:1);
    esfera.scale.setScalar(s);
    if(esfera.userData.halo){var hc=esfera.userData.halo;
     hc.visible=true;hc.material.color.set(f.cor);
@@ -11320,7 +12536,10 @@ function construirNuvensCeu(arena,a){
     grupoEfeitos.add(mesh);projetilMeshes[pr.id]=mesh;
    }
    mesh.position.set(pr.x,pr.y,pr.z);
-   var s=1+Math.sin(tempo*34+pr.id)*0.18;mesh.scale.setScalar(s);
+   var s=1+Math.sin(tempo*34+pr.id)*0.18;
+   if(pr.disco){mesh.scale.set(2.4*s,0.32*s,2.4*s);mesh.rotation.y=tempo*22}
+   else if(pr.grande)mesh.scale.setScalar(2.4*s);
+   else mesh.scale.setScalar(s);
   });
   Object.keys(projetilMeshes).forEach(function(id){
    if(!vistos[id]){descartarEfeito({obj:projetilMeshes[id]});grupoEfeitos.remove(projetilMeshes[id]);delete projetilMeshes[id]}
@@ -11381,7 +12600,7 @@ function construirNuvensCeu(arena,a){
    ultEstadoFeixe[par[0]]=f.estado;
    if(f.estado==="raio"){
     desenharFeixe(par[0],vetorDe(f,1.55),
-     new THREE.Vector3(f.x+f.dir*8.8,1.5,f.z),corRaioDe(f),0.4);
+     new THREE.Vector3(f.x+f.dir*8.8,1.5,f.z),corRaioDe(f),0.4*(f.golpeAtivo?f.golpeAtivo.largura||1:1),f.golpeAtivo?f.golpeAtivo.espiral||0:0);
    }else if(f.estado==="choque"&&B.choque){
     var pc=pontoChoque();
     desenharFeixe(par[0],vetorDe(f,1.55),new THREE.Vector3(pc.x,pc.y,pc.z),corRaioDe(f),0.46);
@@ -15078,6 +16297,698 @@ function comecarComNome(){
 }
 $("#nome-comecar").addEventListener("click",comecarComNome);
 $("#nome-input").addEventListener("keydown",function(e){if(e.key==="Enter")comecarComNome()});
+/* ============================================================================
+   PATCH ÁUDIO — Onda 2 v27 — Dragon Ball Z: Batalha em 3D
+   Esquadrão ÁUDIO | Base: dragon-ball-z-batalha-v26.html (SHA1 24f967cf...)
+   ----------------------------------------------------------------------------
+   HONESTIDADE: nenhuma trilha ou voz original do anime é usada — direitos
+   autorais não permitem. TUDO aqui é síntese WebAudio em código (oscilador
+   + ruído + filtros + eco/reverb já existentes), no estilo/clima do anime:
+   golpes com som próprio, trilhas novas, narrador gaúcho ampliado e
+   ambientes por planeta.
+   ----------------------------------------------------------------------------
+   COMO APLICAR: colar este arquivo INTEIRO imediatamente antes de
+   `<\/script>` no fim da v26. NENHUMA linha existente é alterada: o patch só
+   ADICIONA entradas em TRILHAS/MELODIAS/AMBIENTES/ARENA_AMBIENTE/
+   NARRADOR_GRUPOS e REDEFINE (wrap) funções globais — som, tentarSuper,
+   somTravessiaRaio, tocarVitoria, tocarTransformacaoTema, musicaDaBatalha,
+   iniciarAmbiente, pararAmbiente — sempre chamando o original. Se qualquer
+   âncora não existir, o bloco correspondente desarma sozinho (try/catch) e
+   o jogo segue igual à v26.
+   REGRAS RESPEITADAS: sem arquivo externo; sem controle de volume no jogo
+   (usa os buses e o master já existentes); Lite/Baixo com camadas reduzidas
+   (extras só em Médio+); nada acima de 100 MB (patch ~35 KB).
+   MARCADORES ÚNICOS (grep): SOM_KAMEHAMEHA, SOM_GALICK_HO,
+   SOM_FINAL_FLASH, SOM_GENKI_DAMA, SOM_KIENZAN, SOM_MAKANKOSAPPO,
+   SOM_DEATH_BALL, SOM_HAKAI, SOM_BIG_BANG, MUSICA_BATALHA_EPICA,
+   MUSICA_TRANSFORMACAO, MUSICA_CHEFE_ANIME, MUSICA_VITORIA_ANIME,
+   AMBIENTE_TERRA, AMBIENTE_NAMEK, AMBIENTE_VEGETA, AMBIENTE_OUTRO_MUNDO,
+   AMBIENTE_BILLS, ANIME_AUDIO_V27.
+   ========================================================================== */
+(function(){
+"use strict";
+try{
+
+/* ---------- 0. Marcadores / chaves ---------- */
+var MUSICA_BATALHA_EPICA="batalhaEpica";   /* trilha de batalha épica (duelo) */
+var MUSICA_CHEFE_ANIME="chefeAnime";       /* trilha de chefe (modo chefe) */
+var MUSICA_TRANSFORMACAO="transformacaoAnime"; /* tema de transformação */
+var MUSICA_VITORIA_ANIME="vitoriaAnime";   /* tema de vitória */
+var AMBIENTE_TERRA="planicie";             /* Terra = Planície (já existe) */
+var AMBIENTE_NAMEK="namekusei";            /* Namekusei (já existe, enriquecido) */
+var AMBIENTE_VEGETA="vegeta";              /* Planeta Vegeta em Ruínas (NOVO) */
+var AMBIENTE_OUTRO_MUNDO="outroMundo";     /* Outro Mundo (NOVO) */
+var AMBIENTE_BILLS="bills";                /* Planeta do Bills (NOVO) */
+window.ANIME_AUDIO_V27=true;
+
+/* util: camadas de áudio do nível atual (Lite 1, Baixo 2, Médio 3, Alto 4, MA 6) */
+function _animeCamadas(){try{return qualidadeAudio().camadas||1}catch(e){return 1}}
+function _animeRico(){return _animeCamadas()>=4}
+function _animeMedio(){return _animeCamadas()>=3}
+
+/* ==========================================================================
+   1. EFEITOS DOS GOLPES DO ANIME — cada super com carga e disparo próprios
+   Cada golpe tem 3 partes: _CARGA (1,2 s, toca no tentarSuper), _DISPARO
+   (toca no somTravessiaRaio, por cima do disparo genérico) e a função
+   SOM_* completa (carga + disparo + explosão, p/ cinemáticas e testes).
+   Todas usam só tom()/ruido()/tomDist()/ruidoVarredura()/gritoSintetizado().
+   ========================================================================== */
+
+/* --- KAMEHAMEHA: carga + disparo + explosão (o clássico; a carga e o
+   disparo genéricos da v26 já são bons, aqui vira uma sequência completa) --- */
+function SOM_KAMEHAMEHA(pan){
+  try{
+    som("kamehamehaCarga",pan);
+    gritoSintetizado(1.3,340,pan);
+    setTimeout(function(){try{som("kamehamehaDisparo",pan);somTravessiaRaio({ehJogador:!pan||pan<0,superNome:"Kamehameha"})}catch(e){}},1250);
+    setTimeout(function(){try{som("kamehamehaExplosao",pan)}catch(e){}},3300);
+  }catch(e){}
+}
+/* carga do Kamehameha: o original já toca (tentarSuper) — nada a somar. */
+function SOM_KAMEHAMEHA_CARGA(pan){/* intencionalmente vazio: v26 cobre */}
+function SOM_KAMEHAMEHA_DISPARO(pan){
+  /* brilho extra do feixe azul: assobio agudo + crepitação por cima */
+  try{tom(3600,2900,0.9,"sine",0.05,0,pan);ruidoVarredura(520,240,1.6,0.1,0.2,pan,"lowpass",true);
+  for(var k=0;k<6;k++)ruido(0.05,0.12,4800+k*400,k*0.3,pan,"bandpass",true);}catch(e){}
+}
+
+/* --- GALICK HO (Vegeta): roxo, rangente, mais "elétrico" que o Kamehameha --- */
+function SOM_GALICK_HO_CARGA(pan){
+  try{
+    tomDist(90,260,1.15,"sawtooth",0.2,0,pan,true,20);   /* serra roxa subindo */
+    tomDist(86,252,1.15,"sawtooth",0.2,0,pan,true,20);   /* desafinada: coro */
+    tom(45,120,1.15,"sine",0.3,0,pan,true);              /* sub grave */
+    ruidoVarredura(700,3200,1.1,0.12,0.05,pan,"bandpass");/* crepitação */
+    for(var p=0;p<8;p++)ruido(0.04,0.09,2600,p*0.15,pan,"bandpass");
+    if(_animeRico()){tom(180,520,1.15,"triangle",0.12,0,pan,true);tom(270,780,1.15,"sine",0.05,0,pan);}
+  }catch(e){}
+}
+function SOM_GALICK_HO_DISPARO(pan){
+  try{
+    ruido(1.8,0.4,1600,0,pan,"bandpass",true);
+    tomDist(130,48,1.8,"sawtooth",0.24,0,pan,true,22);    /* núcleo roxo */
+    tom(55,26,1.8,"sine",0.38,0,pan,true);
+    ruidoVarredura(2200,600,1.7,0.18,0,pan,"bandpass",true);
+    tom(1800,1400,1.2,"sine",0.06,0,pan);
+    if(_animeRico())ruido(0.5,0.14,6800,0,pan,"highpass");
+  }catch(e){}
+}
+function SOM_GALICK_HO(pan){
+  try{SOM_GALICK_HO_CARGA(pan);gritoSintetizado(1.2,240,pan);
+  setTimeout(function(){SOM_GALICK_HO_DISPARO(pan)},1250);
+  setTimeout(function(){try{som("explosaoKi",pan)}catch(e){}},3100);}catch(e){}
+}
+
+/* --- FINAL FLASH (Vegeta): construção lenta e pesada, disparo devastador --- */
+function SOM_FINAL_FLASH_CARGA(pan){
+  try{
+    tom(40,95,1.8,"sawtooth",0.3,0,pan,true);             /* grave que cresce */
+    tom(38,90,1.8,"sine",0.34,0,pan,true);
+    ruidoVarredura(300,2400,1.7,0.14,0.1,pan,"bandpass"); /* energia subindo */
+    [0,0.6,1.2].forEach(function(d){tom(55,40,0.25,"sine",0.4,d,pan,true)}); /* batidas */
+    if(_animeRico()){tomDist(82,190,1.8,"sawtooth",0.14,0,pan,true,16);
+      for(var p=0;p<10;p++)ruido(0.05,0.08,3600,p*0.17,pan,"bandpass");}
+  }catch(e){}
+}
+function SOM_FINAL_FLASH_DISPARO(pan){
+  try{
+    ruido(1.6,0.5,900,0,pan,"lowpass",true);              /* estrondo */
+    tomDist(70,28,1.6,"sawtooth",0.3,0,pan,true,26);
+    tom(36,20,1.6,"sine",0.45,0,pan,true);
+    ruidoVarredura(1400,220,1.4,0.22,0,pan,"lowpass",true);
+    tom(1200,300,1.2,"sawtooth",0.1,0,pan);
+  }catch(e){}
+}
+function SOM_FINAL_FLASH(pan){
+  try{SOM_FINAL_FLASH_CARGA(pan);gritoSintetizado(1.8,210,pan);
+  setTimeout(function(){SOM_FINAL_FLASH_DISPARO(pan)},1850);
+  setTimeout(function(){try{som("kamehamehaExplosao",pan)}catch(e){}},3400);}catch(e){}
+}
+
+/* --- GENKI DAMA: energia do universo — suave, coral, brilhante --- */
+function SOM_GENKI_DAMA_CARGA(pan){
+  try{
+    /* coro suave subindo (tríades em triangle) + cintilação de esferas */
+    [523.25,659.25,783.99].forEach(function(f){tom(f,f*1.5,2.2,"triangle",0.07,0,pan,true)});
+    tom(110,220,2.2,"sine",0.16,0,pan,true);
+    [1046,1318,1568,2093].forEach(function(f,i){tom(f,f,0.5,"sine",0.06,0.4+i*0.4,pan)});
+    ruido(2.2,0.06,4000,0,pan,"highpass",true);           /* vento de energia */
+    if(_animeRico()){[392,493.88,587.33].forEach(function(f){tom(f,f*1.5,2.2,"sine",0.04,0.2,pan,true)})}
+  }catch(e){}
+}
+function SOM_GENKI_DAMA_DISPARO(pan){
+  try{
+    tom(880,1760,1.4,"sine",0.12,0,pan,true);             /* esfera brilhando */
+    tom(440,880,1.4,"triangle",0.1,0,pan,true);
+    ruido(1.6,0.2,1200,0,pan,"bandpass",true);
+    tom(55,30,1.6,"sine",0.4,0,pan,true);
+    if(_animeRico())tom(1760,3520,1.2,"sine",0.04,0,pan,true);
+  }catch(e){}
+}
+function SOM_GENKI_DAMA(pan){
+  try{SOM_GENKI_DAMA_CARGA(pan);
+  setTimeout(function(){SOM_GENKI_DAMA_DISPARO(pan)},2250);
+  setTimeout(function(){try{som("kamehamehaExplosao",pan)}catch(e){}},3900);}catch(e){}
+}
+
+/* --- KIENZAN (Kuririn): disco girando — assobio agudo + corte --- */
+function SOM_KIENZAN_CARGA(pan){
+  try{
+    tom(1200,2400,0.8,"sawtooth",0.1,0,pan);              /* disco formando */
+    ruidoVarredura(1800,4200,0.8,0.12,0,pan,"bandpass");
+    tom(2400,2400,0.3,"sine",0.06,0.5,pan);
+  }catch(e){}
+}
+function SOM_KIENZAN_DISPARO(pan){
+  try{
+    ruidoVarredura(4200,5200,0.9,0.2,0,pan,"bandpass");   /* giro do disco */
+    tom(2600,2800,0.9,"sawtooth",0.08,0,pan);
+    tom(1300,1400,0.9,"sine",0.06,0,pan);
+    setTimeout(function(){ /* corte: estalo agudo + queda */
+      try{ruido(0.08,0.3,7000,0,pan,"highpass");tom(3000,200,0.25,"sine",0.14,0,pan);}catch(e){}
+    },900);
+  }catch(e){}
+}
+function SOM_KIENZAN(pan){
+  try{SOM_KIENZAN_CARGA(pan);
+  setTimeout(function(){SOM_KIENZAN_DISPARO(pan)},850);
+  setTimeout(function(){try{som("impactoForte",pan)}catch(e){}},1800);}catch(e){}
+}
+
+/* --- MAKANKOSAPPO (Piccolo): broca em espiral — dois tons girando --- */
+function SOM_MAKANKOSAPPO_CARGA(pan){
+  try{
+    tom(300,1400,1.1,"sawtooth",0.16,0,pan);              /* espiral 1 */
+    tom(280,1300,1.1,"sawtooth",0.16,0,pan);              /* espiral 2 (coro) */
+    tom(90,220,1.1,"sine",0.2,0,pan,true);
+    ruidoVarredura(900,3600,1.05,0.1,0.05,pan,"bandpass");
+  }catch(e){}
+}
+function SOM_MAKANKOSAPPO_DISPARO(pan){
+  try{
+    tom(1400,2400,0.7,"sawtooth",0.2,0,pan);              /* broca acelerando */
+    tom(1350,2300,0.7,"sawtooth",0.2,0,pan);
+    ruidoVarredura(3600,5200,0.7,0.16,0,pan,"bandpass");
+    setTimeout(function(){ /* perfuração: agudo fino + grave seco */
+      try{tom(3200,300,0.2,"sine",0.16,0,pan);tom(70,30,0.4,"sine",0.45,0,pan,true);
+      ruido(0.15,0.25,5000,0,pan,"highpass");}catch(e){}
+    },700);
+  }catch(e){}
+}
+function SOM_MAKANKOSAPPO(pan){
+  try{SOM_MAKANKOSAPPO_CARGA(pan);
+  setTimeout(function(){SOM_MAKANKOSAPPO_DISPARO(pan)},1150);
+  setTimeout(function(){try{som("impactoForte",pan)}catch(e){}},1900);}catch(e){}
+}
+
+/* --- DEATH BALL / SUPERNOVA (Freeza): esfera escura, grave ameaçador --- */
+function SOM_DEATH_BALL_CARGA(pan){
+  try{
+    tom(50,50,1.6,"sine",0.4,0,pan,true);                  /* rumble */
+    tom(220,220,1.6,"sawtooth",0.12,0,pan,true);           /* dissonância */
+    tom(233,233,1.6,"sawtooth",0.12,0,pan,true);           /* segunda menor */
+    ruido(1.6,0.1,500,0,pan,"lowpass",true);
+    if(_animeRico())tom(110,110,1.6,"triangle",0.1,0,pan,true);
+  }catch(e){}
+}
+function SOM_DEATH_BALL_DISPARO(pan){
+  try{
+    tom(220,55,1.4,"sawtooth",0.22,0,pan,true);            /* esfera caindo */
+    tom(46,24,1.4,"sine",0.42,0,pan,true);
+    ruidoVarredura(900,200,1.3,0.2,0,pan,"lowpass",true);
+  }catch(e){}
+}
+function SOM_DEATH_BALL(pan){
+  try{SOM_DEATH_BALL_CARGA(pan);
+  setTimeout(function(){SOM_DEATH_BALL_DISPARO(pan)},1650);
+  setTimeout(function(){try{som("kamehamehaExplosao",pan)}catch(e){}},3100);}catch(e){}
+}
+
+/* --- HAKAI (Bills): apagar — cluster dissonante que some no silêncio --- */
+function SOM_HAKAI_CARGA(pan){
+  try{
+    [110,116.5,233].forEach(function(f){tom(f,f,1.4,"sine",0.12,0,pan,true)});
+    ruido(1.4,0.12,300,0,pan,"lowpass",true);              /* energia roxa */
+    tom(55,110,1.4,"sine",0.25,0,pan,true);
+  }catch(e){}
+}
+function SOM_HAKAI_DISPARO(pan){
+  try{
+    ruidoVarredura(400,2400,0.8,0.2,0,pan,"bandpass",true);
+    tom(116.5,58,0.8,"sawtooth",0.16,0,pan,true);
+    setTimeout(function(){ /* o "apagar": corte seco + grave final */
+      try{tom(40,24,0.7,"sine",0.5,0,pan,true);ruido(0.4,0.2,300,0,pan,"lowpass",true);}catch(e){}
+    },800);
+  }catch(e){}
+}
+function SOM_HAKAI(pan){
+  try{SOM_HAKAI_CARGA(pan);
+  setTimeout(function(){SOM_HAKAI_DISPARO(pan)},1450);}catch(e){}
+}
+
+/* --- BIG BANG ATTACK (Vegeta): estalo curto + explosão única enorme --- */
+function SOM_BIG_BANG_CARGA(pan){
+  try{
+    [0,0.2,0.4].forEach(function(d){tom(660,660,0.08,"square",0.1,d,pan)});
+    tom(220,660,0.7,"sawtooth",0.14,0,pan);
+    tom(55,110,0.7,"sine",0.25,0,pan,true);
+  }catch(e){}
+}
+function SOM_BIG_BANG_DISPARO(pan){
+  try{
+    ruido(1.0,0.55,800,0,pan,"lowpass",true);
+    tom(40,20,1.2,"sine",0.5,0,pan,true);
+    tom(1200,300,0.7,"sawtooth",0.12,0,pan);
+    ruido(0.9,0.16,1500,0.1,pan,"bandpass");
+  }catch(e){}
+}
+function SOM_BIG_BANG(pan){
+  try{SOM_BIG_BANG_CARGA(pan);
+  setTimeout(function(){SOM_BIG_BANG_DISPARO(pan)},750);
+  setTimeout(function(){try{som("explosaoKi",pan)}catch(e){}},1800);}catch(e){}
+}
+
+/* --- roteadores por nome do super (usam os nomes reais do catálogo v26) --- */
+function _animeSuperCarga(nomeSuper,pan){
+  var n=String(nomeSuper||"");
+  try{
+    if(/kamehameha/i.test(n))return;                 /* v26 já toca a carga */
+    if(/galick/i.test(n))return SOM_GALICK_HO_CARGA(pan);
+    if(/final flash/i.test(n))return SOM_FINAL_FLASH_CARGA(pan);
+    if(/genki/i.test(n))return SOM_GENKI_DAMA_CARGA(pan);
+    if(/kienzan/i.test(n))return SOM_KIENZAN_CARGA(pan);
+    if(/makankosappo/i.test(n))return SOM_MAKANKOSAPPO_CARGA(pan);
+    if(/death ball|supernova/i.test(n))return SOM_DEATH_BALL_CARGA(pan);
+    if(/hakai|destrui/i.test(n))return SOM_HAKAI_CARGA(pan);
+    if(/big bang/i.test(n))return SOM_BIG_BANG_CARGA(pan);
+  }catch(e){}
+}
+function _animeSuperDisparo(nomeSuper,pan){
+  var n=String(nomeSuper||"");
+  try{
+    if(/kamehameha/i.test(n))return SOM_KAMEHAMEHA_DISPARO(pan);
+    if(/galick/i.test(n))return SOM_GALICK_HO_DISPARO(pan);
+    if(/final flash/i.test(n))return SOM_FINAL_FLASH_DISPARO(pan);
+    if(/genki/i.test(n))return SOM_GENKI_DAMA_DISPARO(pan);
+    if(/kienzan/i.test(n))return SOM_KIENZAN_DISPARO(pan);
+    if(/makankosappo/i.test(n))return SOM_MAKANKOSAPPO_DISPARO(pan);
+    if(/death ball|supernova/i.test(n))return SOM_DEATH_BALL_DISPARO(pan);
+    if(/hakai|destrui/i.test(n))return SOM_HAKAI_DISPARO(pan);
+    if(/big bang/i.test(n))return SOM_BIG_BANG_DISPARO(pan);
+  }catch(e){}
+}
+
+/* --- registra os nomes novos no som() (sem tocar nos ramos da v26) --- */
+try{
+  var _somAnimeOriginal=som;
+  var _SOM_ANIME_MAP={
+    kamehamehaAnime:SOM_KAMEHAMEHA, galickHo:SOM_GALICK_HO,
+    finalFlash:SOM_FINAL_FLASH, genkiDama:SOM_GENKI_DAMA,
+    kienzan:SOM_KIENZAN, makankosappo:SOM_MAKANKOSAPPO,
+    deathBall:SOM_DEATH_BALL, hakai:SOM_HAKAI, bigBang:SOM_BIG_BANG};
+  som=function(nome,pan){
+    try{if(_SOM_ANIME_MAP[nome]){ _SOM_ANIME_MAP[nome](pan); return; }}catch(e){}
+    return _somAnimeOriginal(nome,pan);
+  };
+  if(typeof SONS_LUTA!=="undefined")
+    ["galickHo","finalFlash","genkiDama","kienzan","makankosappo",
+     "deathBall","hakai","bigBang","kamehamehaAnime"].forEach(function(n){
+      if(SONS_LUTA.indexOf(n)<0)SONS_LUTA.push(n);});
+}catch(e){}
+
+/* --- gancho 1: carga do super (tentarSuper, v26 linha ~5734) ---
+   O original já tocou kamehamehaCarga + grito; aqui só somamos a camada
+   própria do golpe quando NÃO é Kamehameha. Só dispara se o super começou
+   de verdade (f.estado === "raioCarga"). --- */
+try{
+  var _tentarSuperOriginal=tentarSuper;
+  tentarSuper=function(f){
+    var antes=f&&f.estado;
+    var r=_tentarSuperOriginal(f);
+    try{
+      if(f&&f.estado==="raioCarga"&&antes!=="raioCarga")
+        _animeSuperCarga(f.superNome,f.ehJogador?-0.45:0.45);
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* --- gancho 2: disparo do raio (somTravessiaRaio, v26 linha ~6318) ---
+   O original já tocou kamehamehaDisparo + travessia; aqui somamos a camada
+   do feixe próprio de cada golpe. --- */
+try{
+  var _somTravessiaOriginal=somTravessiaRaio;
+  somTravessiaRaio=function(f){
+    var r=_somTravessiaOriginal(f);
+    try{
+      if(f&&f.superNome)_animeSuperDisparo(f.superNome,f.ehJogador?-0.35:0.35);
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ==========================================================================
+   2. TRILHAS SINTETIZADAS NO CLIMA DO ANIME — uma por momento
+   Novas chaves em TRILHAS + MELODIAS (o scheduler tocarMusica já sabe
+   tocar qualquer chave com MELODIAS; oneshots vão por funções próprias).
+   Tudo original, composto aqui: nada de melodia do anime (direitos).
+   ========================================================================== */
+try{
+  /* MUSICA_BATALHA_EPICA — 152 BPM, Ré menor, riff heroico de 8 compassos */
+  TRILHAS[MUSICA_BATALHA_EPICA]={nome:"Batalha Épica do Anime",bpm:152,raiz:293.66,
+    escala:[0,3,5,7,10],onda:"sawtooth",tipo:"loop",tom:"Dm",compasso:"4/4"};
+  MELODIAS[MUSICA_BATALHA_EPICA]={passos:64,porBarra:8,intro:16,melEntra:2,batEntra:0,
+    refrao:4,onda:"sawtooth",chefe:{coro:1,tambor:1},
+    mel:[[0,0,2],[2,3,2],[4,7,2],[6,12,2],[8,10,2],[10,7,2],[12,5,2],[14,3,2],
+     [16,0,2],[18,3,2],[20,7,2],[22,12,2],[24,10,2],[26,7,2],[28,5,2],[30,7,2],
+     [32,12,2],[34,15,2],[36,19,2],[38,17,2],[40,15,2],[42,12,2],[44,10,2],[46,12,2],
+     [48,14,2],[50,15,2],[52,17,2],[54,19,2],[56,24,6],[62,12,2]],
+    melB:[[0,12,2],[2,10,2],[4,7,2],[6,5,2],[8,3,2],[10,5,2],[12,7,2],[14,10,2],
+     [16,12,2],[18,10,2],[20,7,2],[22,5,2],[24,3,2],[26,5,2],[28,7,2],[30,10,2],
+     [32,12,2],[34,15,2],[36,19,2],[38,17,2],[40,19,2],[42,17,2],[44,15,2],[46,12,2],
+     [48,10,2],[50,12,2],[52,15,2],[54,19,2],[56,24,6],[62,12,2]],
+    baixo:[[0,-24,8],[8,-24,8],[16,-24,8],[24,-24,8],
+     [32,-24,8],[40,-19,8],[48,-17,8],[56,-12,8]],
+    bat:{bumbo:[0,2,4,6],caixa:[2,6],chimbal:"todos"},
+    extra:[[0,0,"taiko"],[4,0,"taiko"],[7,4,"gongo"]]};
+
+  /* MUSICA_CHEFE_ANIME — 148 BPM, Lá menor com cromatismo, ostinato tenso */
+  TRILHAS[MUSICA_CHEFE_ANIME]={nome:"O Chefe do Anime Desperta",bpm:148,raiz:220,
+    escala:[0,1,3,6,7,10],onda:"sawtooth",tipo:"loop",tom:"Am",compasso:"4/4"};
+  MELODIAS[MUSICA_CHEFE_ANIME]={passos:64,porBarra:8,intro:16,melEntra:2,batEntra:2,
+    refrao:4,onda:"sawtooth",chefe:{coro:1,tambor:1,pesada:1,oitava:1,baixo2:1},
+    mel:[[0,0,2],[2,1,2],[4,3,2],[6,6,2],[8,7,2],[10,6,2],[12,3,2],[14,1,2],
+     [16,0,2],[18,1,2],[20,3,2],[22,6,2],[24,7,2],[26,10,2],[28,7,2],[30,6,2],
+     [32,12,2],[34,10,2],[36,7,2],[38,6,2],[40,7,2],[42,10,2],[44,12,2],[46,10,2],
+     [48,7,2],[50,6,2],[52,3,2],[54,1,2],[56,0,6],[62,12,2]],
+    melB:[[0,12,2],[2,10,2],[4,7,2],[6,6,2],[8,7,2],[10,6,2],[12,3,2],[14,1,2],
+     [16,0,2],[18,3,2],[20,6,2],[22,7,2],[24,10,2],[26,12,2],[28,10,2],[30,7,2],
+     [32,12,2],[34,13,2],[36,12,2],[38,10,2],[40,7,2],[42,6,2],[44,7,2],[46,10,2],
+     [48,12,2],[50,10,2],[52,7,2],[54,6,2],[56,0,6],[62,12,2]],
+    baixo:[[0,-24,16],[16,-24,16],[32,-23,16],[48,-24,16]],
+    bat:{bumbo:[0,2,4,6],caixa:[4],chimbal:[0,2,4,6]},
+    extra:[[0,0,"rugido"],[4,0,"trovao"],[6,0,"gongo"]]};
+}catch(e){}
+
+/* --- gancho 3: escolha da trilha (musicaDaBatalha, v26 linha ~2928) ---
+   Duelo 1v1 passa a usar a batalha épica; modo chefe / chefe avulso passa
+   a usar o tema de chefe do anime. Sagas, torneio, rush, treino e o resto
+   NÃO mudam. --- */
+try{
+  var _musicaDaBatalhaAnime=musicaDaBatalha;
+  musicaDaBatalha=function(cfg){
+    var chave;
+    try{chave=_musicaDaBatalhaAnime(cfg)}catch(e){chave=1}
+    try{
+      if(cfg&&(cfg.modo==="chefe"||cfg.modo==="chefe-semanal"||cfg.modo==="chefe-cla"||cfg.chefeId))
+        return MUSICA_CHEFE_ANIME;
+      if(cfg&&cfg.modo==="duelo")return MUSICA_BATALHA_EPICA;
+    }catch(e){}
+    return chave;
+  };
+}catch(e){}
+
+/* --- MUSICA_TRANSFORMACAO: tema de transformação (substitui o tema da v26,
+   tocarTransformacaoTema, linha ~2750). Mesma estrutura (duck da música,
+   riser, explosão no pico, climax forçado), melodia nova: subida heroica
+   em Ré maior com taiko e acorde final. Dura ~7 s. --- */
+function tocarMusicaTransformacaoAnime(f,forma){
+  var ctx=garantirAudio();if(!ctx)return;
+  var t0=ctx.currentTime+0.05,bt=60/103;
+  var bus=(musicaBusAtivo===0?audioMusicaBusB:audioMusicaBus)||audioMusicaBus;
+  abaixarMusica(0.15,7);
+  if(bus){bus.gain.cancelScheduledValues(t0);bus.gain.setTargetAtTime(0.35,t0,0.05);}
+  musicaClimaxForcado=8;
+  var pan=f&&f.ehJogador?-0.4:0.4;
+  var n=function(fr,tmp,dur,w,v){notaMusica(fr,t0+tmp*bt,dur*bt,w,v,bus)};
+  /* subida heroica Ré maior: D4 F#4 A4 B4 D5 F#5 A5 D6 (tempos 0–8) */
+  [[293.66,0,1.5],[369.99,1.5,0.5],[440,2,1],[493.88,3,1],[587.33,4,0.5],
+   [739.99,4.5,0.5],[880,5,1],[1174.66,6,1.5],[880,7.5,0.5],[1174.66,8,2],
+   [880,10,0.5],[739.99,10.5,0.5],[587.33,11,1]].forEach(function(e){
+    n(e[0],e[1],e[2],"sawtooth",0.16);});
+  /* oitava dobrada (brilho de Super Saiyajin) nos tempos 5–8 */
+  [[1760,5,1],[2349.33,6,1.5],[1760,7.5,0.5],[2349.33,8,2]].forEach(function(e){
+    n(e[0],e[1],e[2],"sine",0.05);});
+  /* baixo: pedal D2 (0–4) · A1 (4–8) · D2 no pico (8) + acorde final Ré maior */
+  n(73.42,0,4,"sine",0.3);n(55,4,4,"sine",0.3);n(73.42,8,4,"sine",0.3);
+  [146.83,185,220].forEach(function(fr){n(fr,11,1,"triangle",0.12)});
+  /* riser, pulsos 55 Hz (0 e 3), taiko (4 e 6), estalo (7,5) */
+  ruidoMusica(t0,2.33,0.1,400,bus);ruidoMusica(t0+2.33,2.33,0.1,4000,bus);
+  [0,3].forEach(function(b){notaMusica(55,t0+b*bt,0.3,"sine",0.35,bus)});
+  [4,6].forEach(function(b){notaMusica(58,t0+b*bt,0.3,"sine",0.4,bus)});
+  notaMusica(1200,t0+7.5*bt,0.1,"sine",0.1,bus);
+  setTimeout(function(){som("explosaoKi",pan)},8*bt*1000);
+}
+try{
+  var _tocarTransformacaoOriginal=tocarTransformacaoTema;
+  tocarTransformacaoTema=function(f,forma){return tocarMusicaTransformacaoAnime(f,forma)};
+}catch(e){}
+
+/* --- MUSICA_VITORIA_ANIME: tema de vitória (substitui tocarVitoria, v26
+   linha ~2671). Fanfarra nova em 6/8, Ré maior, ~10 s: trompete (triangle),
+   baixo, bateria, sinos e aplauso sintetizado. No torneio pula a fanfarra
+   de abertura, como o original (o stinger torneioVitoria já tocou). --- */
+function tocarMusicaVitoriaAnime(torneio){
+  var ctx=garantirAudio();if(!ctx)return;
+  pararMusica();
+  if(audioMusicaBus)audioMusicaBus.gain.value=0.35;
+  if(audioMusicaBusB)audioMusicaBusB.gain.value=0.35;
+  var t0=ctx.currentTime+0.05,col=60/112/2,bus=audioMusicaBus;
+  var n=function(f,c,d,w,v){notaMusica(f,t0+c*col,d*col,w,v,bus)};
+  /* fanfarra de abertura (colcheias): D5 F#5 A5 D6 A5 F#5 D5 */
+  if(!torneio)[[587.33,0,3],[739.99,3,2],[880,5,1],[1174.66,6,3],[880,9,1],
+    [739.99,10,1],[587.33,11,1]].forEach(function(e){n(e[0],e[1],e[2],"triangle",0.16)});
+  /* tema: subida e descida heroica em Ré maior */
+  [[440,12,2],[587.33,14,2],[739.99,16,2],[880,18,3],[987.77,21,2],[880,23,1],
+   [739.99,24,3],[587.33,27,2],[493.88,29,1],[739.99,30,3],[587.33,33,2],
+   [493.88,35,1],[880,36,2],[739.99,38,2],[587.33,40,2],[739.99,42,1],
+   [880,43,1],[1174.66,44,4]].forEach(function(e){n(e[0],e[1],e[2],"triangle",0.16)});
+  /* trombone (só T3): D3 A2 B2 */
+  [[146.83,24,3],[110,27,2],[123.47,29,1]].forEach(function(e){n(e[0],e[1],e[2],"sawtooth",0.1)});
+  /* baixo: D2 A1 D2 A1 B1 D2 A1 D2 */
+  [[73.42,12,3],[55,15,3],[73.42,18,3],[55,21,3],[61.74,24,3],[73.42,27,3],
+   [55,30,3],[73.42,33,3],[55,36,3],[61.74,39,3],[73.42,42,3],[55,45,2],
+   [73.42,47,1]].forEach(function(e){n(e[0],e[1],e[2],"sine",0.3)});
+  /* percussão: bumbo, caixa, chimbal (c12–47), prato, tímpano, sino */
+  [0,6,12,15,18,21,24,27,30,33,36,39,42,45].forEach(function(c){notaMusica(58,t0+c*col,0.12,"sine",0.4,bus)});
+  [15,21,27,33,39,45].forEach(function(c){ruidoMusica(t0+c*col,0.09,0.14,2500,bus)});
+  for(var c=12;c<48;c++)ruidoMusica(t0+c*col,0.03,0.05,7000,bus);
+  [6,42].forEach(function(c){ruidoMusica(t0+c*col,0.5,0.1,6000,bus)});
+  [0,42].forEach(function(c){notaMusica(73.42,t0+c*col,0.5,"sine",0.3,bus)});
+  notaMusica(1174.66,t0+44*col,2.0,"sine",0.08,bus);
+  /* aplauso sintetizado */
+  for(var ap=0;ap<9;ap++)ruido(0.05,0.1,3800+ap*180,0.7+ap*0.13,0,"bandpass");
+  tom(2349.33,2349.33,0.9,"sine",0.08,1.9);
+}
+try{
+  var _tocarVitoriaOriginal=tocarVitoria;
+  tocarVitoria=function(torneio){return tocarMusicaVitoriaAnime(torneio)};
+}catch(e){}
+
+/* ==========================================================================
+   3. NARRADOR GAÚCHO EXPANDIDO — frases no clima do anime
+   Só ADICIONA frases aos grupos existentes (fraseDoGrupo sorteia sem
+   repetir as 3 últimas) e CRIA o grupo "kamehameha", que a v26 já tenta
+   usar em tentarSuper (linha ~5738) mas não existe — hoje cai no fallback
+   "variados". {nome}/{super}/{forma} são substituídos por fraseComNome().
+   ========================================================================== */
+try{
+  var _NAR_ANIME={
+    /* grupo NOVO: Kamehameha (o golpe mais lendário do anime) */
+    kamehameha:[
+      "KA-ME-HA-ME-HÁÁÁ, {nome}! O raio mais lendário do anime, tchê!",
+      "O Kamehameha carregou, {nome}! Segura que o raio vai rasgar tudo!",
+      "Lá vem o Kamehameha, {nome}! O céu até clareou com a luz!",
+      "Que Kamehameha foi aquele, tchê?! O chão rachou com a força do raio!",
+      "O Kamehameha saiu, {nome}! O adversário virou pó de estrela!",
+      "Kamehameha supremo, {nome}! Nem o Bills segura esse raio!",
+      "O Goku tá contigo, {nome}! O Kamehameha tá na agulha!",
+      "O Kamehameha atravessou a arena inteira, tchê! Até eu aqui do lado senti o vento!"],
+    /* transformação: o momento Super Saiyajin */
+    transformacao:[
+      "O cabelo arrepiou e o ki explodiu, {nome}! Isso aí é Super Saiyajin de verdade, tchê!",
+      "O ki dele tá dourado, {nome}! Quando o cabelo levanta é porque a coisa ficou séria!",
+      "Transformação, {nome}! O chão tremeu e o céu mudou de cor, bah!",
+      "Virou {forma}, {nome}! Agora o poder tá em outro nível, tchê!",
+      "A aura tá queimando, {nome}! Essa transformação é coisa de lenda do anime!",
+      "Quando o grito ecoa e a aura explode, {nome}, é Super Saiyajin na certa!"],
+    /* super: qualquer golpe especial, com o nome do golpe */
+    super:[
+      "É o {super}, {nome}! Nem o Bills segura essa, tchê!",
+      "O {super} tá carregado, {nome}! Isso aí é golpe de final de episódio!",
+      "Segura o {super}, {nome}! O anime inteiro parou pra ver esse golpe!",
+      "Que {super} foi esse, tchê?! Até o narrador ficou sem fôlego!",
+      "O {super} rasgou o céu, {nome}! Golpe lendário, de arrepiar!",
+      "Quando solta o {super}, {nome}, não tem defesa que segure!"],
+    /* vitória: clima de final de saga */
+    vitoria:[
+      "Vitória, {nome}! Final de saga com direito a música e tudo, tchê!",
+      "Ganhou, {nome}! O guerreiro mais forte do universo tá aqui no pampa!",
+      "Que vitória, {nome}! Até o Shenlong ia aplaudir essa luta!",
+      "É campeão, {nome}! O troféu é teu e a lenda continua!",
+      "Vitória com estilo, {nome}! Isso aí entra pros melhores episódios!"],
+    /* KO: o golpe final */
+    ko:[
+      "K.O., {nome}! O golpe final ecoou até Namekusei, tchê!",
+      "Acabou, {nome}! Um golpe só e o adversário virou estrela cadente!",
+      "K.O. com autoridade, {nome}! Nem o Vegeta reclamaria desse final!"],
+    /* choque de raios: o duelo de feixes */
+    choque:[
+      "Choque de raios, {nome}! Dois feixes brigando no meio da arena, que cena!",
+      "Empurra o raio, {nome}! Quem tiver mais ki leva essa, tchê!",
+      "Os raios se encontraram, {nome}! O céu inteiro tá tremendo!",
+      "É choque de poder puro, {nome}! Aperta o KI sem parar!"],
+    /* variados: tempero geral no clima do anime */
+    variados:[
+      "Bah, {nome}! Essa luta tá melhor que final de saga, tchê!",
+      "O ki tá fervendo, {nome}! Dá pra sentir daqui do pampa!",
+      "Que peleia, {nome}! Até o Mestre Kame ia levantar da cadeira!",
+      "O adversário tá suando, {nome}! O medo chegou antes do golpe!"]
+  };
+  for(var _g in _NAR_ANIME){
+    if(!NARRADOR_GRUPOS[_g])NARRADOR_GRUPOS[_g]=[];
+    _NAR_ANIME[_g].forEach(function(fr){
+      if(NARRADOR_GRUPOS[_g].indexOf(fr)<0)NARRADOR_GRUPOS[_g].push(fr);});
+  }
+}catch(e){}
+
+/* ==========================================================================
+   4. SONS DE AMBIENTE POR PLANETA
+   A v26 já tem 6 ambientes (planicie, namekusei, ringue, vazio, sagrado,
+   cidade) e o mapa ARENA_AMBIENTE (terra/namek/torneio/kaioh/poder/
+   destruida/nave). O patch:
+   a) ADICIONA 3 planetas novos em AMBIENTES + ARENA_AMBIENTE;
+   b) remapeia a arena no iniciarAmbiente conforme o chefe da batalha
+      (B.cfg.chefeId): Broly → Planeta Vegeta, Janemba → Outro Mundo,
+      Bills → Planeta do Bills. Terra destruída sem chefe continua "cidade"
+      e o treino no Kaioh continua "sagrado";
+   c) soma uma camada extra de sons pontuais por planeta (Médio+, 1 evento
+      a cada ~4,6 s, 1–2 osciladores por evento — custo desprezível p/ FPS),
+      desligada junto no pararAmbiente.
+   ========================================================================== */
+try{
+  AMBIENTES[AMBIENTE_VEGETA]={nome:"Planeta Vegeta em Ruínas",
+    vento:300,ventoVol:0.07,fogo:true,drone:true};
+  AMBIENTES[AMBIENTE_OUTRO_MUNDO]={nome:"Outro Mundo",
+    vento:700,ventoVol:0.05,sino:true,drone:true};
+  AMBIENTES[AMBIENTE_BILLS]={nome:"Planeta do Bills",
+    vento:500,ventoVol:0.05,sino:true,agua:true};
+  ARENA_AMBIENTE[AMBIENTE_VEGETA]=AMBIENTE_VEGETA;
+  ARENA_AMBIENTE[AMBIENTE_OUTRO_MUNDO]=AMBIENTE_OUTRO_MUNDO;
+  ARENA_AMBIENTE[AMBIENTE_BILLS]=AMBIENTE_BILLS;
+}catch(e){}
+
+/* camada extra por planeta (sons pontuais; só Médio+; para no pararAmbiente) */
+var AMBIENTE_ANIME_TIMER=null;
+function _animeAmbienteEvento(planeta){
+  try{
+    if(document.hidden||!audioCtx)return;
+    var r=Math.random(),pan=Math.random()*1.4-0.7;
+    if(planeta===AMBIENTE_NAMEK){
+      if(r<0.4){ /* pássaro alienígena: chirp em dois tons */
+        var b=1900+Math.random()*700;
+        tom(b,b*1.4,0.1,"sine",0.03,0,pan);tom(b*1.15,b*0.85,0.09,"sine",0.025,0.12,pan);
+      }else if(r<0.7){ /* bolha d'água do pântano */
+        ruido(0.5,0.03,900,0,0.4,"bandpass");
+        tom(300,520,0.12,"sine",0.02,0.1,0.4);
+      }else{ /* coaxo grave de sapo de Namekusei */
+        tom(140,90,0.12,"square",0.02,0,pan);tom(140,90,0.1,"square",0.018,0.16,pan);
+      }
+    }else if(planeta===AMBIENTE_VEGETA){
+      if(r<0.4){ /* brasa estalando */
+        ruido(0.03,0.12,5200,0,pan,"highpass");
+        ruido(0.04,0.08,3400,0.05,pan,"bandpass");
+      }else if(r<0.7){ /* estrondo distante de ruína caindo */
+        tom(48,28,1.2,"sine",0.12,0,pan,true);
+        ruido(0.9,0.06,240,0.1,pan,"lowpass",true);
+      }else{ /* destroço caindo: tique metálico */
+        ruido(0.02,0.1,3000,0,pan,"bandpass");tom(880,620,0.06,"sine",0.03,0.02,pan);
+      }
+    }else if(planeta===AMBIENTE_OUTRO_MUNDO){
+      if(r<0.5){ /* sino flutuante: arpejo etéreo */
+        [1568,2093,2637].forEach(function(f,i){tom(f,f,1.4,"sine",0.03,i*0.25,pan)});
+      }else{ /* rajada de vento espiritual subindo */
+        ruidoVarredura(500,1200,1.5,0.04,0,pan,"bandpass");
+        tom(660,990,1.2,"sine",0.02,0.2,pan,true);
+      }
+    }else if(planeta===AMBIENTE_BILLS){
+      if(r<0.4){ /* sino sagrado do templo do Bills */
+        tom(880,880,1.6,"sine",0.045,0,pan);tom(1318,1318,1.2,"sine",0.02,0.02,pan);
+      }else if(r<0.7){ /* gota d'água no lago sagrado */
+        tom(1200,300,0.15,"sine",0.03,0,pan);
+        ruido(0.2,0.02,1400,0.05,pan,"bandpass");
+      }else{ /* pulso grave divino */
+        tom(110,110,0.8,"sine",0.05,0,pan,true);
+        tom(220,220,0.6,"sine",0.02,0.1,pan,true);
+      }
+    }
+  }catch(e){}
+}
+function _animeAmbienteIniciarExtra(){
+  try{
+    if(AMBIENTE_ANIME_TIMER)return;
+    if(!_animeMedio())return; /* Lite/Baixo: só a camada base da v26 */
+    var planeta=ambienteAtual;
+    if([AMBIENTE_NAMEK,AMBIENTE_VEGETA,AMBIENTE_OUTRO_MUNDO,AMBIENTE_BILLS]
+       .indexOf(planeta)<0)return;
+    AMBIENTE_ANIME_TIMER=setInterval(function(){
+      _animeAmbienteEvento(planeta);},4600);
+  }catch(e){}
+}
+function _animeAmbientePararExtra(){
+  try{if(AMBIENTE_ANIME_TIMER){clearInterval(AMBIENTE_ANIME_TIMER);AMBIENTE_ANIME_TIMER=null;}}catch(e){}
+}
+
+/* --- gancho 4: iniciarAmbiente (v26 linha ~2994, chamado em ~5489) --- */
+try{
+  var _iniciarAmbienteOriginal=iniciarAmbiente;
+  iniciarAmbiente=function(arena){
+    try{
+      if(B&&B.cfg){
+        if(B.cfg.chefeId==="broly")arena=AMBIENTE_VEGETA;
+        else if(B.cfg.chefeId==="janemba")arena=AMBIENTE_OUTRO_MUNDO;
+        else if(B.cfg.chefeId==="bills")arena=AMBIENTE_BILLS;
+      }
+    }catch(e){}
+    var r=_iniciarAmbienteOriginal(arena);
+    _animeAmbienteIniciarExtra();
+    return r;
+  };
+  var _pararAmbienteOriginal=pararAmbiente;
+  pararAmbiente=function(){
+    _animeAmbientePararExtra();
+    return _pararAmbienteOriginal();
+  };
+}catch(e){}
+
+/* --- expõe a API pública no window (no navegador vira global) para outros
+   esquadrões, cinemáticas e testes chamarem direto, ex.: SOM_GENKI_DAMA(0.3).
+   Dentro da IIFE os nomes já existem; aqui só ganham atalho global. --- */
+try{
+  window.SOM_KAMEHAMEHA=SOM_KAMEHAMEHA;
+  window.SOM_GALICK_HO=SOM_GALICK_HO;
+  window.SOM_FINAL_FLASH=SOM_FINAL_FLASH;
+  window.SOM_GENKI_DAMA=SOM_GENKI_DAMA;
+  window.SOM_KIENZAN=SOM_KIENZAN;
+  window.SOM_MAKANKOSAPPO=SOM_MAKANKOSAPPO;
+  window.SOM_DEATH_BALL=SOM_DEATH_BALL;
+  window.SOM_HAKAI=SOM_HAKAI;
+  window.SOM_BIG_BANG=SOM_BIG_BANG;
+  window.MUSICA_BATALHA_EPICA=MUSICA_BATALHA_EPICA;
+  window.MUSICA_CHEFE_ANIME=MUSICA_CHEFE_ANIME;
+  window.MUSICA_TRANSFORMACAO=MUSICA_TRANSFORMACAO;
+  window.MUSICA_VITORIA_ANIME=MUSICA_VITORIA_ANIME;
+  window.AMBIENTE_TERRA=AMBIENTE_TERRA;
+  window.AMBIENTE_NAMEK=AMBIENTE_NAMEK;
+  window.AMBIENTE_VEGETA=AMBIENTE_VEGETA;
+  window.AMBIENTE_OUTRO_MUNDO=AMBIENTE_OUTRO_MUNDO;
+  window.AMBIENTE_BILLS=AMBIENTE_BILLS;
+  window._animeAmbienteEvento=_animeAmbienteEvento;
+}catch(e){}
+
+}catch(e){/* patch inteiro desarma sem quebrar a v26 */}
+})();
+
 </script>
 </body>
 </html>
