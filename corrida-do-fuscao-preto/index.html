@@ -6,7 +6,7 @@
 <script>
 (async function(){
   var html='';
-  for (var i=0;i<2;i++){
+  for (var i=0;i<6;i++){
     var r=await fetch('part'+i+'.html');
     html+=await r.text();
   }
