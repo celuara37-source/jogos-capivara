@@ -803,7 +803,7 @@ body.graf-muitoalto #vinheta{background:radial-gradient(ellipse at 50% 44%,trans
     <div class="home-rodape">
      <span class="chip-info" id="home-progresso">Saga Saiyajin</span>
      <span class="chip-info" id="home-vitorias">🏅 0 vitórias</span>
-     <div class="rodape-versao">v29 — Dragon Ball Z — Batalha em 3D</div>
+     <div class="rodape-versao">v29.1 — Dragon Ball Z — Batalha em 3D</div>
      <button class="chip-info" id="home-treino">🥋 Treino</button>
      <button class="chip-info" id="home-ranking">🏆 Ranking</button>
     </div>
@@ -1677,7 +1677,7 @@ F("S9-F06","O poder dos anjos",[E("Moro (poder total)","176",20000,11000)],46000
 F("S9-F07","A fusão com a Terra",[E("Moro (fundido)","176",23000,12500)],48000,6000,5,"terra",{}),
 F("S9-F08","O sacrifício do anjo",[E("Moro (fundido, fúria)","176",26000,14000)],50000,7000,6,"terra",{}),
 F("S9-F09","Ultra Instinto de novo",[E("Moro (poder máximo)","176",29000,15000)],52000,8000,8,"deserto",{}),
-F("S9-F10","O devorador cai",[E("Moro (última forma)","176",32000,16000)],55000,12000,12,"namek",{"carta": "176", "titulo": "Salvador de Namekusei"})]},,
+F("S9-F10","O devorador cai",[E("Moro (última forma)","176",32000,16000)],55000,12000,12,"namek",{"carta": "176", "titulo": "Salvador de Namekusei"})]},
 {id:"S10",nome:"Saga Granolah",desc:"O sobrevivente de Cereal quer vingança!",energia:18,desbloqueio:"Completar S9 + nível 45",fases:[
 F("S10-F01","O último cerealiano",[E("Soldado Heeter","183",4000,2800),E("Soldado Heeter","183",4000,2800),E("Soldado Heeter","183",4000,2800)],56000,2500,2,"deserto",{}),
 F("S10-F02","O desejo mais forte",[E("Granolah (treino)","177",15000,9000)],58000,3000,2,"deserto",{}),
@@ -4851,7 +4851,7 @@ function renderConfiguracoes(){
   '<button class="btn" id="cfg-sobre">Sobre</button></div>'+
   '<div class="cfg-linha"><div><b>🗑️ Apagar progresso</b><br><small>Apaga tudo e começa do zero. Sem volta!</small></div>'+
   '<button class="btn perigo" id="cfg-apagar">Apagar</button></div>'+
-  '<p class="cfg-versao">v29 — Dragon Ball Z — Batalha em 3D</p>';
+  '<p class="cfg-versao">v29.1 — Dragon Ball Z — Batalha em 3D</p>';
  $("#cfg-trocar-nome").addEventListener("click",function(){
   var i=$("#nome-input");if(i)i.value=S.nome||"";
   $("#modal-nome").classList.add("aberto");
@@ -5232,7 +5232,7 @@ function fasePorIndice(idx){
  return{saga:SAGAS.length-1,fase:SAGAS[SAGAS.length-1].fases.length-1};
 }
 function poderRecomendado(fase){return fase.poder||Math.round(2600*(fase.mult||1))}
-function sagaPorId(id){for(var i=0;i<TODAS_HISTORIAS.length;i++)if(TODAS_HISTORIAS[i].id===id)return TODAS_HISTORIAS[i];return null}
+function sagaPorId(id){for(var i=0;i<TODAS_HISTORIAS.length;i++)if(TODAS_HISTORIAS[i]&&TODAS_HISTORIAS[i].id===id)return TODAS_HISTORIAS[i];return null}
 function sagaCompleta(id){var sg=sagaPorId(id);return !!sg&&sg.fases.every(function(f){return S.fasesFeitas[f.id]})}
 var PRE_REQUISITO={S2:"S1",S3:"S2",S4:"S3",S5:"S4",S6:"S5",S7:"S6",S8:"S4",S9:"S7",S10:"S9",H1:"S4",H2:"H1",H4:"S2",H5:"S4"};
 function sagaLiberada(saga){
