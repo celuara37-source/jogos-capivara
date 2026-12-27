@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101923">
-<title>Clássicos Racing 3D</title>
+<title>Clássicos Racing 3D • v2.1</title>
 <link rel="icon" href="data:,"> <!-- ONDA 3: evita 404 de /favicon.ico (erro de console) -->
 <style>
 :root{--glass:rgba(9,17,27,.78);--line:#ffffff26;--gold:#ffc45b}
@@ -342,6 +342,7 @@ body.ui-tablet .pad{width:84px;height:84px}
  </div>
  <div class="ui-hero">
   <h1 class="ui-title">CLÁSSICOS<br><span>RACING 3D</span></h1>
+  <div class="muted" style="font-size:11px;margin-top:2px">v2.1 • sentido corrigido</div>
   <div class="ui-carname"><b id="ui-carName">Fiat Uno Quadrado</b><span id="ui-carPaint">Pintura Vermelho</span></div>
  </div>
  <div class="ui-bottom">
@@ -577,8 +578,8 @@ function update(dt){
  player.position.x=playerX*4.8;player.rotation.z=-steer*.09;player.rotation.y=-steer*.055;
  player.userData.wheels.forEach(w=>w.rotation.x-=speed*dt*.055);
  // road segments flow toward camera; curve shifts segments slightly
- roadGroup.children.forEach((seg,i)=>{let z=30-((i*38+worldZ)%2090);seg.position.z=z;/* ONDA 3: +30 — antes o trecho mais próximo cobria só até z=+19,1-(worldZ mod 38) e o carro (z=2) ficava na grama ~55% do tempo. Com +30 a pista cobre sempre até z>=+11,1 (câmera em 10,5) e o centro sob o carro fica em +0,14..+0,73, sem salto na junção (seno fecha 1 período por volta). */let absolute=worldZ+i*38;seg.position.x=Math.sin(absolute*CURVE)*5.2});
- scenery.forEach((tree,i)=>{let base=i*31;let z=-((base+worldZ*.72)%2800);tree.position.z=z;tree.position.x=(i%2?1:-1)*(16+Math.sin((base+worldZ)*.001)*3+Math.abs(z)*.004)});
+ roadGroup.children.forEach((seg,i)=>{let u=(((i*38-worldZ)%2090)+2090)%2090;let z=30-u;seg.position.z=z;/* V2.1 SENTIDO: trechos fluem em +z (p/ câmera) — antes fluíam em -z e parecia marcha à ré. ONDA 3: +30 — antes o trecho mais próximo cobria só até z=+19,1-(worldZ mod 38) e o carro (z=2) ficava na grama ~55% do tempo. Com +30 a pista cobre sempre até z>=+11,1 (câmera em 10,5) e o centro sob o carro fica em +0,14..+0,73, sem salto na junção (seno fecha 1 período por volta). */let absolute=i*38-worldZ;seg.position.x=Math.sin(absolute*CURVE)*5.2});
+ scenery.forEach((tree,i)=>{let base=i*31;let z=-2800+((base+worldZ*.72)%2800);tree.position.z=z;tree.position.x=(i%2?1:-1)*(16+Math.sin((base+worldZ)*.001)*3+Math.abs(z)*.004)});
  traffic.forEach(v=>{
   v.z-=Math.max(0,speed-v.speed)*dt*.62+speed*dt*.12;
   if(v.z< -15){v.z=360+Math.random()*180;v.x=(Math.random()-.5)*1.45;v.speed=35+Math.random()*70}
@@ -2456,9 +2457,9 @@ function gx_update(dt){
   // rolagem do cenário (guard-rails e postes seguem a curva da pista)
   for(let i = 0; i < gx_scrollers.length; i++){
     const s = gx_scrollers[i];
-    s.obj.position.z = s.zOff - ((s.base + worldZ * s.factor) % s.span);
+    s.obj.position.z = s.zOff - s.span + ((s.base + worldZ * s.factor) % s.span);
     if(s.curveX !== null && s.curveX !== undefined)
-      s.obj.position.x = s.curveX + Math.sin((worldZ + s.base) * CURVE) * 5.2;
+      s.obj.position.x = s.curveX + Math.sin((30 - s.obj.position.z) * CURVE) * 5.2;
   }
   // nuvens à deriva (gx_cloudGroup é o grupo de nuvens em gx_groupsHigh)
   if(gx_cloudGroup){
@@ -2570,9 +2571,9 @@ function gx_update(dt){
     const m = gx_skids[i];
     if(!m.visible) continue;
     m.userData.life -= dt;
-    m.position.z = 3.6 - (worldZ - m.userData.wz);
+    m.position.z = 3.6 + (worldZ - m.userData.wz);
     m.material.opacity = Math.max(0, Math.min(.55, m.userData.life * .18));
-    if(m.userData.life <= 0 || m.position.z < -80) m.visible = false;
+    if(m.userData.life <= 0 || m.position.z > 30) m.visible = false;
   }
   // poeira sobe e some
   if(gx_dust){
