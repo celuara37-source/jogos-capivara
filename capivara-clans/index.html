@@ -229,7 +229,9 @@ body.batalha #cicloBtn{display:none}
 @keyframes confeteCair{0%{transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{transform:translate3d(var(--dx,0),108dvh,0) rotate(720deg);opacity:0}}
 #overlayGirar{position:absolute;inset:0;z-index:100;pointer-events:auto;background:linear-gradient(180deg,#142814,#0a190c);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#fff}
 @keyframes girarCel{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
-@media (orientation:portrait){#overlayGirar{display:flex!important}}
+/* v58.1: REMOVIDO o @media (orientation:portrait){#overlayGirar{display:flex!important}} —
+   o !important vencia o display:none do JS e o overlay cobria o menu e o prompt de nome
+   em retrato. A visibilidade agora é só do JS (atualizarOrientacao), só durante o ataque. */
 /* Bloco 2 (C-5/C-6): modal de nome compacto em paisagem de telefone — alvo 360px */
 @media (orientation:landscape) and (max-height:520px){
  #nomeCaixa{gap:6px!important;padding:2px!important}
@@ -452,7 +454,7 @@ body.batalha #cicloBtn{display:none}
    <button id="btnTentarDeNovo">🔄 Tentar de novo</button>
   </div>
   <div id="dicaCarregamento">Dica: a Capivara do Arreio Suprema chama 4 bugios quando cai!</div>
-  <div id="versaoCarregamento">Arreio Supremo • v55 B1</div>
+  <div id="versaoCarregamento">Arreio Supremo • v58.1</div>
  </div>
 </div>
 <script>
@@ -20509,16 +20511,36 @@ function telaCheiaHorizontal(alternar){
   toast("⛶ O navegador não liberou a tela cheia, tchê — segue o jogo normal!");
  });
 }
-/* v58: trava a horizontal no gesto que começa o ataque (igual ao Fuscão na largada).
-   Sem tela cheia o navegador pode recusar — aí só avisa (se o celular tá em pé) e o jogo segue normal. */
+/* v58.1: trava a horizontal no gesto que começa o ataque (igual ao Fuscão na largada).
+   O Chrome Android recusa screen.orientation.lock() SEMPRE sem tela cheia — então
+   tenta travar direto; se recusar, entra em tela cheia no #game e trava de novo.
+   Se tudo falhar, só avisa (se o celular tá em pé) e o jogo segue normal. */
 function travarHorizontalAtaque(){
  try{
-  if(screen.orientation&&screen.orientation.lock){
-   var p=screen.orientation.lock("landscape");
-   if(p&&p.catch)p.catch(function(){
-    if(avisoVertical())toast("📱 Deita o celular, tchê — a batalha é na horizontal!");
-   });
+  var el=$("game");
+  var small=window.innerWidth<1100||
+   (window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);
+  if(!small)return;
+  function lock(){
+   if(screen.orientation&&screen.orientation.lock)
+    return screen.orientation.lock("landscape");
+   return Promise.reject(new Error("sem trava"));
   }
+  function avisarSeEmPe(){
+   if(avisoVertical())toast("📱 Deita o celular, tchê — a batalha é na horizontal!");
+  }
+  lock().catch(function(){
+   var req=el&&(el.requestFullscreen||el.webkitRequestFullscreen);
+   if(document.fullscreenElement||document.webkitFullscreenElement){
+    lock().catch(avisarSeEmPe);
+   }else if(req){
+    var pr=req.call(el);
+    if(pr&&pr.then)pr.then(function(){lock().catch(avisarSeEmPe);}).catch(avisarSeEmPe);
+    else setTimeout(function(){lock().catch(avisarSeEmPe);},250);
+   }else{
+    avisarSeEmPe();
+   }
+  });
  }catch(e){}
 }
 function toqueNaTela(sx,sy){
@@ -20814,8 +20836,13 @@ function montarOverlayGirar(){
 }
 function atualizarOrientacao(){
  if(!overlayGirar)return;
+ /* v58.1: o overlay SÓ aparece DURANTE o ataque em retrato — nunca no menu.
+    Antes ele cobria o menu e o prompt de nome em retrato, e o botão de atacar
+    ficava inalcançável (o lock nem chegava a rodar). B.encerrada=true é a tela
+    de resultado: lá também fica escondido, pra não cobrir "ATACAR DE NOVO". */
+ var emBatalha=typeof MODO!=="undefined"&&MODO==="batalha"&&typeof B!=="undefined"&&B&&!B.encerrada;
  var vertical=innerHeight>innerWidth;
- overlayGirar.style.display=vertical?"flex":"none";
+ overlayGirar.style.display=(emBatalha&&vertical)?"flex":"none";
 }
 /* ================= BLOOM (composer mínimo inline) =================
    Só Muito Alto (RENDER_LEVELS[nivel].bloom), parâmetros lidos do nível.
@@ -21331,7 +21358,7 @@ function girarDicaCarregamento(){
 }
 function iniciarTelaCarregamento(){
  var versao=$("versaoCarregamento");
- if(versao)versao.textContent="Arreio Supremo • v55 B1";
+ if(versao)versao.textContent="Arreio Supremo • v58.1";
  if(indiceDica<0)girarDicaCarregamento();
  if(!timerDica)timerDica=setInterval(function(){if(!carregamentoPronto)girarDicaCarregamento()},5000);
  var btn=$("btnTentarDeNovo");
