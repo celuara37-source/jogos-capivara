@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>Rua Livre 3D</title>
-  <!-- v6: horizontal automático na largada (tryLandscape em startGame) -->
+  <!-- v6.1: horizontal automático na largada (tryLandscape em startGame + fullscreen) -->
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -500,6 +500,7 @@
     <div class="card">
       <div class="label" style="color:#ffb52e">Arcade • Corrida de Rua</div>
       <h1>RUA LIVRE <span class="gold">3D</span></h1>
+      <div class="label" style="color:#8fa8c0;font-size:10px;letter-spacing:2px">v6.1</div>
       <p>Escolha seu carro na garagem, desvie do trânsito variado ao pôr do sol e bata seu recorde!</p>
 
       <div class="garage">
@@ -1127,18 +1128,34 @@ function resetRun() {
   traffic = [];
   for (let i = 0; i < __gfxSpawnCount(); i++) spawn(-30 - i * 26 - Math.random() * 20);
 }
-// v6: horizontal automático na largada (mesmo padrão do Fuscão Preto).
+// v6.1: horizontal automático na largada (mesmo padrão do Fuscão Preto v76.1).
 // Só tenta travar no gesto do jogador que começa a corrida, nunca ao abrir
-// o jogo. Se o navegador recusar, avisa e o jogo segue normal.
+// o jogo. O Chrome Android recusa screen.orientation.lock() sem tela cheia:
+// tenta travar direto; se recusar, entra em tela cheia e trava de novo.
+// Se tudo falhar, o jogo segue normal (só não vira sozinho).
+// A tela cheia é no documento todo: #game só tem o canvas — HUD e controles
+// são irmãos dele e sumiriam se a tela cheia fosse só no #game.
 function tryLandscape() {
-  try {
-    var small = window.innerWidth < 1100 ||
-      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    if (!small) return; // desktop: nada a travar
-    if (!screen.orientation || !screen.orientation.lock) return;
-    var p = screen.orientation.lock('landscape');
-    if (p && p.catch) p.catch(function () { showToast('📱 Deita o celular, tchê!'); });
-  } catch (e) { try { showToast('📱 Deita o celular, tchê!'); } catch (e2) {} }
+  var el = document.documentElement;
+  var small = window.innerWidth < 1100 ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (!small) return; // desktop: nada a travar
+  function lock() {
+    if (screen.orientation && screen.orientation.lock)
+      return screen.orientation.lock('landscape');
+    return Promise.reject(new Error('sem trava'));
+  }
+  lock().catch(function () {
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement)
+      lock().catch(function () {});
+    else if (req) {
+      var pr = req.call(el);
+      if (pr && pr.then) pr.then(function () { lock().catch(function () {}); })
+        .catch(function () {});
+      else setTimeout(function () { lock().catch(function () {}); }, 250);
+    }
+  });
 }
 function startGame() {
   tryLandscape();
@@ -1163,7 +1180,7 @@ document.addEventListener('visibilitychange', () => {
 });
 function endGame() {
   running = false;
-  // v6: libera a trava de horizontal ao fim da corrida (padrão do Fuscão).
+  // v6.1: libera a trava de horizontal ao fim da corrida (padrão do Fuscão).
   if (screen.orientation && screen.orientation.unlock) {
     try { screen.orientation.unlock(); } catch (e) {}
   }
