@@ -1,4 +1,8 @@
 <!doctype html>
+<!-- Naruto RPG — Batalha de Heróis Ninjas — v25.1 (fix do horizontal automático:
+     a vertical do overlay vale só para a sessão; o botão "Jogar na horizontal"
+     limpa o allowPortrait salvo e religa o automático. Base: v25, SHA1
+     2f20db768f367f66deda2ba743d50c3a12d8b19d. NADA publicado.) -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -1979,6 +1983,11 @@ function narratePick(key,extra,prio){
 /* ============ NAVEGAÇÃO / TELAS ============ */
 /* v25: guarda o objeto Screen de verdade antes de `var screen` sombrear window.screen */
 var __realScreen=null;try{__realScreen=window.screen;}catch(e){}
+/* v25.1: a vertical escolhida no overlay ("Jogar na vertical mesmo assim") vale
+   SÓ para a sessão atual — não é mais salva. Antes, esse botão gravava
+   allowPortrait=true para sempre: o overlay sumia para sempre e o tryLandscape()
+   retornava sem tentar, então o automático ficava desligado sem volta. */
+var __portraitSession=false;
 var screen='home', battleTab='story', heroFilter='all', heroSearch='', heroPage=1;
 var NAV=[
  {id:'home',icon:'🏠',label:'Início'},
@@ -2666,11 +2675,11 @@ function dropGfxOneLevel(reason){
   return setGfx(GFX_ORDER[idx-1],reason);
 }
 function applySettings(){
-  document.body.classList.toggle('allow-portrait',!!S.settings.allowPortrait);
+  document.body.classList.toggle('allow-portrait',!!S.settings.allowPortrait||__portraitSession);
   var gfx=S.settings.gfx;
   if(gfx==='auto')gfx=autoGfx();
   applyGfxClasses(gfx);
-  document.body.classList.toggle('allow-portrait',!!S.settings.allowPortrait);
+  document.body.classList.toggle('allow-portrait',!!S.settings.allowPortrait||__portraitSession);
   if(gfx==='lite'&&typeof stopBattle3D==='function')stopBattle3D();
 }
 function particleCount(){
@@ -2866,9 +2875,10 @@ function jutsuProfile(unit,isPlayer){
    exigir tela cheia, entra em tela cheia e trava em seguida). Só no gesto
    que inicia a luta, nunca ao abrir o jogo. Se o navegador recusar, avisa
    "deita o celular, tchê" e o jogo segue normal. Respeita a config
-   "Permitir jogar na vertical" (S.settings.allowPortrait). */
+   "Permitir jogar na vertical" (S.settings.allowPortrait) ou a vertical só
+   desta sessão (__portraitSession, v25.1). */
 function tryLandscape(){
-  if(S.settings.allowPortrait)return;
+  if(S.settings.allowPortrait||__portraitSession)return;
   function warn(){toast('\uD83D\uDCF1 Deita o celular, tch\u00EA! Vira ele na horizontal pra lutar.');}
   /* O jogo usa `var screen='home'` (tela atual), que sombreia window.screen:
      usa o objeto guardado em __realScreen (capturado antes do sombreamento). */
@@ -6976,14 +6986,24 @@ document.addEventListener('click',function(ev){
       else if(window.speechSynthesis)window.speechSynthesis.cancel();
       break;
     case 'toggle-portrait':
-      S.settings.allowPortrait=!S.settings.allowPortrait;save();applySettings();settingsModal();
+      S.settings.allowPortrait=!S.settings.allowPortrait;__portraitSession=false;save();applySettings();settingsModal();
       toast(S.settings.allowPortrait?'📱 Vertical liberada, tchê!':'📱 Padrão horizontal, igual à corrida!');
       break;
     case 'allow-portrait':
-      S.settings.allowPortrait=true;save();applySettings();
-      toast('📱 Beleza, jogando na vertical. Nas configurações tu volta pra horizontal.');
+      /* v25.1: a vertical do overlay vale SÓ para esta sessão — NÃO salva mais
+         allowPortrait (era o defeito: gravava para sempre e o automático
+         ficava desligado sem volta). Na próxima abertura o overlay volta a
+         oferecer a horizontal. */
+      __portraitSession=true;applySettings();
+      toast('📱 Beleza, jogando na vertical só agora. Na próxima vez o jogo pede a horizontal de novo, tchê.');
       break;
     case 'go-landscape':{
+      /* v25.1: "Jogar na horizontal" LIMPA o allowPortrait salvo e religa o
+         automático — era o defeito: com allowPortrait salvo de uma sessão
+         anterior, o tryLandscape() retornava sem tentar para sempre. Vale
+         para o botão do overlay e para o "Tela cheia na horizontal" das
+         Configurações (mesma ação). */
+      S.settings.allowPortrait=false;__portraitSession=false;save();applySettings();
       var done=function(msg){if(msg)toast(msg,3600);};
       try{
         var el=document.documentElement;
