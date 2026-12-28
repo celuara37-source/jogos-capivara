@@ -12172,6 +12172,7 @@ function iniciarBatalha(opcoes){
    som("semTropa");abrirPainel("treinar");return;
   }
  }
+ travarHorizontalAtaque(); /* v58: trava a horizontal no gesto que começa o ataque */
  $("resultOverlay").classList.remove("open");
  mostrarToastPendente(); /* BUG-4 v50: mostra o toast adiado durante o resultado */
  mostrarBalaoPendente(); /* BUG-5: mostra o balão adiado durante o resultado */
@@ -20507,6 +20508,18 @@ function telaCheiaHorizontal(alternar){
  }).catch(function(){
   toast("⛶ O navegador não liberou a tela cheia, tchê — segue o jogo normal!");
  });
+}
+/* v58: trava a horizontal no gesto que começa o ataque (igual ao Fuscão na largada).
+   Sem tela cheia o navegador pode recusar — aí só avisa (se o celular tá em pé) e o jogo segue normal. */
+function travarHorizontalAtaque(){
+ try{
+  if(screen.orientation&&screen.orientation.lock){
+   var p=screen.orientation.lock("landscape");
+   if(p&&p.catch)p.catch(function(){
+    if(avisoVertical())toast("📱 Deita o celular, tchê — a batalha é na horizontal!");
+   });
+  }
+ }catch(e){}
 }
 function toqueNaTela(sx,sy){
  audio();
