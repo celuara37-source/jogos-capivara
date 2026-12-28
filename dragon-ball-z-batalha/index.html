@@ -504,9 +504,13 @@ textarea.campo{width:100%;min-height:74px;resize:none;font-size:12.5px;word-brea
 #girar h2{font-family:"Baloo 2";font-size:40px;margin:0;line-height:1.02;
  background:linear-gradient(180deg,#fff3b0,#ffd54a 45%,#ff7a00);-webkit-background-clip:text;background-clip:text;color:transparent}
 #girar p{font-weight:900;color:var(--suave);font-size:17px;margin:0;max-width:340px}
+/* v30.1: #girar SÓ aparece DURANTE a luta (body.em-luta). Antes, em retrato,
+   o overlay escondia TUDO — tela inicial, menu e o botão de lutar — e o
+   lock (travarPaisagem) nem chegava a ser pedido, porque o botão ficava
+   coberto. Fora da luta, em retrato, o menu funciona normal. */
 @media (orientation:portrait){
- #girar{display:flex}
- #hud,.tela,#toast,#carregando,.modal-fundo,#invocacao-overlay{display:none!important}
+ body.em-luta #girar{display:flex}
+ body.em-luta #hud,body.em-luta .tela,body.em-luta #toast,body.em-luta #carregando,body.em-luta .modal-fundo,body.em-luta #invocacao-overlay{display:none!important}
 }
 @media (max-height:430px){
  .tela{padding-top:52px}
@@ -803,7 +807,7 @@ body.graf-muitoalto #vinheta{background:radial-gradient(ellipse at 50% 44%,trans
     <div class="home-rodape">
      <span class="chip-info" id="home-progresso">Saga Saiyajin</span>
      <span class="chip-info" id="home-vitorias">🏅 0 vitórias</span>
-     <div class="rodape-versao">v30 — Dragon Ball Z — Batalha em 3D</div>
+     <div class="rodape-versao">v30.1 — Dragon Ball Z — Batalha em 3D</div>
      <button class="chip-info" id="home-treino">🥋 Treino</button>
      <button class="chip-info" id="home-ranking">🏆 Ranking</button>
     </div>
@@ -4851,7 +4855,7 @@ function renderConfiguracoes(){
   '<button class="btn" id="cfg-sobre">Sobre</button></div>'+
   '<div class="cfg-linha"><div><b>🗑️ Apagar progresso</b><br><small>Apaga tudo e começa do zero. Sem volta!</small></div>'+
   '<button class="btn perigo" id="cfg-apagar">Apagar</button></div>'+
-  '<p class="cfg-versao">v30 — Dragon Ball Z — Batalha em 3D</p>';
+  '<p class="cfg-versao">v30.1 — Dragon Ball Z — Batalha em 3D</p>';
  $("#cfg-trocar-nome").addEventListener("click",function(){
   var i=$("#nome-input");if(i)i.value=S.nome||"";
   $("#modal-nome").classList.add("aberto");
@@ -5117,6 +5121,7 @@ var lojaVez=0;
 function irPara(tela){
  limparCamadas(tela);
  telaAtual=tela;
+ document.body.classList.toggle("em-luta",tela==="batalha"); /* v30.1: #girar só na luta */
  if(audioCtx&&tela!=="batalha"){
   pararAmbiente();pararTemaResultado();
   if(tela==="loja"){lojaVez++;tocarMusica(lojaVez%2===1?"cantina":"loja");}
