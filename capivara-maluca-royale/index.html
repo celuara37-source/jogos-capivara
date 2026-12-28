@@ -20157,6 +20157,9 @@ function cmrMissionEvent(type, amount) {
    20 + 5 por coroa, empate 5) e recompensa da fase da História.
    Devolve um texto pra tela de resultado quando tem prêmio de fase. */
 function cmrAfterBattle(result, stats) {
+  /* HORIZONTAL AUTOMÁTICO (v74): fim da batalha destrava a orientação —
+     o menu volta a girar livre, igual ao Fuscão no exitRace. */
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignora */ }
   var extra = "";
   try {
     if (!result) return extra;
@@ -27960,9 +27963,48 @@ function cmrEnemySaid(rawText) {
   } catch (e) { /* sem voz: o balão do inimigo continua na tela */ }
 }
 if (typeof window !== "undefined") window.cmrEnemySaid = cmrEnemySaid;
+/* HORIZONTAL AUTOMÁTICO (v74): na largada da batalha, trava a tela em
+   horizontal — mesmo padrão do Fuscão Preto (tryLandscape). Só em telinha
+   ou celular com toque; no computador não faz nada. Se o navegador exigir
+   tela cheia pra travar, entra em tela cheia e trava em seguida. Se recusar
+   de todo jeito, avisa "deita o celular, tchê" e a batalha segue normal. */
+function cmrTryLandscape() {
+  try {
+    var small = window.innerWidth < 1100 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (!small) return;
+    function lock() {
+      if (screen.orientation && screen.orientation.lock)
+        return screen.orientation.lock("landscape");
+      return Promise.reject(new Error("sem trava"));
+    }
+    function warnRotate() {
+      /* só avisa se o aparelho tá em pé mesmo; deitado já tá certo */
+      try {
+        if (window.innerHeight > window.innerWidth && typeof cmrShowToast === "function")
+          cmrShowToast("📱 Deita o celular, tchê — a batalha é na horizontal!", { small: true });
+      } catch (e) { /* ignora */ }
+    }
+    lock().catch(function () {
+      if (typeof cmrIsFullscreen === "function" && cmrIsFullscreen()) {
+        lock().catch(function () { warnRotate(); });
+        return;
+      }
+      if (typeof cmrRequestNativeFullscreen === "function") {
+        cmrRequestNativeFullscreen(function () { warnRotate(); });
+        setTimeout(function () {
+          if (typeof cmrIsFullscreen === "function" && cmrIsFullscreen())
+            lock().catch(function () { warnRotate(); });
+        }, 450);
+      } else warnRotate();
+    });
+  } catch (e) { /* sem janela: a batalha segue normal */ }
+}
 function cmrNewBattleStart(state, mode) {
   try {
     if (!state) return;
+    /* HORIZONTAL AUTOMÁTICO (v74): trava na largada, no gesto do jogador. */
+    try { if (typeof cmrTryLandscape === "function") cmrTryLandscape(); } catch (e) { /* ignora */ }
     try { document.documentElement.classList.remove("cmr-battle-normal"); } catch (e) { /* ignora */ }
     /* batalha anterior sem queda do 3D: o degrau de sobrevivência
        desce um, até voltar ao gráfico cheio sozinho */
