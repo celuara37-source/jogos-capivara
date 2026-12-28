@@ -803,7 +803,7 @@ body.graf-muitoalto #vinheta{background:radial-gradient(ellipse at 50% 44%,trans
     <div class="home-rodape">
      <span class="chip-info" id="home-progresso">Saga Saiyajin</span>
      <span class="chip-info" id="home-vitorias">🏅 0 vitórias</span>
-     <div class="rodape-versao">v29.1 — Dragon Ball Z — Batalha em 3D</div>
+     <div class="rodape-versao">v30 — Dragon Ball Z — Batalha em 3D</div>
      <button class="chip-info" id="home-treino">🥋 Treino</button>
      <button class="chip-info" id="home-ranking">🏆 Ranking</button>
     </div>
@@ -4851,7 +4851,7 @@ function renderConfiguracoes(){
   '<button class="btn" id="cfg-sobre">Sobre</button></div>'+
   '<div class="cfg-linha"><div><b>🗑️ Apagar progresso</b><br><small>Apaga tudo e começa do zero. Sem volta!</small></div>'+
   '<button class="btn perigo" id="cfg-apagar">Apagar</button></div>'+
-  '<p class="cfg-versao">v29.1 — Dragon Ball Z — Batalha em 3D</p>';
+  '<p class="cfg-versao">v30 — Dragon Ball Z — Batalha em 3D</p>';
  $("#cfg-trocar-nome").addEventListener("click",function(){
   var i=$("#nome-input");if(i)i.value=S.nome||"";
   $("#modal-nome").classList.add("aberto");
@@ -6924,6 +6924,7 @@ function iniciarBatalha(cfg){
   return;
  }
  garantirAudio();
+ travarPaisagem(); /* v30: horizontal automático ao começar a luta */
  if(B)encerrarBatalha();
  var graf=resolverGraficos();
  var usar3D=graf!=="lite";
@@ -18363,14 +18364,37 @@ var _btnZoar=document.getElementById("btn-zoar-luta");
 if(_btnZoar)_btnZoar.addEventListener("click",zoar);
 
 /* ================= Início ================= */
+/* v30 HORIZONTAL AUTOMÁTICO: trava a tela na horizontal quando a luta
+   começa — chamado em iniciarBatalha(), no gesto do jogador que aperta
+   pra lutar. Mesmo padrão do Fuscão Preto: tenta travar direto; se o
+   navegador exigir tela cheia (Chrome no celular/tablet), entra em tela
+   cheia e trava em seguida; se recusar de vez, avisa "deita o celular,
+   tchê" e o jogo segue normal. Só na luta — nunca ao abrir o jogo. */
 function travarPaisagem(){
  try{
-  if(screen.orientation&&screen.orientation.lock)
-   screen.orientation.lock("landscape").catch(function(){});
+  if(!screen.orientation||!screen.orientation.lock)return;
+  var ehCelular=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||window.innerWidth<1100;
+  function travar(){return screen.orientation.lock("landscape")}
+  function avisar(){
+   if(window.innerHeight>window.innerWidth)
+    toast("📱 Deita o celular, tchê! O jogo é na horizontal.");
+  }
+  travar().catch(function(){
+   if(!ehCelular)return; /* desktop: sem tela cheia, sem aviso */
+   var el=document.documentElement;
+   var req=el.requestFullscreen||el.webkitRequestFullscreen;
+   if(document.fullscreenElement||document.webkitFullscreenElement)
+    travar().catch(avisar);
+   else if(req){
+    var pr=req.call(el);
+    if(pr&&pr.then)pr.then(function(){travar().catch(avisar)}).catch(avisar);
+    else setTimeout(function(){travar().catch(avisar)},250);
+   }else avisar();
+  });
  }catch(e){}
 }
 document.addEventListener("pointerdown",function(){
- garantirAudio();travarPaisagem();
+ garantirAudio();
 },{once:false});
 /* Navegação por delegação: o clique é ouvido no documento, então
    botão de menu/Voltar responde sempre — mesmo se a tela for
@@ -18537,7 +18561,7 @@ function comecarComNome(){
  }
  S.nome=nome.slice(0,15);salvar();
  $("#modal-nome").classList.remove("aberto");
- garantirAudio();travarPaisagem();som("invoca");
+ garantirAudio();som("invoca"); /* v30: trava de horizontal só na luta, não na abertura */
  atualizarHUD();renderHome();
  toast("🐉 Bem-vindo, "+S.nome+"! Ganhou ★ 150 Pedras pra invocar guerreiros!");
  narrar("Seja bem-vindo, {nome}! A aventura começa agora!",true);
