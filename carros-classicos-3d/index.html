@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101923">
-<title>Clássicos Racing 3D • v2.2</title>
+<title>Clássicos Racing 3D • v2.3</title>
 <link rel="icon" href="data:,"> <!-- ONDA 3: evita 404 de /favicon.ico (erro de console) -->
 <style>
 :root{--glass:rgba(9,17,27,.78);--line:#ffffff26;--gold:#ffc45b}
@@ -48,6 +48,24 @@ h1{font-size:clamp(18px,4vw,24px);margin:2px 0 8px}
 .dialog h2{margin:0 0 8px}.dialog p{font-size:12px;color:#bac7d3;line-height:1.5}
 #toast{position:fixed;z-index:20;top:15%;left:50%;transform:translateX(-50%);display:none;padding:10px 15px;border-radius:12px;background:#091725eF;border:1px solid #ffffff35;font-weight:900;font-size:12px}
 @media(max-height:540px){.bottom{padding:8px}.pad{width:55px;height:55px}.pad.gas{width:62px;height:62px}.choice{min-width:80px}.strip{padding-bottom:5px}}
+/* v2.3 LARGADA DIRETA: em telas baixas (ex.: 720x360) o lobby tinha 513 px
+   de conteúdo e o botão de largada ficava 13 px abaixo da dobra, sem rolagem
+   (#lobby fixed, body overflow hidden) — o toque era descartado. Nesta
+   faixa o lobby vira rolável (com rolagem por toque) e compacta só o
+   necessário para o botão CORRER aparecer sem rolar: some só as duas linhas
+   informativas (recorde/conquistas) e aperta marca, título, cartões e modos.
+   Nada some do jogo: as linhas continuam em telas altas e o conteúdo segue
+   no DOM. Em telas altas nada muda. */
+@media(max-height:430px){
+ #lobby{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;justify-content:flex-start;overscroll-behavior:contain}
+ #lobby .brand{padding:5px 8px}
+ #lobby .brand b{font-size:13px}
+ #lobby h1{font-size:18px;margin:0 0 4px}
+ #gpBestLine,#gpAchLine{display:none}
+ #lobby .choice{padding:5px 6px}
+ #lobby .mode button{padding:6px 10px}
+ #start{padding:10px!important;margin-top:6px}
+}
 
 /* ===== A-save-progressao ===== */
 /* ============================================================================
@@ -342,7 +360,7 @@ body.ui-tablet .pad{width:84px;height:84px}
  </div>
  <div class="ui-hero">
   <h1 class="ui-title">CLÁSSICOS<br><span>RACING 3D</span></h1>
-  <div class="muted" style="font-size:11px;margin-top:2px">v2.2 • horizontal automático</div>
+  <div class="muted" style="font-size:11px;margin-top:2px">v2.3 • largada direta</div>
   <div class="ui-carname"><b id="ui-carName">Fiat Uno Quadrado</b><span id="ui-carPaint">Pintura Vermelho</span></div>
  </div>
  <div class="ui-bottom">
@@ -372,7 +390,7 @@ body.ui-tablet .pad{width:84px;height:84px}
   <div class="row"><span class="muted">PINTURA</span><div id="colors" class="colors"></div></div>
   <div class="row"><div class="mode"><button class="selected" data-mode="race">CORRIDA</button><button data-mode="time">CONTRA O TEMPO</button><button data-mode="free">PASSEIO LIVRE</button></div><button id="sound">SOM: ON</button></div>
 <div class="row" id="auRadioRow"><span class="muted">RÁDIO</span><div class="au-radio-ctrl"><button id="auPrev" title="Faixa anterior">⏮</button><span id="auTrackName">♪ Noite no Asfalto</span><button id="auNext" title="Próxima faixa">⏭</button></div></div>
-  <button id="start" class="primary" style="width:100%;padding:14px;font-size:13px;margin-top:9px">LIGAR MOTOR E CORRER ▶</button>
+  <button id="start" class="primary" style="width:100%;padding:14px;font-size:13px;margin-top:9px">CORRER ▶</button>
   <div class="sv-row">
     <button data-sv-btn="save">💾 SALVAR AGORA</button>
     <button data-sv-btn="code">🔑 CÓDIGO DE SAVE</button>
