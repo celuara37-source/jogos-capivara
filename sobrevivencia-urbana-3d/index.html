@@ -6,8 +6,8 @@
 <script>
 (async function(){
   var html='';
-  for (var i=0;i<2;i++){
-    var r=await fetch('part'+i+'-v20.html');
+  for (var i=0;i<3;i++){
+    var r=await fetch('part'+i+'-v30.html');
     html+=await r.text();
   }
   document.open();
